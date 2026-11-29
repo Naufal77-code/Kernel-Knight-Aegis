@@ -1,0 +1,2056 @@
+fileFormatVersion: 2
+guid: 13e1951ff853b544f9c07cc089dff540
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6786318447686136475
+    second: SeamPillar_0
+  - first:
+      213: 770083192421052034
+    second: SeamPillar_1
+  - first:
+      213: -5416533609951192577
+    second: SeamPillar_2
+  - first:
+      213: 8742219487052339410
+    second: SeamPillar_3
+  - first:
+      213: 2041897763924108938
+    second: SeamPillar_4
+  - first:
+      213: 8423762473587359785
+    second: SeamPillar_5
+  - first:
+      213: -7587957185447886379
+    second: SeamPillar_6
+  - first:
+      213: -8937458463204558741
+    second: SeamPillar_7
+  - first:
+      213: -3144616748204216697
+    second: SeamPillar_8
+  - first:
+      213: -3407194714384347986
+    second: SeamPillar_9
+  - first:
+      213: -7624074292529957083
+    second: SeamPillar_10
+  - first:
+      213: -6523149772439483610
+    second: SeamPillar_11
+  - first:
+      213: 2892070033045455404
+    second: SeamPillar_12
+  - first:
+      213: -5630095537017242227
+    second: SeamPillar_13
+  - first:
+      213: 3152977301194955127
+    second: SeamPillar_14
+  - first:
+      213: -8189429748744293485
+    second: SeamPillar_15
+  - first:
+      213: -4103436379520910317
+    second: SeamPillar_16
+  - first:
+      213: 5052988673509594403
+    second: SeamPillar_17
+  - first:
+      213: 9069783268066417321
+    second: SeamPillar_18
+  - first:
+      213: -4603306054362393796
+    second: SeamPillar_19
+  - first:
+      213: 8889027830614187569
+    second: SeamPillar_20
+  - first:
+      213: -5274847412067659554
+    second: SeamPillar_21
+  - first:
+      213: -1900296919766523214
+    second: SeamPillar_22
+  - first:
+      213: 8288337059468300321
+    second: SeamPillar_23
+  - first:
+      213: 9011365926501235415
+    second: SeamPillar_24
+  - first:
+      213: -4150091369682484917
+    second: SeamPillar_25
+  - first:
+      213: -3849836154671015292
+    second: SeamPillar_26
+  - first:
+      213: -3690395764198203143
+    second: SeamPillar_27
+  - first:
+      213: -911892419559662916
+    second: SeamPillar_28
+  - first:
+      213: -7611878831307029485
+    second: SeamPillar_29
+  - first:
+      213: -3845771235748618554
+    second: SeamPillar_30
+  - first:
+      213: -2686343822952479157
+    second: SeamPillar_31
+  - first:
+      213: 8867475042062951922
+    second: SeamPillar_32
+  - first:
+      213: 2451720654950806371
+    second: SeamPillar_33
+  - first:
+      213: 5735895163799907162
+    second: SeamPillar_34
+  - first:
+      213: 3409288021827506917
+    second: SeamPillar_35
+  - first:
+      213: -9159577944304393897
+    second: SeamPillar_36
+  - first:
+      213: -1076874641162599014
+    second: SeamPillar_37
+  - first:
+      213: 3500728381773864451
+    second: SeamPillar_38
+  - first:
+      213: 1135281312984197120
+    second: SeamPillar_39
+  - first:
+      213: -195603020257383624
+    second: SeamPillar_40
+  - first:
+      213: -965174554997493717
+    second: SeamPillar_41
+  - first:
+      213: -7906261879368647274
+    second: SeamPillar_42
+  - first:
+      213: 2028073310829713430
+    second: SeamPillar_43
+  - first:
+      213: -11308785807218473
+    second: SeamPillar_44
+  - first:
+      213: 4059361482049856351
+    second: SeamPillar_45
+  - first:
+      213: 6223283117813389455
+    second: SeamPillar_46
+  - first:
+      213: 6509511547435581323
+    second: SeamPillar_47
+  - first:
+      213: 4825158954147440224
+    second: SeamPillar_48
+  - first:
+      213: -2779909077590562208
+    second: SeamPillar_49
+  - first:
+      213: -3390577817985158000
+    second: SeamPillar_50
+  - first:
+      213: -4814508484063291062
+    second: SeamPillar_51
+  - first:
+      213: -4170299616191816094
+    second: SeamPillar_52
+  - first:
+      213: -3586520868799197417
+    second: SeamPillar_53
+  - first:
+      213: 8787798171419803610
+    second: SeamPillar_54
+  - first:
+      213: -3053817261951981854
+    second: SeamPillar_55
+  - first:
+      213: -335319987732100074
+    second: SeamPillar_56
+  - first:
+      213: -917762863736047440
+    second: SeamPillar_57
+  - first:
+      213: 5666647180785750969
+    second: SeamPillar_58
+  - first:
+      213: -5463031833632606130
+    second: SeamPillar_59
+  - first:
+      213: 5877308882835748600
+    second: SeamPillar_60
+  - first:
+      213: 1145272663096456190
+    second: SeamPillar_61
+  - first:
+      213: -2612525782477257981
+    second: SeamPillar_62
+  - first:
+      213: 2402723875191883222
+    second: SeamPillar_63
+  - first:
+      213: -5184696962018008099
+    second: SeamPillar_64
+  - first:
+      213: 7888959839786850403
+    second: SeamPillar_65
+  - first:
+      213: 4078445049825244816
+    second: SeamPillar_66
+  - first:
+      213: 4242507656565746945
+    second: SeamPillar_67
+  - first:
+      213: 8631606863937073944
+    second: SeamPillar_68
+  - first:
+      213: -5162376610324724716
+    second: SeamPillar_69
+  - first:
+      213: -2817860756632142034
+    second: SeamPillar_70
+  - first:
+      213: 8427483466795262521
+    second: SeamPillar_71
+  - first:
+      213: -2250579130744788457
+    second: SeamPillar_72
+  - first:
+      213: 7466273894704000436
+    second: SeamPillar_73
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SeamPillar_0
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 969
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9233073ca8dd2e50800000000000000
+      internalID: 6786318447686136475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_1
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 964
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28e61cb5592efaa00800000000000000
+      internalID: 770083192421052034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_2
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 961
+        width: 22
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff915e8316b94d4b0800000000000000
+      internalID: -5416533609951192577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_3
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 0
+        width: 433
+        height: 1024
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d890422e4a925970800000000000000
+      internalID: 8742219487052339410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_4
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 882
+        width: 75
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a866c56a237465c10800000000000000
+      internalID: 2041897763924108938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 826
+        width: 46
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 920c076b65737e470800000000000000
+      internalID: 8423762473587359785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_6
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 838
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d1818e742922b690800000000000000
+      internalID: -7587957185447886379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_7
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 837
+        width: 13
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6832e161e4c7f380800000000000000
+      internalID: -8937458463204558741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_8
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 819
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78e2b887ab31c54d0800000000000000
+      internalID: -3144616748204216697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_9
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 752
+        width: 76
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eac4888957637b0d0800000000000000
+      internalID: -3407194714384347986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_10
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 848
+        width: 49
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 527709433d8d13690800000000000000
+      internalID: -7624074292529957083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_11
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 832
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62b0315d7dd1975a0800000000000000
+      internalID: -6523149772439483610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_12
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 873
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c220a394f52b22820800000000000000
+      internalID: 2892070033045455404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_13
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 795
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8d339840f1edd1b0800000000000000
+      internalID: -5630095537017242227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_14
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 804
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77958967620a1cb20800000000000000
+      internalID: 3152977301194955127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_15
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 795
+        width: 20
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3937411780d495e80800000000000000
+      internalID: -8189429748744293485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 699
+        width: 86
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31cbd309a5aad07c0800000000000000
+      internalID: -4103436379520910317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_17
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 779
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3259c9a3d62df1640800000000000000
+      internalID: 5052988673509594403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_18
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 743
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aa51ea14d75edd70800000000000000
+      internalID: 9069783268066417321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_19
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 696
+        width: 27
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c33135d6885cd10c0800000000000000
+      internalID: -4603306054362393796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_20
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 725
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13ed15247bb2c5b70800000000000000
+      internalID: 8889027830614187569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_21
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 702
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed0915fd93afbc6b0800000000000000
+      internalID: -5274847412067659554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_22
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 673
+        width: 27
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b22c89050ac0a5e0800000000000000
+      internalID: -1900296919766523214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_23
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 615
+        width: 36
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 120505064a6160370800000000000000
+      internalID: 8288337059468300321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_24
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 661
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7da3a2ed09dce0d70800000000000000
+      internalID: 9011365926501235415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_25
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 668
+        width: 17
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4149ac23e9e766c0800000000000000
+      internalID: -4150091369682484917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_26
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 662
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48ad0652a62a29ac0800000000000000
+      internalID: -3849836154671015292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_27
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 607
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f02c52ea9419ccc0800000000000000
+      internalID: -3690395764198203143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_28
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 612
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cba56c20dae4853f0800000000000000
+      internalID: -911892419559662916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_29
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 616
+        width: 21
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31401aa488c2d5690800000000000000
+      internalID: -7611878831307029485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_30
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 624
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ced9c5df6311aac0800000000000000
+      internalID: -3845771235748618554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_31
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 584
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b464a50a68038bad0800000000000000
+      internalID: -2686343822952479157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_32
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 568
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f5edc0a1999f0b70800000000000000
+      internalID: 8867475042062951922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_33
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 559
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 363b4d622f2460220800000000000000
+      internalID: 2451720654950806371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_34
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 564
+        width: 46
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5bac2be24ef99f40800000000000000
+      internalID: 5735895163799907162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_35
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 545
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e2d5068469305f20800000000000000
+      internalID: 3409288021827506917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_36
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 503
+        width: 24
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 751eb31a364a2e080800000000000000
+      internalID: -9159577944304393897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_37
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 546
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9580e9283c2e01f0800000000000000
+      internalID: -1076874641162599014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_38
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 517
+        width: 35
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30e52c26ae5159030800000000000000
+      internalID: 3500728381773864451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_39
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 445
+        width: 34
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 008ef84d65451cf00800000000000000
+      internalID: 1135281312984197120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_40
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 471
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83ba094e614194df0800000000000000
+      internalID: -195603020257383624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_41
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 404
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b20f02f1bd20b92f0800000000000000
+      internalID: -965174554997493717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_42
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 389
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69df40bb5b0574290800000000000000
+      internalID: -7906261879368647274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_43
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 393
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61894765ee9252c10800000000000000
+      internalID: 2028073310829713430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_44
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 354
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d8ae1f18b2d7dff0800000000000000
+      internalID: -11308785807218473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_45
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 329
+        width: 54
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f532c70b2cfb55830800000000000000
+      internalID: 4059361482049856351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_46
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 327
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f88d3f5f50b8d5650800000000000000
+      internalID: 6223283117813389455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_47
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 231
+        width: 17
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8f7336734e665a50800000000000000
+      internalID: 6509511547435581323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_48
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 278
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 066e0c6018866f240800000000000000
+      internalID: 4825158954147440224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_49
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 204
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06aa45a2c67cb69d0800000000000000
+      internalID: -2779909077590562208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_50
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 229
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 094fca7407f32f0d0800000000000000
+      internalID: -3390577817985158000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_51
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 213
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a499d47ca0e6f2db0800000000000000
+      internalID: -4814508484063291062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_52
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 149
+        width: 32
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26e50f1289e1026c0800000000000000
+      internalID: -4170299616191816094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_53
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 196
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71fc2b3a54e1a3ec0800000000000000
+      internalID: -3586520868799197417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_54
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 139
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adffd4d80e784f970800000000000000
+      internalID: 8787798171419803610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_55
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 134
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e6656c4169ae95d0800000000000000
+      internalID: -3053817261951981854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_56
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 124
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61cc32d6f34b85bf0800000000000000
+      internalID: -335319987732100074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_57
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 118
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b8b7f6b9837343f0800000000000000
+      internalID: -917762863736047440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_58
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 87
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b314367699f3ae40800000000000000
+      internalID: 5666647180785750969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_59
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 102
+        width: 33
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e487dafdd796f24b0800000000000000
+      internalID: -5463031833632606130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_60
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 93
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f63ca42a45609150800000000000000
+      internalID: 5877308882835748600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_61
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 70
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef374de4b63d4ef00800000000000000
+      internalID: 1145272663096456190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_62
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 84
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 303c4e084a17ebbd0800000000000000
+      internalID: -2612525782477257981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_63
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 78
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d5892262a0385120800000000000000
+      internalID: 2402723875191883222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_64
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 37
+        width: 34
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd3aede25914c08b0800000000000000
+      internalID: -5184696962018008099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_65
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 63
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36851d14d273b7d60800000000000000
+      internalID: 7888959839786850403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_66
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 48
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 096b8ce0a2c899830800000000000000
+      internalID: 4078445049825244816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_67
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 30
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10de9726c3a60ea30800000000000000
+      internalID: 4242507656565746945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_68
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 35
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 813fac5e5b0a9c770800000000000000
+      internalID: 8631606863937073944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_69
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 18
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4144fc803dd8b58b0800000000000000
+      internalID: -5162376610324724716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_70
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 30
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2f7d6e4292f4e8d0800000000000000
+      internalID: -2817860756632142034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_71
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 10
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9322fc4ff8f64f470800000000000000
+      internalID: 8427483466795262521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_72
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 20
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71aac05643654c0e0800000000000000
+      internalID: -2250579130744788457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeamPillar_73
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 14
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bdaa999c888d9760800000000000000
+      internalID: 7466273894704000436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SeamPillar_0: 6786318447686136475
+      SeamPillar_1: 770083192421052034
+      SeamPillar_10: -7624074292529957083
+      SeamPillar_11: -6523149772439483610
+      SeamPillar_12: 2892070033045455404
+      SeamPillar_13: -5630095537017242227
+      SeamPillar_14: 3152977301194955127
+      SeamPillar_15: -8189429748744293485
+      SeamPillar_16: -4103436379520910317
+      SeamPillar_17: 5052988673509594403
+      SeamPillar_18: 9069783268066417321
+      SeamPillar_19: -4603306054362393796
+      SeamPillar_2: -5416533609951192577
+      SeamPillar_20: 8889027830614187569
+      SeamPillar_21: -5274847412067659554
+      SeamPillar_22: -1900296919766523214
+      SeamPillar_23: 8288337059468300321
+      SeamPillar_24: 9011365926501235415
+      SeamPillar_25: -4150091369682484917
+      SeamPillar_26: -3849836154671015292
+      SeamPillar_27: -3690395764198203143
+      SeamPillar_28: -911892419559662916
+      SeamPillar_29: -7611878831307029485
+      SeamPillar_3: 8742219487052339410
+      SeamPillar_30: -3845771235748618554
+      SeamPillar_31: -2686343822952479157
+      SeamPillar_32: 8867475042062951922
+      SeamPillar_33: 2451720654950806371
+      SeamPillar_34: 5735895163799907162
+      SeamPillar_35: 3409288021827506917
+      SeamPillar_36: -9159577944304393897
+      SeamPillar_37: -1076874641162599014
+      SeamPillar_38: 3500728381773864451
+      SeamPillar_39: 1135281312984197120
+      SeamPillar_4: 2041897763924108938
+      SeamPillar_40: -195603020257383624
+      SeamPillar_41: -965174554997493717
+      SeamPillar_42: -7906261879368647274
+      SeamPillar_43: 2028073310829713430
+      SeamPillar_44: -11308785807218473
+      SeamPillar_45: 4059361482049856351
+      SeamPillar_46: 6223283117813389455
+      SeamPillar_47: 6509511547435581323
+      SeamPillar_48: 4825158954147440224
+      SeamPillar_49: -2779909077590562208
+      SeamPillar_5: 8423762473587359785
+      SeamPillar_50: -3390577817985158000
+      SeamPillar_51: -4814508484063291062
+      SeamPillar_52: -4170299616191816094
+      SeamPillar_53: -3586520868799197417
+      SeamPillar_54: 8787798171419803610
+      SeamPillar_55: -3053817261951981854
+      SeamPillar_56: -335319987732100074
+      SeamPillar_57: -917762863736047440
+      SeamPillar_58: 5666647180785750969
+      SeamPillar_59: -5463031833632606130
+      SeamPillar_6: -7587957185447886379
+      SeamPillar_60: 5877308882835748600
+      SeamPillar_61: 1145272663096456190
+      SeamPillar_62: -2612525782477257981
+      SeamPillar_63: 2402723875191883222
+      SeamPillar_64: -5184696962018008099
+      SeamPillar_65: 7888959839786850403
+      SeamPillar_66: 4078445049825244816
+      SeamPillar_67: 4242507656565746945
+      SeamPillar_68: 8631606863937073944
+      SeamPillar_69: -5162376610324724716
+      SeamPillar_7: -8937458463204558741
+      SeamPillar_70: -2817860756632142034
+      SeamPillar_71: 8427483466795262521
+      SeamPillar_72: -2250579130744788457
+      SeamPillar_73: 7466273894704000436
+      SeamPillar_8: -3144616748204216697
+      SeamPillar_9: -3407194714384347986
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

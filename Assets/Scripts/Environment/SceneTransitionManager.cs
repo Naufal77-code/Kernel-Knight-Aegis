@@ -1,0 +1,192 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace KernelKnight.Environment
+{
+    public class SceneTransitionManager : MonoBehaviour
+    {
+        private static SceneTransitionManager instance;
+        private static string pendingSpawnId;
+        private static bool isTransitioning;
+
+        [SerializeField] private float fadeOutDuration = 0.22f;
+        [SerializeField] private float fadeInDuration = 0.25f;
+        [SerializeField] private float postTransitionCooldown = 0.25f;
+
+        private float fadeAlpha;
+        private Texture2D fadeTexture;
+
+        public static bool IsTransitioning => isTransitioning;
+
+        private static SceneTransitionManager EnsureInstance()
+        {
+            if (instance != null) return instance;
+
+            var go = new GameObject("SceneTransitionManager");
+            instance = go.AddComponent<SceneTransitionManager>();
+            DontDestroyOnLoad(go);
+            return instance;
+        }
+
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            fadeTexture = new Texture2D(1, 1);
+            fadeTexture.SetPixel(0, 0, Color.black);
+            fadeTexture.Apply();
+        }
+
+        private void OnDestroy()
+        {
+            if (fadeTexture != null)
+            {
+                Destroy(fadeTexture);
+            }
+        }
+
+        public static void TransitionToScene(string sceneName, string spawnId)
+        {
+            if (isTransitioning || string.IsNullOrEmpty(sceneName)) return;
+
+            var mgr = EnsureInstance();
+            mgr.StartCoroutine(mgr.TransitionRoutine(sceneName, spawnId));
+        }
+
+        private IEnumerator TransitionRoutine(string sceneName, string spawnId)
+        {
+            isTransitioning = true;
+            pendingSpawnId = spawnId;
+
+            // Freeze player momentum gently during fade out
+            FreezePlayer(true);
+
+            // 1. Fade to black (Hollow Knight style room transition)
+            yield return FadeRoutine(0f, 1f, fadeOutDuration);
+
+            // 2. Load target room scene
+            AsyncOperation loadOp = SceneManager.LoadSceneAsync(sceneName);
+            if (loadOp == null)
+            {
+                Debug.LogError($"[Kernel Knight] Gagal memuat scene '{sceneName}'. Pastikan scene sudah terdaftar di Build Settings!");
+                yield return FadeRoutine(1f, 0f, fadeInDuration);
+                FreezePlayer(false);
+                isTransitioning = false;
+                yield break;
+            }
+
+            while (!loadOp.isDone)
+            {
+                yield return null;
+            }
+
+            // Wait one frame for Awake/Start in the new scene
+            yield return null;
+
+            // 3. Position Bit at matching RoomSpawnPoint & snap camera
+            PlacePlayerAtPendingSpawn();
+            FreezePlayer(true);
+
+            // 4. Fade back in
+            yield return FadeRoutine(1f, 0f, fadeInDuration);
+            FreezePlayer(false);
+
+            // Brief cooldown to prevent instant bounce-back
+            yield return new WaitForSeconds(postTransitionCooldown);
+            isTransitioning = false;
+        }
+
+        private void PlacePlayerAtPendingSpawn()
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player == null) return;
+
+            if (!string.IsNullOrEmpty(pendingSpawnId))
+            {
+                RoomSpawnPoint[] spawnPoints = FindObjectsByType<RoomSpawnPoint>(FindObjectsSortMode.None);
+                foreach (var sp in spawnPoints)
+                {
+                    if (sp != null && sp.SpawnId == pendingSpawnId)
+                    {
+                        player.transform.position = sp.transform.position;
+
+                        var rb = player.GetComponent<Rigidbody2D>();
+                        if (rb != null)
+                        {
+                            rb.linearVelocity = Vector2.zero;
+                        }
+
+                        var sr = player.GetComponent<SpriteRenderer>();
+                        if (sr != null)
+                        {
+                            sr.flipX = sp.FacingDirection < 0;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            pendingSpawnId = null;
+
+            var camFollow = FindFirstObjectByType<CameraFollow2D>();
+            if (camFollow != null)
+            {
+                camFollow.SnapToTarget();
+            }
+        }
+
+        private void FreezePlayer(bool freeze)
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player == null) return;
+
+            var rb = player.GetComponent<Rigidbody2D>();
+            if (rb != null)
+            {
+                if (freeze)
+                {
+                    rb.linearVelocity = Vector2.zero;
+                }
+                rb.simulated = !freeze;
+            }
+        }
+
+        private IEnumerator FadeRoutine(float from, float to, float duration)
+        {
+            if (duration <= 0f)
+            {
+                fadeAlpha = to;
+                yield break;
+            }
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                fadeAlpha = Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / duration));
+                yield return null;
+            }
+
+            fadeAlpha = to;
+        }
+
+        private void OnGUI()
+        {
+            if (fadeAlpha <= 0.001f || fadeTexture == null) return;
+
+            GUI.depth = -1000;
+            Color prevColor = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, fadeAlpha);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), fadeTexture);
+            GUI.color = prevColor;
+        }
+    }
+}
