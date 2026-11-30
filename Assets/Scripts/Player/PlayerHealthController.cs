@@ -26,6 +26,9 @@ namespace KernelKnight.Player
         [SerializeField] private float healCost = 33f;
         [SerializeField] private float healChannelDuration = 0.85f;
 
+        [Header("Save System")]
+        [SerializeField, Min(1f)] private float autoSaveInterval = 10f;
+
         [Header("Debug")]
         [SerializeField] private bool showDebugHUD = true;
 
@@ -50,10 +53,12 @@ namespace KernelKnight.Player
         private PlayerInputHandler inputHandler;
         private SpriteRenderer spriteRenderer;
         private Animator animator;
+        private Rigidbody2D playerRigidbody;
 
         private bool isInvulnerable;
         private bool isHealing;
         private float healTimer;
+        private float autoSaveTimer;
         private Coroutine iFrameRoutine;
         private Coroutine hurtAnimRoutine;
 
@@ -73,9 +78,22 @@ namespace KernelKnight.Player
             inputHandler = GetComponent<PlayerInputHandler>();
             spriteRenderer = GetComponent<SpriteRenderer>();
             animator = GetComponent<Animator>();
+            playerRigidbody = GetComponent<Rigidbody2D>();
 
             currentIntegrity = Mathf.Clamp(currentIntegrity, 1, maxIntegrity);
             currentBuffer = Mathf.Clamp(currentBuffer, 0f, maxBuffer);
+        }
+
+        private void Start()
+        {
+            if (MainMenuController.GameSaveSystem.TryConsumePendingSave(out MainMenuController.GameSaveData saveData))
+            {
+                playerRigidbody.position = saveData.playerPosition;
+                playerRigidbody.linearVelocity = Vector2.zero;
+                SetState(saveData.currentIntegrity, saveData.currentBuffer);
+            }
+
+            SaveProgress();
         }
 
         private void OnEnable()
@@ -95,8 +113,31 @@ namespace KernelKnight.Player
             StopHealing();
         }
 
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+            {
+                SaveProgress();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            SaveProgress();
+        }
+
         private void Update()
         {
+            if (!IsDead)
+            {
+                autoSaveTimer += Time.unscaledDeltaTime;
+                if (autoSaveTimer >= autoSaveInterval)
+                {
+                    autoSaveTimer = 0f;
+                    SaveProgress();
+                }
+            }
+
             if (IsDead || inputHandler == null || playerController == null) return;
 
 #if ENABLE_INPUT_SYSTEM
@@ -126,6 +167,11 @@ namespace KernelKnight.Player
 #endif
 
             HandlePatchingInput();
+        }
+
+        private void SaveProgress()
+        {
+            MainMenuController.GameSaveSystem.SavePlayerState(this);
         }
 
         private void HandleAttackHitEnemy()

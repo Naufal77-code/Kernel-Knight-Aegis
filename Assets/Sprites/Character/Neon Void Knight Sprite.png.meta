@@ -1,0 +1,873 @@
+fileFormatVersion: 2
+guid: ef1eedd7e94b9438798c2087afad3815
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6092870311213568998
+    second: Neon Void Knight Sprite_0
+  - first:
+      213: 6889849319627988240
+    second: Neon Void Knight Sprite_1
+  - first:
+      213: 6371897872144381120
+    second: Neon Void Knight Sprite_2
+  - first:
+      213: 3427008289013228677
+    second: Neon Void Knight Sprite_3
+  - first:
+      213: -549286473392175571
+    second: Neon Void Knight Sprite_4
+  - first:
+      213: 7451531394603360058
+    second: Neon Void Knight Sprite_5
+  - first:
+      213: 3429566770196304885
+    second: Neon Void Knight Sprite_6
+  - first:
+      213: 6788574877487227095
+    second: Neon Void Knight Sprite_7
+  - first:
+      213: 6637656865289416346
+    second: Neon Void Knight Sprite_8
+  - first:
+      213: -9116474137372285756
+    second: Neon Void Knight Sprite_9
+  - first:
+      213: -1606659101359912305
+    second: Neon Void Knight Sprite_10
+  - first:
+      213: 43775253103896114
+    second: Neon Void Knight Sprite_11
+  - first:
+      213: -4363426314551785066
+    second: Neon Void Knight Sprite_12
+  - first:
+      213: -2669008200565057467
+    second: Neon Void Knight Sprite_13
+  - first:
+      213: -6880678950448224365
+    second: Neon Void Knight Sprite_14
+  - first:
+      213: 6024296996464564705
+    second: Neon Void Knight Sprite_15
+  - first:
+      213: 8741960521283942275
+    second: Neon Void Knight Sprite_16
+  - first:
+      213: -5167363662989926944
+    second: Neon Void Knight Sprite_17
+  - first:
+      213: 7247888875291256785
+    second: Neon Void Knight Sprite_18
+  - first:
+      213: 3230936174160543515
+    second: Neon Void Knight Sprite_19
+  - first:
+      213: 2483206674695635970
+    second: Neon Void Knight Sprite_20
+  - first:
+      213: 8520450916793011753
+    second: Neon Void Knight Sprite_21
+  - first:
+      213: 5175714409432492420
+    second: Neon Void Knight Sprite_22
+  - first:
+      213: -2463161852256591920
+    second: Neon Void Knight Sprite_23
+  - first:
+      213: -6708004632595105424
+    second: Neon Void Knight Sprite_24
+  - first:
+      213: 4522885294246274117
+    second: Neon Void Knight Sprite_25
+  - first:
+      213: 1237228664486094120
+    second: Neon Void Knight Sprite_26
+  - first:
+      213: 4668570529781707092
+    second: Neon Void Knight Sprite_27
+  - first:
+      213: -7591716043521800480
+    second: Neon Void Knight Sprite_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1284
+        height: 1195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e3986244493e8450800000000000000
+      internalID: 6092870311213568998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_1
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 1162
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01d9464c379ad9f50800000000000000
+      internalID: 6889849319627988240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_2
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 734
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c4bb3eda578d6850800000000000000
+      internalID: 6371897872144381120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_3
+      rect:
+        serializedVersion: 2
+        x: 1235
+        y: 677
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 584e3fcb1ed2f8f20800000000000000
+      internalID: 3427008289013228677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 337
+        width: 31
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d264889dcda8068f0800000000000000
+      internalID: -549286473392175571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_5
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 302
+        width: 23
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3f1100d258296760800000000000000
+      internalID: 7451531394603360058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_6
+      rect:
+        serializedVersion: 2
+        x: 1230
+        y: 352
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f3d80f8ec4489f20800000000000000
+      internalID: 3429566770196304885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_7
+      rect:
+        serializedVersion: 2
+        x: 1235
+        y: 340
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d064c732ecd53e50800000000000000
+      internalID: 6788574877487227095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_8
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 336
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9e228c40c1bd1c50800000000000000
+      internalID: 6637656865289416346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_9
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 337
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c4a3edb217cb7180800000000000000
+      internalID: -9116474137372285756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_10
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 322
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8a4b4c4f0004b9e0800000000000000
+      internalID: -1606659101359912305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_11
+      rect:
+        serializedVersion: 2
+        x: 1201
+        y: 308
+        width: 34
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 236e53b5c558b9000800000000000000
+      internalID: 43775253103896114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_12
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 269
+        width: 23
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6998c85a2eef173c0800000000000000
+      internalID: -4363426314551785066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_13
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 72
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54817bebe27c5fad0800000000000000
+      internalID: -2669008200565057467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_14
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 53
+        width: 83
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 397a60133fae280a0800000000000000
+      internalID: -6880678950448224365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_15
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 15
+        width: 53
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e919bf333a9a9350800000000000000
+      internalID: 6024296996464564705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_16
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 58
+        width: 52
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3873e97f6cea15970800000000000000
+      internalID: 8741960521283942275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_17
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 45
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed593a5026d948b0800000000000000
+      internalID: -5167363662989926944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_18
+      rect:
+        serializedVersion: 2
+        x: 1066
+        y: 50
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d7ad37f78ca59460800000000000000
+      internalID: 7247888875291256785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_19
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 19
+        width: 30
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1f7cc8055796dc20800000000000000
+      internalID: 3230936174160543515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_20
+      rect:
+        serializedVersion: 2
+        x: 1103
+        y: 23
+        width: 31
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 204cc15605f167220800000000000000
+      internalID: 2483206674695635970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_21
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 53
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92e499d27f8be3670800000000000000
+      internalID: 8520450916793011753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_22
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 46
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 489281155d4d3d740800000000000000
+      internalID: 5175714409432492420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_23
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 31
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dfd3f3885711ddd0800000000000000
+      internalID: -2463161852256591920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_24
+      rect:
+        serializedVersion: 2
+        x: 1101
+        y: 29
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0797e72c35168e2a0800000000000000
+      internalID: -6708004632595105424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_25
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 15
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 544236b363484ce30800000000000000
+      internalID: 4522885294246274117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_26
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 2
+        width: 23
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 825ef9c4ae48b2110800000000000000
+      internalID: 1237228664486094120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_27
+      rect:
+        serializedVersion: 2
+        x: 1058
+        y: 15
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 451fe7469281ac040800000000000000
+      internalID: 4668570529781707092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neon Void Knight Sprite_28
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 15
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e6cf362b7ec4a690800000000000000
+      internalID: -7591716043521800480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neon Void Knight Sprite_0: 6092870311213568998
+      Neon Void Knight Sprite_1: 6889849319627988240
+      Neon Void Knight Sprite_10: -1606659101359912305
+      Neon Void Knight Sprite_11: 43775253103896114
+      Neon Void Knight Sprite_12: -4363426314551785066
+      Neon Void Knight Sprite_13: -2669008200565057467
+      Neon Void Knight Sprite_14: -6880678950448224365
+      Neon Void Knight Sprite_15: 6024296996464564705
+      Neon Void Knight Sprite_16: 8741960521283942275
+      Neon Void Knight Sprite_17: -5167363662989926944
+      Neon Void Knight Sprite_18: 7247888875291256785
+      Neon Void Knight Sprite_19: 3230936174160543515
+      Neon Void Knight Sprite_2: 6371897872144381120
+      Neon Void Knight Sprite_20: 2483206674695635970
+      Neon Void Knight Sprite_21: 8520450916793011753
+      Neon Void Knight Sprite_22: 5175714409432492420
+      Neon Void Knight Sprite_23: -2463161852256591920
+      Neon Void Knight Sprite_24: -6708004632595105424
+      Neon Void Knight Sprite_25: 4522885294246274117
+      Neon Void Knight Sprite_26: 1237228664486094120
+      Neon Void Knight Sprite_27: 4668570529781707092
+      Neon Void Knight Sprite_28: -7591716043521800480
+      Neon Void Knight Sprite_3: 3427008289013228677
+      Neon Void Knight Sprite_4: -549286473392175571
+      Neon Void Knight Sprite_5: 7451531394603360058
+      Neon Void Knight Sprite_6: 3429566770196304885
+      Neon Void Knight Sprite_7: 6788574877487227095
+      Neon Void Knight Sprite_8: 6637656865289416346
+      Neon Void Knight Sprite_9: -9116474137372285756
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

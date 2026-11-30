@@ -1,0 +1,613 @@
+fileFormatVersion: 2
+guid: 5c5e4cb3ffcd3487fac28dddb13b74ad
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6957273719075177059
+    second: Start Game Button_0
+  - first:
+      213: 5070380370251808986
+    second: Start Game Button_1
+  - first:
+      213: 5640764324341103764
+    second: Start Game Button_2
+  - first:
+      213: -102965511773350146
+    second: Start Game Button_3
+  - first:
+      213: 2759439131414401938
+    second: Start Game Button_4
+  - first:
+      213: 7783211197515806517
+    second: Start Game Button_5
+  - first:
+      213: 385778030010342280
+    second: Start Game Button_6
+  - first:
+      213: -902638686359508579
+    second: Start Game Button_7
+  - first:
+      213: 4323770462340527747
+    second: Start Game Button_8
+  - first:
+      213: 2761936303393015336
+    second: Start Game Button_9
+  - first:
+      213: -8571467057715977955
+    second: Start Game Button_10
+  - first:
+      213: -8414384634270823145
+    second: Start Game Button_11
+  - first:
+      213: 6836961841367416924
+    second: Start Game Button_12
+  - first:
+      213: -3992128401037627803
+    second: Start Game Button_13
+  - first:
+      213: -6198145084464872383
+    second: Start Game Button_14
+  - first:
+      213: -8624416858247426427
+    second: Start Game Button_15
+  - first:
+      213: -8302738784049275529
+    second: Start Game Button_16
+  - first:
+      213: 6840387849331215348
+    second: Start Game Button_17
+  - first:
+      213: -1943885945932112363
+    second: Start Game Button_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Start Game Button_0
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 0
+        width: 2125
+        height: 720
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36203a616933d8060800000000000000
+      internalID: 6957273719075177059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_1
+      rect:
+        serializedVersion: 2
+        x: 1324
+        y: 696
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad009fc251c9d5640800000000000000
+      internalID: 5070380370251808986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_2
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 640
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49c3c065445084e40800000000000000
+      internalID: 5640764324341103764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_3
+      rect:
+        serializedVersion: 2
+        x: 1350
+        y: 642
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef612ae9961329ef0800000000000000
+      internalID: -102965511773350146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_4
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 637
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2939447154f7b4620800000000000000
+      internalID: 2759439131414401938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_5
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 632
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 537b5cfc855830c60800000000000000
+      internalID: 7783211197515806517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_6
+      rect:
+        serializedVersion: 2
+        x: 1473
+        y: 630
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88b9ae8031f8a5500800000000000000
+      internalID: 385778030010342280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_7
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 621
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d99240ba5ee2973f0800000000000000
+      internalID: -902638686359508579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_8
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 621
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3863222c35e110c30800000000000000
+      internalID: 4323770462340527747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_9
+      rect:
+        serializedVersion: 2
+        x: 1319
+        y: 619
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8260fff3f6e545620800000000000000
+      internalID: 2761936303393015336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_10
+      rect:
+        serializedVersion: 2
+        x: 1389
+        y: 619
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1160e4ef180c0980800000000000000
+      internalID: -8571467057715977955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_11
+      rect:
+        serializedVersion: 2
+        x: 1497
+        y: 621
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71d48c6a1c91a3b80800000000000000
+      internalID: -8414384634270823145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_12
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 142
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c500b992294c1ee50800000000000000
+      internalID: 6836961841367416924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_13
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 146
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56e6766de5c1998c0800000000000000
+      internalID: -3992128401037627803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_14
+      rect:
+        serializedVersion: 2
+        x: 1883
+        y: 144
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 144432682e3cbf9a0800000000000000
+      internalID: -6198145084464872383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_15
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 59
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58e8541cf8aef4880800000000000000
+      internalID: -8624416858247426427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_16
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 64
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77d52e1d01fb6cc80800000000000000
+      internalID: -8302738784049275529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_17
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 47
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fb094dc180fdee50800000000000000
+      internalID: 6840387849331215348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Start Game Button_18
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 31
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51e97d4080ee505e0800000000000000
+      internalID: -1943885945932112363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Start Game Button_0: 6957273719075177059
+      Start Game Button_1: 5070380370251808986
+      Start Game Button_10: -8571467057715977955
+      Start Game Button_11: -8414384634270823145
+      Start Game Button_12: 6836961841367416924
+      Start Game Button_13: -3992128401037627803
+      Start Game Button_14: -6198145084464872383
+      Start Game Button_15: -8624416858247426427
+      Start Game Button_16: -8302738784049275529
+      Start Game Button_17: 6840387849331215348
+      Start Game Button_18: -1943885945932112363
+      Start Game Button_2: 5640764324341103764
+      Start Game Button_3: -102965511773350146
+      Start Game Button_4: 2759439131414401938
+      Start Game Button_5: 7783211197515806517
+      Start Game Button_6: 385778030010342280
+      Start Game Button_7: -902638686359508579
+      Start Game Button_8: 4323770462340527747
+      Start Game Button_9: 2761936303393015336
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
