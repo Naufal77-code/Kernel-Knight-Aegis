@@ -18,6 +18,9 @@ public class OptionsController : MonoBehaviour
 
     private void Awake()
     {
+        if (AudioManager.Instance != null)
+            audioManager = AudioManager.Instance;
+
         if (audioManager == null || musicVolumeSlider == null || soundVolumeSlider == null ||
             fullscreenToggle == null || musicVolumeLabel == null || soundVolumeLabel == null || optionsFont == null)
         {

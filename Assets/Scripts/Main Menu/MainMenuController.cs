@@ -1,8 +1,6 @@
-using System;
 using KernelKnight.Player;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MainMenuController : MonoBehaviour
@@ -26,6 +24,13 @@ public class MainMenuController : MonoBehaviour
         SetOptionsPanelActive(false);
         ConfigurePlayButton();
         CreatePlayMenu();
+    }
+
+    private void Start()
+    {
+        if (AudioManager.Instance != null)
+            audioManager = AudioManager.Instance;
+
         ConfigureButtonClickSounds();
     }
 
@@ -44,123 +49,23 @@ public class MainMenuController : MonoBehaviour
 
     public void StartNewGame()
     {
-        GameSaveSystem.StartNewGame();
-        SceneManager.LoadScene("SampleScene");
+        if (!ProfileSaveSystem.HasAnyProfile())
+            ProfileSaveSystem.MigrateLegacySave();
+
+        ProfileSelectionFlow.Open(ProfileSelectionMode.NewGame);
     }
 
     public void ContinueGame()
     {
-        if (!GameSaveSystem.ContinueGame())
+        if (!ProfileSaveSystem.HasUnfinishedProfile() && !ProfileSaveSystem.MigrateLegacySave())
         {
             RefreshContinueButton();
-            continueGameLabel.text = "NO SAVE DATA";
-        }
-    }
-
-    [Serializable]
-    public sealed class GameSaveData
-    {
-        public string sceneName;
-        public Vector3 playerPosition;
-        public int currentIntegrity;
-        public float currentBuffer;
-    }
-
-    public static class GameSaveSystem
-    {
-        private const string SaveKey = "KernelKnightAegis.Save.v1";
-        private static GameSaveData pendingSave;
-
-        public static bool HasSave => TryReadSave(out _);
-
-        public static void StartNewGame()
-        {
-            PlayerPrefs.DeleteKey(SaveKey);
-            PlayerPrefs.Save();
-            pendingSave = null;
+            if (continueGameLabel != null)
+                continueGameLabel.text = "NO UNFINISHED SAVE";
+            return;
         }
 
-        public static bool ContinueGame()
-        {
-            if (!TryReadSave(out GameSaveData data))
-            {
-                return false;
-            }
-
-            string scenePath = $"Assets/Scenes/{data.sceneName}.unity";
-            if (data.sceneName != "SampleScene" || SceneUtility.GetBuildIndexByScenePath(scenePath) < 0)
-            {
-                Debug.LogError($"Save menunjuk ke scene yang tidak tersedia di Build Settings: {data.sceneName}");
-                DeleteSave();
-                return false;
-            }
-
-            pendingSave = data;
-            SceneManager.LoadScene(data.sceneName);
-            return true;
-        }
-
-        public static bool TryConsumePendingSave(out GameSaveData data)
-        {
-            data = pendingSave;
-            pendingSave = null;
-            return data != null;
-        }
-
-        public static void SavePlayerState(PlayerHealthController player)
-        {
-            if (player == null || player.IsDead)
-            {
-                return;
-            }
-
-            GameSaveData data = new GameSaveData
-            {
-                sceneName = SceneManager.GetActiveScene().name,
-                playerPosition = player.transform.position,
-                currentIntegrity = player.CurrentIntegrity,
-                currentBuffer = player.CurrentBuffer
-            };
-
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
-            PlayerPrefs.Save();
-        }
-
-        private static bool TryReadSave(out GameSaveData data)
-        {
-            data = null;
-            if (!PlayerPrefs.HasKey(SaveKey))
-            {
-                return false;
-            }
-
-            try
-            {
-                data = JsonUtility.FromJson<GameSaveData>(PlayerPrefs.GetString(SaveKey));
-            }
-            catch (ArgumentException exception)
-            {
-                Debug.LogError($"Data save tidak dapat dibaca: {exception.Message}");
-                DeleteSave();
-                return false;
-            }
-
-            if (data == null || string.IsNullOrWhiteSpace(data.sceneName) || data.currentIntegrity < 1 || data.currentBuffer < 0f)
-            {
-                Debug.LogError("Data save rusak atau tidak lengkap. Save dihapus.");
-                DeleteSave();
-                data = null;
-                return false;
-            }
-
-            return true;
-        }
-
-        private static void DeleteSave()
-        {
-            PlayerPrefs.DeleteKey(SaveKey);
-            PlayerPrefs.Save();
-        }
+        ProfileSelectionFlow.Open(ProfileSelectionMode.ContinueGame);
     }
 
     public void ClosePlayMenu()
@@ -322,8 +227,9 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
-        bool hasSave = GameSaveSystem.HasSave;
-        continueGameButton.interactable = true;
+        bool hasSave = ProfileSaveSystem.HasUnfinishedProfile() ||
+                       (!ProfileSaveSystem.HasAnyProfile() && ProfileSaveSystem.HasLegacySave);
+        continueGameButton.interactable = hasSave;
         continueGameLabel.text = "CONTINUE GAME";
         continueGameLabel.color = hasSave
             ? new Color(0.85f, 0.96f, 1f, 1f)

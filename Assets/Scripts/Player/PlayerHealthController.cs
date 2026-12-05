@@ -59,6 +59,7 @@ namespace KernelKnight.Player
         private bool isHealing;
         private float healTimer;
         private float autoSaveTimer;
+        private float playSessionSeconds;
         private Coroutine iFrameRoutine;
         private Coroutine hurtAnimRoutine;
 
@@ -86,11 +87,16 @@ namespace KernelKnight.Player
 
         private void Start()
         {
-            if (MainMenuController.GameSaveSystem.TryConsumePendingSave(out MainMenuController.GameSaveData saveData))
+            int activeSlot = ProfileSaveSystem.ActiveSlot;
+            if (activeSlot > 0 && ProfileSaveSystem.Exists(activeSlot))
             {
-                playerRigidbody.position = saveData.playerPosition;
-                playerRigidbody.linearVelocity = Vector2.zero;
-                SetState(saveData.currentIntegrity, saveData.currentBuffer);
+                ProfileData profile = ProfileSaveSystem.Load(activeSlot);
+                if (profile.hasGameplayState)
+                {
+                    playerRigidbody.position = profile.playerPosition;
+                    playerRigidbody.linearVelocity = Vector2.zero;
+                    SetState(profile.currentIntegrity, profile.currentBuffer);
+                }
             }
 
             SaveProgress();
@@ -130,7 +136,9 @@ namespace KernelKnight.Player
         {
             if (!IsDead)
             {
-                autoSaveTimer += Time.unscaledDeltaTime;
+                float elapsed = Time.unscaledDeltaTime;
+                autoSaveTimer += elapsed;
+                playSessionSeconds += elapsed;
                 if (autoSaveTimer >= autoSaveInterval)
                 {
                     autoSaveTimer = 0f;
@@ -171,7 +179,18 @@ namespace KernelKnight.Player
 
         private void SaveProgress()
         {
-            MainMenuController.GameSaveSystem.SavePlayerState(this);
+            int activeSlot = ProfileSaveSystem.ActiveSlot;
+            if (IsDead || activeSlot == 0 || !ProfileSaveSystem.Exists(activeSlot))
+                return;
+
+            ProfileSaveSystem.SaveGameplayState(
+                activeSlot,
+                transform.position,
+                currentIntegrity,
+                currentBuffer,
+                playSessionSeconds
+            );
+            playSessionSeconds = 0f;
         }
 
         private void HandleAttackHitEnemy()

@@ -1,7 +1,10 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class AudioManager : MonoBehaviour
 {
+    public static AudioManager Instance { get; private set; }
+
     [Header("Audio Sources")]
     public AudioSource musicSource;
     public AudioSource sfxSource;
@@ -9,6 +12,19 @@ public class AudioManager : MonoBehaviour
     [Header("Audio Clips")]
     public AudioClip backgroundMusic;
     public AudioClip buttonClick;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
 
     private void Start()
     {
@@ -21,6 +37,19 @@ public class AudioManager : MonoBehaviour
         musicSource.Play();
     }
 
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode loadMode)
+    {
+        if (scene.name != "MainMenu" && scene.name != "SelectProfile")
+            Destroy(gameObject);
+    }
+
     // Memutar suara ketika tombol ditekan
     public void PlayButtonClick()
     {
@@ -30,7 +59,7 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
-        sfxSource.PlayOneShot(buttonClick, 1.5f);
+        sfxSource.PlayOneShot(buttonClick, 3f);
     }
 
     // Mengatur volume musik
