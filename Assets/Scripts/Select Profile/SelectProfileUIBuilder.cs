@@ -31,6 +31,7 @@ public static class SelectProfileUIBuilder
             Vector2.zero,
             true
         );
+        background.preserveAspect = false;
         background.rectTransform.offsetMin = Vector2.zero;
         background.rectTransform.offsetMax = Vector2.zero;
 
