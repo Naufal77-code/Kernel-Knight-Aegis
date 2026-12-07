@@ -2888,8 +2888,6 @@ MonoBehaviour:
   audioManager: {fileID: 1207266580}
   playButton: {fileID: 1030612625}
   playButtonSprite: {fileID: 6055045571043105099, guid: 279667c2f168b4bf9aeeaeda7bd07c36, type: 3}
-  playMenuFrame: {fileID: 4107743572525024495, guid: 1a9ef9b4278594d9d864c0c151ece870, type: 3}
-  menuFont: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
 --- !u!1 &1550609117
 GameObject:
   m_ObjectHideFlags: 0
