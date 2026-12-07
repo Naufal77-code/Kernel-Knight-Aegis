@@ -27,12 +27,15 @@ namespace KernelKnight.Combat
         public EnemyState CurrentState { get; private set; } = EnemyState.Idle;
 
         private Color originalColor = Color.white;
+        private Vector3 initialScale = Vector3.one;
         private Coroutine attackRoutine;
+        private Coroutine pogoSquishRoutine;
         private Rigidbody2D rb;
 
         private void Awake()
         {
             currentHealth = maxHealth;
+            initialScale = transform.localScale;
             rb = GetComponent<Rigidbody2D>();
 
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
@@ -184,16 +187,23 @@ namespace KernelKnight.Combat
 
         public bool OnPogoHit(Vector2 hitPoint)
         {
-            StartCoroutine(PogoSquishRoutine());
+            if (pogoSquishRoutine != null) StopCoroutine(pogoSquishRoutine);
+            pogoSquishRoutine = StartCoroutine(PogoSquishRoutine());
             return true;
         }
 
         private IEnumerator PogoSquishRoutine()
         {
-            Vector3 origScale = transform.localScale;
-            transform.localScale = new Vector3(origScale.x * 1.3f, origScale.y * 0.7f, origScale.z);
-            yield return new WaitForSeconds(0.12f);
-            transform.localScale = origScale;
+            try
+            {
+                transform.localScale = new Vector3(initialScale.x * 1.3f, initialScale.y * 0.7f, initialScale.z);
+                yield return new WaitForSeconds(0.12f);
+            }
+            finally
+            {
+                transform.localScale = initialScale;
+                pogoSquishRoutine = null;
+            }
         }
 
         private void SetVisualColor(Color c)

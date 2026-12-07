@@ -1,10 +1,19 @@
 fileFormatVersion: 2
-guid: bc7634d4251070749921c69879aa020e
+guid: 3fde949cac2d7654496b58b76b1258c6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2005083706381921356
-    second: SLASH 1_0
+      213: -5208851697473816564
+    second: ADATTACK_0
+  - first:
+      213: -4559696301307934986
+    second: ADATTACK_1
+  - first:
+      213: 4323034651975209692
+    second: ADATTACK_2
+  - first:
+      213: 2632215541591991885
+    second: ADATTACK_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +46,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -51,7 +60,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 477
+  spritePixelsToUnits: 142
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -74,10 +83,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -115,23 +124,89 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SLASH 1_0
+      name: ADATTACK_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 2085
-        height: 873
+        width: 496
+        height: 724
       alignment: 9
-      pivot: {x: 0.30474, y: 0.0252}
+      pivot: {x: 0.5, y: 0.2438}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c4c61dfe10d73db10800000000000000
-      internalID: 2005083706381921356
+      spriteID: c08f1649af076b7b0800000000000000
+      internalID: -5208851697473816564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ADATTACK_1
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 0
+        width: 534
+        height: 724
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2438}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f6c0ec4f54b8b0c0800000000000000
+      internalID: -4559696301307934986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ADATTACK_2
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 0
+        width: 666
+        height: 724
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2438}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd2dfae8c118efb30800000000000000
+      internalID: 4323034651975209692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ADATTACK_3
+      rect:
+        serializedVersion: 2
+        x: 1696
+        y: 0
+        width: 476
+        height: 724
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2438}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d466ad8c612878420800000000000000
+      internalID: 2632215541591991885
       vertices: []
       indices: 
       edges: []
@@ -150,7 +225,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SLASH 1_0: 2005083706381921356
+      ADATTACK_0: -5208851697473816564
+      ADATTACK_1: -4559696301307934986
+      ADATTACK_2: 4323034651975209692
+      ADATTACK_3: 2632215541591991885
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

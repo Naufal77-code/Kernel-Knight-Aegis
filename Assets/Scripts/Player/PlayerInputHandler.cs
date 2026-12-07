@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace KernelKnight.Player
 {
+    [DefaultExecutionOrder(-100)]
     public class PlayerInputHandler : MonoBehaviour
     {
         [Header("Gamepad Settings")]

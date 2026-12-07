@@ -1,0 +1,289 @@
+using System.Collections;
+using UnityEngine;
+
+namespace KernelKnight.Combat
+{
+    public class AdCrawlerEnemy : EnemyBase, IParryable
+    {
+        public enum CrawlerState
+        {
+            Patrol,
+            Telegraph,
+            Charging,
+            Recover,
+            Staggered
+        }
+
+        [Header("Ad-Crawler Patrol & Charge")]
+        [SerializeField] private float patrolSpeed = 2.5f;
+        [SerializeField] private float chargeSpeed = 9.5f;
+        [SerializeField] private float detectionRange = 6.5f;
+        [SerializeField] private float detectionVerticalTolerance = 1.5f;
+        [SerializeField] private float telegraphDuration = 0.55f;
+        [SerializeField] private float chargeDuration = 0.45f;
+        [SerializeField] private float recoverDuration = 0.45f;
+        [SerializeField] private float staggerDuration = 1.5f;
+        [SerializeField] private float attackCooldown = 1.6f;
+
+        [Header("Environment Checks")]
+        [SerializeField] private LayerMask groundLayer = 1;
+        [SerializeField] private float wallCheckDistance = 0.45f;
+        [SerializeField] private float ledgeCheckAhead = 0.55f;
+        [SerializeField] private float ledgeCheckDepth = 1.1f;
+        [SerializeField] private Color staggerTint = new Color(0.45f, 0.92f, 1f, 1f);
+
+        public CrawlerState CurrentState { get; private set; } = CrawlerState.Patrol;
+
+        private float cooldownTimer;
+        private Coroutine stateRoutine;
+
+        private void Reset()
+        {
+            maxHealth = 2f;
+            currentHealth = 2f;
+            contactDamage = 1f;
+            knockbackForceToPlayer = 7.5f;
+            knockbackResistance = 0.25f;
+            bufferRewardOnKill = 8f;
+            deathAnimDuration = 0.45f;
+            groundLayer = 1;
+        }
+
+        protected override void Awake()
+        {
+            base.Awake();
+            if (groundLayer.value == 0 || groundLayer.value == 1)
+            {
+                groundLayer = ~LayerMask.GetMask("Ignore Raycast", "Player", "Enemy");
+            }
+            if (rb != null)
+            {
+                rb.gravityScale = 3f;
+            }
+        }
+
+        protected override void Start()
+        {
+            base.Start();
+            PlayAnimState("Walk", true);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (IsDead) return;
+
+            if (cooldownTimer > 0f)
+            {
+                cooldownTimer -= Time.deltaTime;
+            }
+
+            if (CurrentState == CrawlerState.Patrol && cooldownTimer <= 0f && CanSeePlayerInFront())
+            {
+                StartStateRoutine(ChargeAttackRoutine());
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            if (IsDead || rb == null) return;
+
+            if (CurrentState == CrawlerState.Patrol)
+            {
+                if (knockbackLockTimer <= 0f)
+                {
+                    if (HitWallAhead() || !HasGroundAhead())
+                    {
+                        Flip();
+                    }
+
+                    rb.linearVelocity = new Vector2(FacingDirection * patrolSpeed, rb.linearVelocity.y);
+                }
+
+                PlayAnimState("Walk");
+                TryDealContactOrAttackDamage(false, contactDamage, out _);
+            }
+            else if ((CurrentState == CrawlerState.Telegraph || CurrentState == CrawlerState.Recover || CurrentState == CrawlerState.Staggered) && knockbackLockTimer <= 0f)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            }
+        }
+
+        private bool CanSeePlayerInFront()
+        {
+            if (playerTransform == null || IsPlayerDead()) return false;
+
+            float dx = playerTransform.position.x - transform.position.x;
+            float dy = playerTransform.position.y - transform.position.y;
+
+            if (Mathf.Abs(dy) > detectionVerticalTolerance) return false;
+            if (Mathf.Abs(dx) > detectionRange) return false;
+
+            return Mathf.Sign(dx) == FacingDirection || Mathf.Abs(dx) < 0.35f;
+        }
+
+        private bool HitWallAhead()
+        {
+            if (bodyCollider == null) return false;
+
+            Bounds b = bodyCollider.bounds;
+            Vector2 origin = new Vector2(b.center.x + FacingDirection * (b.extents.x * 0.85f), b.center.y);
+            RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.right * FacingDirection, wallCheckDistance, groundLayer);
+            return hit.collider != null;
+        }
+
+        private bool HasGroundAhead()
+        {
+            if (bodyCollider == null) return true;
+
+            Bounds b = bodyCollider.bounds;
+            // Only enforce ledge flip if crawler itself is resting on ground
+            Vector2 underSelf = new Vector2(b.center.x, b.min.y + 0.08f);
+            bool grounded = Physics2D.Raycast(underSelf, Vector2.down, 0.25f, groundLayer).collider != null;
+            if (!grounded) return true;
+
+            Vector2 ledgeOrigin = new Vector2(b.center.x + FacingDirection * (b.extents.x + ledgeCheckAhead), b.min.y + 0.15f);
+            RaycastHit2D groundAhead = Physics2D.Raycast(ledgeOrigin, Vector2.down, ledgeCheckDepth, groundLayer);
+            return groundAhead.collider != null;
+        }
+
+        private void StartStateRoutine(IEnumerator routine)
+        {
+            if (stateRoutine != null) StopCoroutine(stateRoutine);
+            stateRoutine = StartCoroutine(routine);
+        }
+
+        private IEnumerator ChargeAttackRoutine()
+        {
+            // 1. Telegraph
+            CurrentState = CrawlerState.Telegraph;
+            if (playerTransform != null)
+            {
+                SetFacing(playerTransform.position.x >= transform.position.x ? 1 : -1);
+            }
+
+            if (rb != null)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            }
+
+            PlayAnimState("Telegraph", true);
+            yield return new WaitForSeconds(telegraphDuration);
+
+            if (IsDead) yield break;
+
+            // 2. Charging
+            CurrentState = CrawlerState.Charging;
+            PlayAnimState("Attack", true);
+            float elapsed = 0f;
+            bool hitPlayerOnce = false;
+            var waitFixed = new WaitForFixedUpdate();
+
+            while (elapsed < chargeDuration && !IsDead && CurrentState == CrawlerState.Charging)
+            {
+                if (HitWallAhead() || !HasGroundAhead())
+                {
+                    break;
+                }
+
+                if (rb != null && knockbackLockTimer <= 0f)
+                {
+                    rb.linearVelocity = new Vector2(FacingDirection * chargeSpeed, rb.linearVelocity.y);
+                }
+
+                if (!hitPlayerOnce)
+                {
+                    bool hitDealt = TryDealContactOrAttackDamage(true, contactDamage, out bool wasParried);
+                    if (wasParried)
+                    {
+                        yield break;
+                    }
+
+                    if (hitDealt)
+                    {
+                        hitPlayerOnce = true;
+                    }
+                }
+
+                elapsed += Time.fixedDeltaTime;
+                yield return waitFixed;
+            }
+
+            if (IsDead) yield break;
+
+            // 3. Recover
+            CurrentState = CrawlerState.Recover;
+            PlayAnimState("Recover", true);
+            if (rb != null)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            }
+
+            yield return new WaitForSeconds(recoverDuration);
+
+            if (IsDead) yield break;
+
+            cooldownTimer = attackCooldown;
+            CurrentState = CrawlerState.Patrol;
+            PlayAnimState("Walk", true);
+            stateRoutine = null;
+        }
+
+        public void OnParried(GameObject parrier)
+        {
+            if (IsDead || CurrentState == CrawlerState.Staggered) return;
+
+            StartStateRoutine(StaggerRoutine());
+        }
+
+        private IEnumerator StaggerRoutine()
+        {
+            CurrentState = CrawlerState.Staggered;
+            IsStaggered = true;
+            SetTint(staggerTint);
+
+            if (rb != null)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            }
+
+            PlayAnimState("Walk", true);
+            yield return new WaitForSeconds(staggerDuration);
+
+            if (IsDead) yield break;
+
+            IsStaggered = false;
+            SetTint(baseColor);
+            cooldownTimer = attackCooldown * 0.5f;
+            CurrentState = CrawlerState.Patrol;
+            PlayAnimState("Walk", true);
+            stateRoutine = null;
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = CurrentState switch
+            {
+                CrawlerState.Telegraph => new Color(1f, 0.65f, 0f, 0.7f),
+                CrawlerState.Charging => new Color(1f, 0.15f, 0.15f, 0.85f),
+                CrawlerState.Staggered => new Color(0.2f, 0.9f, 1f, 0.8f),
+                _ => new Color(1f, 1f, 1f, 0.35f)
+            };
+
+            Vector3 dir = Vector3.right * (Application.isPlaying ? FacingDirection : 1);
+            Gizmos.DrawLine(transform.position + Vector3.up * 0.45f, transform.position + Vector3.up * 0.45f + dir * detectionRange);
+
+            if (bodyCollider != null)
+            {
+                Bounds b = bodyCollider.bounds;
+                Vector3 wallOrigin = new Vector3(b.center.x + FacingDirection * (b.extents.x * 0.85f), b.center.y, 0f);
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawLine(wallOrigin, wallOrigin + dir * wallCheckDistance);
+
+                Vector3 ledgeOrigin = new Vector3(b.center.x + FacingDirection * (b.extents.x + ledgeCheckAhead), b.min.y + 0.15f, 0f);
+                Gizmos.color = Color.green;
+                Gizmos.DrawLine(ledgeOrigin, ledgeOrigin + Vector3.down * ledgeCheckDepth);
+            }
+        }
+    }
+}

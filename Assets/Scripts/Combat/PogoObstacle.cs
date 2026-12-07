@@ -12,11 +12,14 @@ namespace KernelKnight.Combat
         private SpriteRenderer sr;
         private MeshRenderer mr;
         private Color originalColor = Color.white;
+        private Vector3 initialScale = Vector3.one;
+        private Coroutine squishRoutine;
 
         private void Awake()
         {
             sr = GetComponent<SpriteRenderer>();
             mr = GetComponent<MeshRenderer>();
+            initialScale = transform.localScale;
 
             if (sr != null) originalColor = sr.color;
             else if (mr != null && mr.sharedMaterial != null) originalColor = mr.sharedMaterial.color;
@@ -27,21 +30,27 @@ namespace KernelKnight.Combat
             Debug.Log($"<color=cyan><b>[POGO OBSTACLE]</b> Bit successfully bounced on {gameObject.name}!</color>");
             if (squishOnBounce)
             {
-                StartCoroutine(SquishFeedbackRoutine());
+                if (squishRoutine != null) StopCoroutine(squishRoutine);
+                squishRoutine = StartCoroutine(SquishFeedbackRoutine());
             }
             return true;
         }
 
         private System.Collections.IEnumerator SquishFeedbackRoutine()
         {
-            Vector3 origScale = transform.localScale;
-            transform.localScale = new Vector3(origScale.x * 1.25f, origScale.y * 0.75f, origScale.z);
-            SetColor(flashColor);
+            try
+            {
+                transform.localScale = new Vector3(initialScale.x * 1.25f, initialScale.y * 0.75f, initialScale.z);
+                SetColor(flashColor);
 
-            yield return new WaitForSeconds(0.12f);
-
-            transform.localScale = origScale;
-            SetColor(originalColor);
+                yield return new WaitForSeconds(0.12f);
+            }
+            finally
+            {
+                transform.localScale = initialScale;
+                SetColor(originalColor);
+                squishRoutine = null;
+            }
         }
 
         private void SetColor(Color c)

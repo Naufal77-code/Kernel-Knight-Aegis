@@ -78,7 +78,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 138.27
+  spritePixelsToUnits: 167.86
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -101,7 +101,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -147,10 +147,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 278
-        height: 483
+        width: 528
+        height: 364
       alignment: 9
-      pivot: {x: 0.56475, y: 0.02692}
+      pivot: {x: 0.40152, y: 0.01374}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -167,12 +167,12 @@ TextureImporter:
       name: UPSLASH_1
       rect:
         serializedVersion: 2
-        x: 278
+        x: 528
         y: 0
-        width: 320
-        height: 483
+        width: 420
+        height: 364
       alignment: 9
-      pivot: {x: 0.4875, y: 0.02277}
+      pivot: {x: 0.43095, y: 0.01374}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -189,12 +189,12 @@ TextureImporter:
       name: UPSLASH_2
       rect:
         serializedVersion: 2
-        x: 598
+        x: 948
         y: 0
-        width: 367
-        height: 483
+        width: 503
+        height: 364
       alignment: 9
-      pivot: {x: 0.55586, y: 0.0207}
+      pivot: {x: 0.40457, y: 0.01374}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -211,12 +211,12 @@ TextureImporter:
       name: UPSLASH_3
       rect:
         serializedVersion: 2
-        x: 965
+        x: 1451
         y: 0
-        width: 295
-        height: 483
+        width: 537
+        height: 364
       alignment: 9
-      pivot: {x: 0.68475, y: 0.02692}
+      pivot: {x: 0.41248, y: 0.01374}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -233,12 +233,12 @@ TextureImporter:
       name: UPSLASH_4
       rect:
         serializedVersion: 2
-        x: 1260
+        x: 1988
         y: 0
-        width: 259
-        height: 483
+        width: 402
+        height: 364
       alignment: 9
-      pivot: {x: 0.58301, y: 0.02277}
+      pivot: {x: 0.4403, y: 0.01374}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -247,6 +247,28 @@ TextureImporter:
       bones: []
       spriteID: 0422f678461bce6c0800000000000000
       internalID: -4112717314369052096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UPSLASH_5
+      rect:
+        serializedVersion: 2
+        x: 2390
+        y: 0
+        width: 313
+        height: 364
+      alignment: 9
+      pivot: {x: 0.72364, y: 0.01374}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf452693205ca6780800000000000000
+      internalID: -8688915917714598661
       vertices: []
       indices: 
       edges: []
