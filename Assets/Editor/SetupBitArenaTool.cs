@@ -10,15 +10,17 @@ using KernelKnight.Player;
 
 namespace KernelKnight.Editor
 {
-    [InitializeOnLoad]
     public static class SetupBitArenaTool
     {
-        private const string PrefKey = "BitArena_Setup_V40";
 
         // Exact cut boundaries at the empty transparent gaps between characters (trimmed to used frames only)
         private static readonly Dictionary<string, int[]> PreciseCuts = new Dictionary<string, int[]>
         {
+            { "COUNTERATTACK.png", new int[] { 0, 323, 811, 1356, 1814, 2169 } },
             { "DASH.png", new int[] { 0, 241, 427, 630 } },
+            { "DASH_1.png", new int[] { 0, 1128 } },
+            { "DASH_2.png", new int[] { 0, 990 } },
+            { "DASH_3.png", new int[] { 0, 913 } },
             { "DEATH.png", new int[] { 0, 239, 454, 672, 885, 1086, 1295, 1506, 1718, 1935, 2172 } },
             { "FALL.png", new int[] { 0, 211 } },
             { "HEAL.png", new int[] { 0, 181, 404, 627, 855, 1072, 1280, 1510, 1752, 1945, 2172 } },
@@ -27,15 +29,25 @@ namespace KernelKnight.Editor
             { "JUMP.png", new int[] { 0, 202, 413, 623, 835 } },
             { "LAND.png", new int[] { 0, 236, 452, 680, 899, 1099, 1307, 1530, 1731, 1941, 2172 } },
             { "LOOKUP.png", new int[] { 0, 256, 488, 707, 919, 1139, 1348, 1556, 1767, 1964, 2172 } },
-            { "POGO.png", new int[] { 0, 173, 408 } },
+            { "PARRY.png", new int[] { 0, 269, 618, 903, 1284 } },
+            { "POGO.png", new int[] { 0, 238, 595, 949, 1245 } },
+            { "POGO_1.png", new int[] { 0, 805 } },
+            { "POGO_2.png", new int[] { 0, 1017 } },
+            { "POGO_3.png", new int[] { 0, 842 } },
+            { "POGO_4.png", new int[] { 0, 774 } },
             { "RUN.png", new int[] { 0, 248, 468, 683, 896, 1114, 1328, 1547, 1755, 1951, 2172 } },
             { "SLASH.png", new int[] { 0, 179, 426, 628, 778 } },
             { "SLASHSTART.png", new int[] { 0, 892 } },
             { "SLASH_2.png", new int[] { 0, 797 } },
-            { "SLASH 1.png", new int[] { 0, 2085 } },
-            { "SLASH_4.png", new int[] { 0, 1184 } },
-            { "SLASHEND.png", new int[] { 0, 2280 } },
+            { "SLASH_1.png", new int[] { 0, 2085 } },
+            { "SLASH_4.png", new int[] { 0, 1536 } },
+            { "SLASHEND.png", new int[] { 0, 1022 } },
             { "SLASH_6.png", new int[] { 0, 694 } },
+            { "UPSLASH.png", new int[] { 0, 528, 948, 1451, 1988, 2390, 2703 } },
+            { "UPSLASH_1.png", new int[] { 0, 895 } },
+            { "UPSLASH_2.png", new int[] { 0, 853 } },
+            { "UPSLASH_3.png", new int[] { 0, 1012 } },
+            { "UPSLASH_4.png", new int[] { 0, 732 } },
             { "WALK.png", new int[] { 0, 190, 373, 532, 711, 877, 1057, 1220, 1394, 1569, 1774 } }
         };
 
@@ -43,6 +55,9 @@ namespace KernelKnight.Editor
         private static readonly Dictionary<string, float> FeetPivotY = new Dictionary<string, float>
         {
             { "DASH.png", 0.39233f }, // Anchored at DASH_5 apex
+            { "DASH_1.png", 0.09663f },
+            { "DASH_2.png", 0.04252f },
+            { "DASH_3.png", 0.03231f },
             { "DEATH.png", 0.35359f },
             { "FALL.png", 0.32873f }, // Anchored at FALL_5 apex
             { "HEAL.png", 0.29834f },
@@ -52,30 +67,61 @@ namespace KernelKnight.Editor
             { "LAND.png", 0.25829f },
             { "LOOKUP.png", 0.33425f },
             { "POGO.png", 0.26719f }, // Anchored at POGO_5 plunge
+            { "POGO_1.png", 0.01182f },
+            { "POGO_2.png", 0.07376f },
+            { "POGO_3.png", 0.38420f },
+            { "POGO_4.png", 0.04462f },
             { "RUN.png", 0.35773f },
             { "SLASH.png", 0.38444f },
             { "SLASHSTART.png", 0.02132f },
             { "SLASH_2.png", 0.03462f },
-            { "SLASH 1.png", 0.02520f },
-            { "SLASH_4.png", 0.04132f },
-            { "SLASHEND.png", 0.02517f },
+            { "SLASH_1.png", 0.02520f },
+            { "SLASH_4.png", 0.00936f },
+            { "SLASHEND.png", 0.00936f },
             { "SLASH_6.png", 0.03918f },
+            { "UPSLASH_1.png", 0.01395f },
+            { "UPSLASH_2.png", 0.06236f },
+            { "UPSLASH_3.png", 0.01210f },
+            { "UPSLASH_4.png", 0.01056f },
             { "WALK.png", 0.40135f }
         };
 
         private static readonly Dictionary<string, float> FeetPivotX = new Dictionary<string, float>
         {
+            { "DASH_1.png", 0.58732f },
+            { "DASH_2.png", 0.60960f },
+            { "DASH_3.png", 0.65246f },
+            { "POGO_1.png", 0.62857f },
+            { "POGO_2.png", 0.49265f },
+            { "POGO_3.png", 0.52385f },
+            { "POGO_4.png", 0.65463f },
             { "SLASHSTART.png", 0.70631f },
             { "SLASH_2.png", 0.45044f },
-            { "SLASH 1.png", 0.30474f },
-            { "SLASH_4.png", 0.30828f },
-            { "SLASHEND.png", 0.27837f },
-            { "SLASH_6.png", 0.51441f }
+            { "SLASH_1.png", 0.30474f },
+            { "SLASH_4.png", 0.26074f },
+            { "SLASHEND.png", 0.40313f },
+            { "SLASH_6.png", 0.51441f },
+            { "UPSLASH_1.png", 0.60112f },
+            { "UPSLASH_2.png", 0.50117f },
+            { "UPSLASH_3.png", 0.50889f },
+            { "UPSLASH_4.png", 0.60724f }
         };
 
         private static readonly Dictionary<string, float[]> FeetPivotYPerFrame = new Dictionary<string, float[]>
         {
-            { "JUMP.png", new float[] { 0.28039f, 0.38674f, 0.49586f, 0.54834f } }
+            { "COUNTERATTACK.png", new float[] { 0.01425f, 0.01425f, 0.01425f, 0.01425f, 0.01425f } },
+            { "JUMP.png", new float[] { 0.28039f, 0.38674f, 0.49586f, 0.54834f } },
+            { "PARRY.png", new float[] { 0.01193f, 0.01193f, 0.00955f, 0.01193f } },
+            { "POGO.png", new float[] { 0.45589f, 0.29738f, 0.30505f, 0.37925f } },
+            { "UPSLASH.png", new float[] { 0.01374f, 0.01374f, 0.01374f, 0.01374f, 0.01374f, 0.01374f } }
+        };
+
+        private static readonly Dictionary<string, float[]> FeetPivotXPerFrame = new Dictionary<string, float[]>
+        {
+            { "COUNTERATTACK.png", new float[] { 0.63777f, 0.36578f, 0.23303f, 0.32533f, 0.55493f } },
+            { "PARRY.png", new float[] { 0.56134f, 0.47135f, 0.53158f, 0.55512f } },
+            { "POGO.png", new float[] { 0.64538f, 0.54902f, 0.53136f, 0.74932f } },
+            { "UPSLASH.png", new float[] { 0.40152f, 0.43095f, 0.40457f, 0.41248f, 0.44030f, 0.72364f } }
         };
 
         // Adaptive PPU to ensure Bit's world-space character size is 100% uniform across ALL actions
@@ -83,6 +129,7 @@ namespace KernelKnight.Editor
         {
             { "IDLE.png", 100f },
             { "RUN.png", 88f }, // Scales 168px leaning run pose to ~1.91 units matching Idle
+            { "COUNTERATTACK.png", 158.16f },
             { "DEATH.png", 100f },
             { "FALL.png", 100f },
             { "HEAL.png", 100f },
@@ -92,33 +139,34 @@ namespace KernelKnight.Editor
             { "SLASH.png", 68.7f }, // Scales 134px attack pose to match 195px Idle
             { "SLASHSTART.png", 478f },
             { "SLASH_2.png", 268f },
-            { "SLASH 1.png", 477f },
-            { "SLASH_4.png", 249f },
-            { "SLASHEND.png", 477f },
+            { "SLASH_1.png", 477f },
+            { "SLASH_4.png", 301.66f },
+            { "SLASHEND.png", 301.66f },
             { "SLASH_6.png", 252f },
+            { "UPSLASH.png", 167.86f },
+            { "UPSLASH_1.png", 426.53f },
+            { "UPSLASH_2.png", 391.84f },
+            { "UPSLASH_3.png", 309.18f },
+            { "UPSLASH_4.png", 481.63f },
+            { "PARRY.png", 168.37f },
             { "DASH.png", 62f },
+            { "DASH_1.png", 258.5f },
+            { "DASH_2.png", 222.63f },
+            { "DASH_3.png", 243.41f },
             { "HURT.png", 71.3f },
-            { "POGO.png", 73.3f },
+            { "POGO.png", 162.82f },
+            { "POGO_1.png", 399.18f },
+            { "POGO_2.png", 433.34f },
+            { "POGO_3.png", 269.71f },
+            { "POGO_4.png", 440.53f },
             { "WALK.png", 69.2f }
         };
 
         private static readonly string[] BitFiles = {
-            "DASH.png", "DEATH.png", "FALL.png", "HEAL.png", "HURT.png",
+            "COUNTERATTACK.png", "DASH.png", "DASH_1.png", "DASH_2.png", "DASH_3.png", "DEATH.png", "FALL.png", "HEAL.png", "HURT.png",
             "IDLE.png", "JUMP.png", "JUMP1.png", "LAND.png", "LOOKUP.png",
-            "POGO.png", "RUN.png", "SLASH.png", "SLASHSTART.png", "SLASH_2.png", "SLASH 1.png", "SLASH_4.png", "SLASHEND.png", "SLASH_6.png", "WALK.png"
+            "PARRY.png", "POGO.png", "POGO_1.png", "POGO_2.png", "POGO_3.png", "POGO_4.png", "RUN.png", "SLASH.png", "SLASHSTART.png", "SLASH_2.png", "SLASH_1.png", "SLASH_4.png", "SLASHEND.png", "SLASH_6.png", "UPSLASH.png", "UPSLASH_1.png", "UPSLASH_2.png", "UPSLASH_3.png", "UPSLASH_4.png", "WALK.png"
         };
-
-        static SetupBitArenaTool()
-        {
-            EditorApplication.delayCall += () =>
-            {
-                if (!EditorPrefs.GetBool(PrefKey, false))
-                {
-                    ExecuteFullSetup();
-                    EditorPrefs.SetBool(PrefKey, true);
-                }
-            };
-        }
 
         [MenuItem("Tools/Kernel Knight/1. Setup Bit & Test Arena (Lengkap)", priority = 1)]
         public static void MenuFullSetup()
@@ -140,7 +188,21 @@ namespace KernelKnight.Editor
         {
             var spriteDict = LoadAllBitSprites();
             var controller = BuildAnimatorAndClips(spriteDict);
-            Debug.Log("<color=green><b>[Kernel Knight]</b> Seluruh 14 Animasi & Controller berhasil di-generate ulang!</color>");
+
+            GameObject bit = GameObject.Find("Bit") ?? GameObject.FindGameObjectWithTag("Player");
+            if (bit != null)
+            {
+                Animator bitAnim = bit.GetComponent<Animator>();
+                if (bitAnim != null)
+                {
+                    bitAnim.runtimeAnimatorController = controller;
+                    EditorUtility.SetDirty(bitAnim);
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("<color=green><b>[Kernel Knight]</b> Seluruh 14 Animasi & Controller berhasil di-generate ulang dan disimpan ke disk!</color>");
         }
 
         [MenuItem("Tools/Kernel Knight/4. Spawn & Refresh Bit di Scene", priority = 4)]
@@ -221,14 +283,23 @@ namespace KernelKnight.Editor
             var runClip    = CreateAnimationClip("Bit_Run", spriteDict.GetValueOrDefault("RUN"), 14f, true);
             var walkClip   = CreateAnimationClip("Bit_Walk", spriteDict.GetValueOrDefault("WALK"), 12f, true);
 
-            // Rising Jump (4 key frames: launch -> rise -> high -> apex) and Dash (3 key frames: start -> burst -> apex)
+            // Rising Jump (4 key frames: launch -> rise -> high -> apex) and Dash (3 separate uncropped frames: DASH_1 -> DASH_2 -> DASH_3)
             var jumpClip   = CreateAnimationClip("Bit_Jump", spriteDict.GetValueOrDefault("JUMP"), 16f, false);
             var fallClip   = CreateAnimationClip("Bit_Fall", spriteDict.GetValueOrDefault("FALL"), 10f, true);
-            var dashClip   = CreateAnimationClip("Bit_Dash", spriteDict.GetValueOrDefault("DASH"), 11f, false);
+
+            var rawDash1 = spriteDict.GetValueOrDefault("DASH_1");
+            var rawDash2 = spriteDict.GetValueOrDefault("DASH_2");
+            var rawDash3 = spriteDict.GetValueOrDefault("DASH_3");
+            var dashList = new List<Sprite>();
+            if (rawDash1 != null && rawDash1.Length > 0) dashList.Add(rawDash1[0]);
+            if (rawDash2 != null && rawDash2.Length > 0) dashList.Add(rawDash2[0]);
+            if (rawDash3 != null && rawDash3.Length > 0) dashList.Add(rawDash3[0]);
+            Sprite[] dashSprites = (dashList.Count > 0) ? dashList.ToArray() : spriteDict.GetValueOrDefault("DASH");
+            var dashClip   = CreateAnimationClip("Bit_Dash", dashSprites, 13f, false);
 
             var rawSlashStart = spriteDict.GetValueOrDefault("SLASHSTART");
             var rawSlash2 = spriteDict.GetValueOrDefault("SLASH_2");
-            var rawSlash1 = spriteDict.GetValueOrDefault("SLASH 1");
+            var rawSlash1 = spriteDict.GetValueOrDefault("SLASH_1");
             var rawSlash4 = spriteDict.GetValueOrDefault("SLASH_4");
             var rawSlashEnd = spriteDict.GetValueOrDefault("SLASHEND");
             var rawSlash6 = spriteDict.GetValueOrDefault("SLASH_6");
@@ -247,17 +318,39 @@ namespace KernelKnight.Editor
                 : ((rawSlash != null && rawSlash.Length >= 4) ? new Sprite[] { rawSlash[1], rawSlash[2], rawSlash[3] } : rawSlash);
             var slashClip  = CreateAnimationClip("Bit_Slash", slashSprites, 18f, false);
 
-            var pogoClip   = CreateAnimationClip("Bit_Pogo", spriteDict.GetValueOrDefault("POGO"), 16f, false);
+            var upSlashList = new List<Sprite>();
+            for (int ui = 1; ui <= 4; ui++)
+            {
+                var rawUp = spriteDict.GetValueOrDefault($"UPSLASH_{ui}");
+                if (rawUp != null && rawUp.Length > 0) upSlashList.Add(rawUp[0]);
+            }
+            Sprite[] upSlashSprites = (upSlashList.Count > 0) ? upSlashList.ToArray() : spriteDict.GetValueOrDefault("UPSLASH");
+            var upSlashClip = CreateAnimationClip("Bit_UpSlash", upSlashSprites, 13f, false);
+            var rawCounter = spriteDict.GetValueOrDefault("COUNTERATTACK");
+            Sprite[] counterSprites = (rawCounter != null && rawCounter.Length >= 5)
+                ? new Sprite[] { rawCounter[0], rawCounter[1], rawCounter[2], rawCounter[2], rawCounter[2], rawCounter[3], rawCounter[4] }
+                : rawCounter;
+            var counterattackClip = CreateAnimationClip("Bit_Counterattack", counterSprites, 16f, false);
 
-            // Defensive Parry guard stance (Bit raises needle ready in front)
-            Sprite[] parrySprites = (rawSlash != null && rawSlash.Length >= 1)
-                ? new Sprite[] { rawSlash[0] }
-                : rawSlash;
-            var parryClip  = CreateAnimationClip("Bit_Parry", parrySprites, 8f, false);
+            var pogoList = new List<Sprite>();
+            for (int pi = 1; pi <= 4; pi++)
+            {
+                var rawPg = spriteDict.GetValueOrDefault($"POGO_{pi}");
+                if (rawPg != null && rawPg.Length > 0) pogoList.Add(rawPg[0]);
+            }
+            Sprite[] pogoSprites = (pogoList.Count > 0) ? pogoList.ToArray() : spriteDict.GetValueOrDefault("POGO");
+            var pogoClip   = CreateAnimationClip("Bit_Pogo", pogoSprites, 14f, false);
+
+            // Defensive Parry guard stance (4-frame PARRY.png preferred, fallback to SLASH_0)
+            var rawParry = spriteDict.GetValueOrDefault("PARRY");
+            Sprite[] parrySprites = (rawParry != null && rawParry.Length > 0)
+                ? rawParry
+                : ((rawSlash != null && rawSlash.Length >= 1) ? new Sprite[] { rawSlash[0] } : rawSlash);
+            var parryClip  = CreateAnimationClip("Bit_Parry", parrySprites, 15f, false);
 
             var jump1Clip  = CreateAnimationClip("Bit_Jump1", spriteDict.GetValueOrDefault("JUMP1"), 12f, false);
             var landClip   = CreateAnimationClip("Bit_Land", spriteDict.GetValueOrDefault("LAND"), 14f, false);
-            var lookupClip = CreateAnimationClip("Bit_LookUp", spriteDict.GetValueOrDefault("LOOKUP"), 10f, true);
+            var lookupClip = CreateAnimationClip("Bit_LookUp", spriteDict.GetValueOrDefault("LOOKUP"), 14f, false);
             var healClip   = CreateAnimationClip("Bit_Heal", spriteDict.GetValueOrDefault("HEAL"), 10f, true);
             var hurtClip   = CreateAnimationClip("Bit_Hurt", spriteDict.GetValueOrDefault("HURT"), 24f, false);
             var deathClip  = CreateAnimationClip("Bit_Death", spriteDict.GetValueOrDefault("DEATH"), 6f, false);
@@ -291,6 +384,8 @@ namespace KernelKnight.Editor
             var landState   = sm.AddState("Land");   landState.motion = landClip;
             var dashState   = sm.AddState("Dash");   dashState.motion = dashClip;
             var slashState  = sm.AddState("Slash");  slashState.motion = slashClip;
+            var upSlashState = sm.AddState("UpSlash"); upSlashState.motion = upSlashClip;
+            var counterattackState = sm.AddState("Counterattack"); counterattackState.motion = counterattackClip;
             var pogoState   = sm.AddState("Pogo");   pogoState.motion = pogoClip;
             var parryState  = sm.AddState("Parry");  parryState.motion = parryClip;
             var healState   = sm.AddState("Heal");   healState.motion = healClip;
@@ -342,10 +437,17 @@ namespace KernelKnight.Editor
             any2Dash.hasExitTime = false; any2Dash.duration = 0f;
             any2Dash.canTransitionToSelf = false;
             any2Dash.AddCondition(AnimatorConditionMode.If, 0, "IsDashing");
+            any2Dash.AddCondition(AnimatorConditionMode.IfNot, 0, "IsDead");
+
+            var dash2Run = dashState.AddTransition(runState);
+            dash2Run.hasExitTime = false; dash2Run.duration = 0.03f;
+            dash2Run.AddCondition(AnimatorConditionMode.IfNot, 0, "IsDashing");
+            dash2Run.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
 
             var dash2Idle = dashState.AddTransition(idleState);
             dash2Idle.hasExitTime = false; dash2Idle.duration = 0.05f;
             dash2Idle.AddCondition(AnimatorConditionMode.IfNot, 0, "IsDashing");
+            dash2Idle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
 
             // Slash (Cleanse-Needle) - Super responsive & spammable!
             var any2Slash = sm.AddAnyStateTransition(slashState);
@@ -353,12 +455,37 @@ namespace KernelKnight.Editor
             any2Slash.canTransitionToSelf = true;
             any2Slash.AddCondition(AnimatorConditionMode.If, 0, "Slash");
 
-            var slash2Idle = slashState.AddTransition(idleState);
-            slash2Idle.hasExitTime = true; slash2Idle.exitTime = 0.95f; slash2Idle.duration = 0f;
-
             var slash2Run = slashState.AddTransition(runState);
             slash2Run.hasExitTime = true; slash2Run.exitTime = 0.95f; slash2Run.duration = 0f;
             slash2Run.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+
+            var slash2Idle = slashState.AddTransition(idleState);
+            slash2Idle.hasExitTime = true; slash2Idle.exitTime = 0.95f; slash2Idle.duration = 0f;
+            slash2Idle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+
+            // UpSlash (Cleanse-Needle Upward - conditional transitions before Idle fallback)
+            var upSlash2Run = upSlashState.AddTransition(runState);
+            upSlash2Run.hasExitTime = true; upSlash2Run.exitTime = 0.95f; upSlash2Run.duration = 0f;
+            upSlash2Run.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+
+            var upSlash2Lookup = upSlashState.AddTransition(lookupState);
+            upSlash2Lookup.hasExitTime = true; upSlash2Lookup.exitTime = 0.95f; upSlash2Lookup.duration = 0f;
+            upSlash2Lookup.AddCondition(AnimatorConditionMode.If, 0, "IsLookingUp");
+            upSlash2Lookup.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+
+            var upSlash2Idle = upSlashState.AddTransition(idleState);
+            upSlash2Idle.hasExitTime = true; upSlash2Idle.exitTime = 0.95f; upSlash2Idle.duration = 0f;
+            upSlash2Idle.AddCondition(AnimatorConditionMode.IfNot, 0, "IsLookingUp");
+            upSlash2Idle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+
+            // Counterattack (Post-Parry Heavy Lunge - prioritized Run -> Idle exit)
+            var counter2Run = counterattackState.AddTransition(runState);
+            counter2Run.hasExitTime = true; counter2Run.exitTime = 0.95f; counter2Run.duration = 0f;
+            counter2Run.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+
+            var counter2Idle = counterattackState.AddTransition(idleState);
+            counter2Idle.hasExitTime = true; counter2Idle.exitTime = 0.95f; counter2Idle.duration = 0f;
+            counter2Idle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
 
             // Pogo Slash - Super responsive!
             var any2Pogo = sm.AddAnyStateTransition(pogoState);
@@ -387,6 +514,10 @@ namespace KernelKnight.Editor
             lookup2I.hasExitTime = false; lookup2I.duration = 0f;
             lookup2I.AddCondition(AnimatorConditionMode.IfNot, 0, "IsLookingUp");
 
+            var lookup2Run = lookupState.AddTransition(runState);
+            lookup2Run.hasExitTime = false; lookup2Run.duration = 0f;
+            lookup2Run.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+
             // Heal (Patching)
             var i2Heal = idleState.AddTransition(healState);
             i2Heal.hasExitTime = false; i2Heal.duration = 0f;
@@ -414,6 +545,8 @@ namespace KernelKnight.Editor
             any2Death.AddCondition(AnimatorConditionMode.If, 0, "Death");
 
             EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
             return controller;
         }
 
@@ -431,12 +564,14 @@ namespace KernelKnight.Editor
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.filterMode = FilterMode.Point;
+            importer.maxTextureSize = (width > 2048) ? 4096 : 2048;
             float ppu = TexturePPU.ContainsKey(fileName) ? TexturePPU[fileName] : 100f;
             importer.spritePixelsToUnits = ppu;
             importer.alphaIsTransparency = true;
 
             int[] cuts = PreciseCuts.ContainsKey(fileName) ? PreciseCuts[fileName] : null;
-            float pivotX = FeetPivotX.ContainsKey(fileName) ? FeetPivotX[fileName] : 0.5f;
+            float defaultPivotX = FeetPivotX.ContainsKey(fileName) ? FeetPivotX[fileName] : 0.5f;
+            float[] perFramePivotX = FeetPivotXPerFrame.ContainsKey(fileName) ? FeetPivotXPerFrame[fileName] : null;
             float defaultPivotY = FeetPivotY.ContainsKey(fileName) ? FeetPivotY[fileName] : 0.5f;
             float[] perFramePivotY = FeetPivotYPerFrame.ContainsKey(fileName) ? FeetPivotYPerFrame[fileName] : null;
             string baseName = Path.GetFileNameWithoutExtension(path);
@@ -448,6 +583,7 @@ namespace KernelKnight.Editor
                 int x0 = (cuts != null) ? cuts[i] : Mathf.RoundToInt(i * (width / 10f));
                 int x1 = (cuts != null) ? cuts[i + 1] : Mathf.RoundToInt((i + 1) * (width / 10f));
                 int w = x1 - x0;
+                float px = (perFramePivotX != null && i < perFramePivotX.Length) ? perFramePivotX[i] : defaultPivotX;
                 float py = (perFramePivotY != null && i < perFramePivotY.Length) ? perFramePivotY[i] : defaultPivotY;
 
                 var meta = new SpriteMetaData
@@ -455,7 +591,7 @@ namespace KernelKnight.Editor
                     name = $"{baseName}_{i}",
                     rect = new Rect(x0, 0, w, height),
                     alignment = (int)SpriteAlignment.Custom,
-                    pivot = new Vector2(pivotX, py)
+                    pivot = new Vector2(px, py)
                 };
                 metaList.Add(meta);
             }
@@ -579,6 +715,8 @@ namespace KernelKnight.Editor
             // Create Bit Character
             var bit = new GameObject("Bit");
             bit.tag = "Player";
+            int playerLayer = LayerMask.NameToLayer("Player");
+            if (playerLayer != -1) bit.layer = playerLayer;
             bit.transform.position = new Vector3(0f, -2.22f, 0f);
 
             var sr = bit.AddComponent<SpriteRenderer>();
@@ -599,10 +737,10 @@ namespace KernelKnight.Editor
             col.offset = new Vector2(0f, 0.975f);
             col.isTrigger = false;
 
-            bit.AddComponent<PlayerInputHandler>();
-            bit.AddComponent<PlayerController>();
-            bit.AddComponent<PlayerCombatController>();
-            bit.AddComponent<PlayerHealthController>();
+            if (bit.GetComponent<PlayerInputHandler>() == null) bit.AddComponent<PlayerInputHandler>();
+            if (bit.GetComponent<PlayerHealthController>() == null) bit.AddComponent<PlayerHealthController>();
+            if (bit.GetComponent<PlayerController>() == null) bit.AddComponent<PlayerController>();
+            if (bit.GetComponent<PlayerCombatController>() == null) bit.AddComponent<PlayerCombatController>();
 
             var cam = Camera.main ?? Object.FindFirstObjectByType<Camera>();
             if (cam != null)

@@ -12,7 +12,7 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_Room3_UndergroundScene8Panel_V26";
+        private const string PrefKey = "KernelKnight_Room3_PostDevelopMerge_V27";
         private const string Room1ScenePath = "Assets/Scenes/SampleScene.unity";
         private const string Room2ScenePath = "Assets/Scenes/Room2.unity";
         private const string Room3ScenePath = "Assets/Scenes/Room3_Underground.unity";
@@ -260,17 +260,10 @@ namespace KernelKnight.Editor
                 }
             }
 
-            // 3. Ensure Room2.unity and Room3_Underground.unity exist (clone from canonical SampleScene if missing)
-            if (!File.Exists(Room2ScenePath))
-            {
-                EditorSceneManager.SaveScene(room1Scene, Room2ScenePath, saveAsCopy: true);
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            }
-            if (!File.Exists(Room3ScenePath))
-            {
-                EditorSceneManager.SaveScene(room1Scene, Room3ScenePath, saveAsCopy: true);
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            }
+            // 3. Clone canonical SampleScene into Room2 & Room3_Underground so all 3 scenes receive the latest upgraded Bit from develop
+            EditorSceneManager.SaveScene(room1Scene, Room2ScenePath, saveAsCopy: true);
+            EditorSceneManager.SaveScene(room1Scene, Room3ScenePath, saveAsCopy: true);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
             // 4. Open Room2.unity and assemble the Upper Citadel path with chasm scene-transition trigger to Room3_Underground
             var room2Scene = EditorSceneManager.OpenScene(Room2ScenePath, OpenSceneMode.Single);
@@ -375,6 +368,7 @@ namespace KernelKnight.Editor
             DestroyRootObjectsStartingWith("Benteng neon");
             DestroyRootObjectsStartingWith("Ruang Benteng");
             DestroyIfExists("Floor_Center");
+            DestroyIfExists("TestEnemies");
             DestroyIfExists("Background");
             DestroyIfExists("TestArena");
 
@@ -578,6 +572,7 @@ namespace KernelKnight.Editor
             DestroyRootObjectsStartingWith("new");
             DestroyRootObjectsStartingWith("Benteng neon");
             DestroyRootObjectsStartingWith("Ruang Benteng");
+            DestroyIfExists("TestEnemies");
             DestroyIfExists("Background");
             DestroyIfExists("TestArena");
 

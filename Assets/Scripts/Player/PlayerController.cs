@@ -16,9 +16,11 @@ namespace KernelKnight.Player
         [SerializeField] private float airControl = 1.0f; // 1.0 = equivalent to ground directional control
 
         [Header("Jump & Gravity")]
-        [SerializeField] private float jumpForce = 14f;
-        [SerializeField] private float fallMultiplier = 2.5f;
-        [SerializeField] private float lowJumpMultiplier = 2.0f;
+        [SerializeField] private float jumpForce = 11.5f;
+        [SerializeField] private float maxJumpHoldTime = 0.22f;
+        [SerializeField] private float jumpCutMultiplier = 0.35f;
+        [SerializeField] private float fallMultiplier = 2.6f;
+        [SerializeField] private float lowJumpMultiplier = 3.0f;
         [SerializeField] private float maxFallSpeed = 19f;
         [SerializeField] private float apexVelocityThreshold = 2.0f;
         [SerializeField] private float apexGravityMultiplier = 0.65f;
@@ -28,7 +30,7 @@ namespace KernelKnight.Player
         [Header("Dash (Packet-Hop)")]
         [SerializeField] private float dashSpeed = 22f;
         [SerializeField] private float dashDuration = 0.28f;
-        [SerializeField] private float dashCooldown = 0.15f;
+        [SerializeField] private float dashCooldown = 0.60f;
         [SerializeField] private bool isInvulnerableDuringDash = false;
 
         [Header("Ground Detection")]
@@ -42,6 +44,7 @@ namespace KernelKnight.Player
         private Animator animator;
         private PlayerInputHandler inputHandler;
         private PlayerHealthController healthController;
+        private PlayerCombatController combatController;
         private Collider2D bodyCollider;
 
         // State Properties
@@ -55,9 +58,13 @@ namespace KernelKnight.Player
         private bool hasAirDashed = false;
         private float coyoteCounter;
         private float jumpBufferCounter;
+        private bool isHoldingJump;
+        private float jumpHoldCounter;
+        private bool jumpStartedThisFrame;
         private float knockbackTimer;
         private bool isMovementHalted;
         private Coroutine activeDashRoutine;
+        private Coroutine dashCooldownRoutine;
 
         // Animator Hashes
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
@@ -73,6 +80,7 @@ namespace KernelKnight.Player
             animator = GetComponent<Animator>();
             inputHandler = GetComponent<PlayerInputHandler>();
             healthController = GetComponent<PlayerHealthController>();
+            combatController = GetComponent<PlayerCombatController>();
             bodyCollider = GetComponent<Collider2D>();
 
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -104,11 +112,14 @@ namespace KernelKnight.Player
                 }
             }
 
-            if (groundLayer.value == 0) groundLayer = ~LayerMask.GetMask("Ignore Raycast", "Player");
+            if (groundLayer.value == 0) groundLayer = ~0;
+            groundLayer &= ~LayerMask.GetMask("Ignore Raycast", "Player", "Enemy");
         }
 
         private void Update()
         {
+            if (healthController == null) healthController = GetComponent<PlayerHealthController>();
+            if (combatController == null) combatController = GetComponent<PlayerCombatController>();
             if (healthController != null && healthController.IsDead) return;
             if (inputHandler == null) inputHandler = GetComponent<PlayerInputHandler>();
             if (inputHandler == null) return;
@@ -155,24 +166,41 @@ namespace KernelKnight.Player
                 ExecuteJump();
             }
 
+            // Instant variable jump cut when releasing Jump early
+            if (isHoldingJump && !inputHandler.JumpHeld)
+            {
+                isHoldingJump = false;
+                if (rb.linearVelocity.y > 0f)
+                {
+                    rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
+                }
+            }
+
             // Dash — Packet-Hop (once per airtime, replenished on ground or Pogo)
             if (inputHandler.DashPressed && canDash && (IsGrounded || !hasAirDashed))
             {
+                combatController?.CancelActiveCombatForDash();
+                healthController?.CancelHealing();
                 if (activeDashRoutine != null) StopCoroutine(activeDashRoutine);
                 activeDashRoutine = StartCoroutine(PerformDashRoutine());
             }
 
-            // Facing Direction & Sprite Flip
-            float hInput = inputHandler.MoveInput.x;
-            if (hInput > 0.05f)
+            // Facing Direction & Sprite Flip (locked while attacking or parrying so Bit never flips mid-animation)
+            bool lockFacing = combatController != null &&
+                              (combatController.IsAttacking || combatController.CurrentParryState != PlayerCombatController.ParryState.Inactive);
+            if (!lockFacing)
             {
-                FacingDirection = 1;
-                if (spriteRenderer != null) spriteRenderer.flipX = false;
-            }
-            else if (hInput < -0.05f)
-            {
-                FacingDirection = -1;
-                if (spriteRenderer != null) spriteRenderer.flipX = true;
+                float hInput = inputHandler.MoveInput.x;
+                if (hInput > 0.05f)
+                {
+                    FacingDirection = 1;
+                    if (spriteRenderer != null) spriteRenderer.flipX = false;
+                }
+                else if (hInput < -0.05f)
+                {
+                    FacingDirection = -1;
+                    if (spriteRenderer != null) spriteRenderer.flipX = true;
+                }
             }
 
             UpdateAnimator();
@@ -180,6 +208,7 @@ namespace KernelKnight.Player
 
         private void FixedUpdate()
         {
+            if (healthController == null) healthController = GetComponent<PlayerHealthController>();
             if (healthController != null && healthController.IsDead)
             {
                 if (rb != null) rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
@@ -189,7 +218,26 @@ namespace KernelKnight.Player
             if (IsDashing) return;
 
             ApplyHorizontalMovement();
-            ApplyJumpGravityModifiers();
+            if (isHoldingJump)
+            {
+                bool hitCeiling = !jumpStartedThisFrame && rb.linearVelocity.y <= 0.05f;
+                if (inputHandler.JumpHeld && jumpHoldCounter > 0f && !hitCeiling)
+                {
+                    rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                    rb.gravityScale = 0.5f;
+                    jumpHoldCounter -= Time.fixedDeltaTime;
+                }
+                else
+                {
+                    isHoldingJump = false;
+                    ApplyJumpGravityModifiers();
+                }
+                jumpStartedThisFrame = false;
+            }
+            else
+            {
+                ApplyJumpGravityModifiers();
+            }
 
             // Clamp terminal fall velocity
             if (rb.linearVelocity.y < -maxFallSpeed)
@@ -203,6 +251,7 @@ namespace KernelKnight.Player
             if (groundCheckPoint != null)
             {
                 LayerMask mask = (groundLayer.value != 0) ? groundLayer : (LayerMask)~0;
+                mask &= ~LayerMask.GetMask("Ignore Raycast", "Player", "Enemy");
                 Collider2D[] hits = Physics2D.OverlapBoxAll(groundCheckPoint.position, groundCheckSize, 0f, mask);
                 IsGrounded = false;
                 foreach (var hit in hits)
@@ -218,6 +267,9 @@ namespace KernelKnight.Player
 
         private void ExecuteJump()
         {
+            isHoldingJump = true;
+            jumpHoldCounter = maxJumpHoldTime;
+            jumpStartedThisFrame = true;
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
@@ -271,6 +323,10 @@ namespace KernelKnight.Player
         public void ApplyKnockback(Vector2 velocity, float stunDuration = 0.18f)
         {
             if (rb == null) return;
+            if (IsDashing) CancelDash();
+            isHoldingJump = false;
+            jumpHoldCounter = 0f;
+            jumpStartedThisFrame = false;
             knockbackTimer = Mathf.Max(knockbackTimer, stunDuration);
             rb.linearVelocity = velocity;
         }
@@ -288,29 +344,73 @@ namespace KernelKnight.Player
         {
             canDash = false;
             IsDashing = true;
+            isHoldingJump = false;
+            jumpHoldCounter = 0f;
+            jumpStartedThisFrame = false;
             if (!IsGrounded) hasAirDashed = true;
 
-            float originalGravity = rb.gravityScale;
-            rb.gravityScale = 0f;
-
-            // Dash direction follows movement input; if none, follows facing direction
-            float dashDir = (Mathf.Abs(inputHandler.MoveInput.x) > 0.1f)
-                ? Mathf.Sign(inputHandler.MoveInput.x)
-                : FacingDirection;
-
-            rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
+            if (rb != null)
+            {
+                rb.gravityScale = 0f;
+                // Dash direction follows movement input; if none, follows facing direction
+                float dashDir = (inputHandler != null && Mathf.Abs(inputHandler.MoveInput.x) > 0.1f)
+                    ? Mathf.Sign(inputHandler.MoveInput.x)
+                    : FacingDirection;
+                rb.linearVelocity = new Vector2(dashDir * dashSpeed, 0f);
+            }
 
             if (animator != null) animator.SetBool(IsDashingHash, true);
 
-            yield return new WaitForSeconds(dashDuration);
+            try
+            {
+                yield return new WaitForSeconds(dashDuration);
+            }
+            finally
+            {
+                if (rb != null) rb.gravityScale = 1f;
+                IsDashing = false;
+                if (animator != null) animator.SetBool(IsDashingHash, false);
+                activeDashRoutine = null;
+                StartDashCooldown();
+            }
+        }
 
-            rb.gravityScale = originalGravity;
-            IsDashing = false;
-            if (animator != null) animator.SetBool(IsDashingHash, false);
+        private void StartDashCooldown()
+        {
+            if (!isActiveAndEnabled || (healthController != null && healthController.IsDead))
+            {
+                canDash = true;
+                return;
+            }
+            if (dashCooldownRoutine != null) StopCoroutine(dashCooldownRoutine);
+            dashCooldownRoutine = StartCoroutine(DashCooldownRoutine());
+        }
 
+        private IEnumerator DashCooldownRoutine()
+        {
             yield return new WaitForSeconds(dashCooldown);
             canDash = true;
-            activeDashRoutine = null;
+            dashCooldownRoutine = null;
+        }
+
+        public void CancelDash()
+        {
+            if (!IsDashing && activeDashRoutine == null) return;
+
+            if (activeDashRoutine != null)
+            {
+                StopCoroutine(activeDashRoutine);
+                activeDashRoutine = null;
+            }
+
+            IsDashing = false;
+            if (rb != null) rb.gravityScale = 1f;
+            if (animator != null) animator.SetBool(IsDashingHash, false);
+
+            if (!canDash && dashCooldownRoutine == null)
+            {
+                StartDashCooldown();
+            }
         }
 
         public void OnPlayerDeath()
@@ -320,8 +420,18 @@ namespace KernelKnight.Player
                 StopCoroutine(activeDashRoutine);
                 activeDashRoutine = null;
             }
+            if (dashCooldownRoutine != null)
+            {
+                StopCoroutine(dashCooldownRoutine);
+                dashCooldownRoutine = null;
+            }
 
             IsDashing = false;
+            isHoldingJump = false;
+            jumpHoldCounter = 0f;
+            jumpStartedThisFrame = false;
+            knockbackTimer = 0f;
+            isMovementHalted = true;
             canDash = false;
             if (animator != null) animator.SetBool(IsDashingHash, false);
 
@@ -332,8 +442,35 @@ namespace KernelKnight.Player
             }
         }
 
+        public void OnPlayerRespawn()
+        {
+            if (activeDashRoutine != null)
+            {
+                StopCoroutine(activeDashRoutine);
+                activeDashRoutine = null;
+            }
+            if (dashCooldownRoutine != null)
+            {
+                StopCoroutine(dashCooldownRoutine);
+                dashCooldownRoutine = null;
+            }
+
+            isMovementHalted = false;
+            canDash = true;
+            hasAirDashed = false;
+            knockbackTimer = 0f;
+            IsDashing = false;
+            if (rb != null) rb.gravityScale = 1f;
+            if (animator != null) animator.SetBool(IsDashingHash, false);
+        }
+
         public void OnPogoSuccessful()
         {
+            // Clear jump-hold state so FixedUpdate doesn't clamp pogo bounce down to normal jumpForce
+            isHoldingJump = false;
+            jumpHoldCounter = 0f;
+            jumpStartedThisFrame = false;
+
             // Replenish coyote jump and air dash like in Hollow Knight!
             coyoteCounter = coyoteTime;
             hasAirDashed = false;

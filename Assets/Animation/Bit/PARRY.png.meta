@@ -1,10 +1,19 @@
 fileFormatVersion: 2
-guid: bc7634d4251070749921c69879aa020e
+guid: 318054ae5a64afa40ae9f582fedad521
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2005083706381921356
-    second: SLASH 1_0
+      213: -881998738272390264
+    second: PARRY_0
+  - first:
+      213: -4606673537042930341
+    second: PARRY_1
+  - first:
+      213: 2668509501383107195
+    second: PARRY_2
+  - first:
+      213: 2966020140754561822
+    second: PARRY_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -51,7 +60,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 477
+  spritePixelsToUnits: 168.37
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -115,23 +124,89 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SLASH 1_0
+      name: PARRY_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 2085
-        height: 873
+        width: 269
+        height: 419
       alignment: 9
-      pivot: {x: 0.30474, y: 0.0252}
+      pivot: {x: 0.56134, y: 0.01193}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c4c61dfe10d73db10800000000000000
-      internalID: 2005083706381921356
+      spriteID: 8837ee012d282c3f0800000000000000
+      internalID: -881998738272390264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PARRY_1
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 0
+        width: 349
+        height: 419
+      alignment: 9
+      pivot: {x: 0.47135, y: 0.01193}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b552d5443dec110c0800000000000000
+      internalID: -4606673537042930341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PARRY_2
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 0
+        width: 285
+        height: 419
+      alignment: 9
+      pivot: {x: 0.53158, y: 0.00955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b72e1bdc043780520800000000000000
+      internalID: 2668509501383107195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PARRY_3
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 0
+        width: 381
+        height: 419
+      alignment: 9
+      pivot: {x: 0.55512, y: 0.01193}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1b64567a9b692920800000000000000
+      internalID: 2966020140754561822
       vertices: []
       indices: 
       edges: []
@@ -150,7 +225,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SLASH 1_0: 2005083706381921356
+      PARRY_0: -881998738272390264
+      PARRY_1: -4606673537042930341
+      PARRY_2: 2668509501383107195
+      PARRY_3: 2966020140754561822
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

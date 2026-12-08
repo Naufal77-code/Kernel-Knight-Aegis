@@ -22,7 +22,7 @@ namespace KernelKnight.Player
         [Header("Buffer Energy & Patching (Heal)")]
         [SerializeField] private float maxBuffer = 100f;
         [SerializeField] private float currentBuffer = 0f;
-        [SerializeField] private float bufferGainPerHit = 15f;
+        [SerializeField] private float bufferGainPerHit = 0f;
         [SerializeField] private float healCost = 33f;
         [SerializeField] private float healChannelDuration = 0.85f;
 
@@ -34,7 +34,8 @@ namespace KernelKnight.Player
         public int CurrentIntegrity => currentIntegrity;
         public float MaxBuffer => maxBuffer;
         public float CurrentBuffer => currentBuffer;
-        public bool IsInvulnerable => isInvulnerable;
+        public bool IsInvulnerable => iFrameRoutine != null || tempInvulnRoutine != null;
+        public bool IsHurting => hurtAnimRoutine != null;
         public bool IsHealing => isHealing;
         public bool IsDead { get; private set; }
         public float HealProgress => (healChannelDuration > 0f) ? Mathf.Clamp01(healTimer / healChannelDuration) : 0f;
@@ -51,10 +52,10 @@ namespace KernelKnight.Player
         private SpriteRenderer spriteRenderer;
         private Animator animator;
 
-        private bool isInvulnerable;
         private bool isHealing;
         private float healTimer;
         private Coroutine iFrameRoutine;
+        private Coroutine tempInvulnRoutine;
         private Coroutine hurtAnimRoutine;
 
         private static readonly int IsHealingHash = Animator.StringToHash("IsHealing");
@@ -80,18 +81,11 @@ namespace KernelKnight.Player
 
         private void OnEnable()
         {
-            if (combatController != null)
-            {
-                combatController.OnAttackHitEnemy += HandleAttackHitEnemy;
-            }
+            // Buffer Energy is now rewarded strictly on enemy kill via AddBuffer().
         }
 
         private void OnDisable()
         {
-            if (combatController != null)
-            {
-                combatController.OnAttackHitEnemy -= HandleAttackHitEnemy;
-            }
             StopHealing();
         }
 
@@ -108,7 +102,11 @@ namespace KernelKnight.Player
                     StopCoroutine(iFrameRoutine);
                     iFrameRoutine = null;
                 }
-                isInvulnerable = false;
+                if (tempInvulnRoutine != null)
+                {
+                    StopCoroutine(tempInvulnRoutine);
+                    tempInvulnRoutine = null;
+                }
                 if (spriteRenderer != null)
                 {
                     Color c = spriteRenderer.color;
@@ -128,11 +126,10 @@ namespace KernelKnight.Player
             HandlePatchingInput();
         }
 
-        private void HandleAttackHitEnemy()
+        public void AddBuffer(float amount)
         {
-            if (IsDead || currentBuffer >= maxBuffer) return;
-
-            currentBuffer = Mathf.Min(maxBuffer, currentBuffer + bufferGainPerHit);
+            if (IsDead || amount <= 0f || currentBuffer >= maxBuffer) return;
+            currentBuffer = Mathf.Min(maxBuffer, currentBuffer + amount);
             OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
         }
 
@@ -191,6 +188,8 @@ namespace KernelKnight.Player
             }
         }
 
+        public void CancelHealing() => StopHealing();
+
         private void StopHealing()
         {
             if (!isHealing) return;
@@ -203,11 +202,12 @@ namespace KernelKnight.Player
 
         public void TakeDamage(float damage, Vector2 knockbackDirection, float knockbackForce)
         {
-            if (IsDead || isInvulnerable) return;
+            if (IsDead || IsInvulnerable) return;
             if (playerController != null && playerController.IsDashing && playerController.IsInvulnerableDuringDash) return;
 
-            // Cancel heal channeling on hit
+            // Cancel heal channeling and active combat swings/parry on hit
             StopHealing();
+            combatController?.CancelActiveCombatForDash();
 
             // Each enemy hit deducts 1 Integrity node (Hollow Knight Mask style)
             currentIntegrity = Mathf.Max(0, currentIntegrity - 1);
@@ -250,12 +250,16 @@ namespace KernelKnight.Player
                 StopCoroutine(iFrameRoutine);
                 iFrameRoutine = null;
             }
+            if (tempInvulnRoutine != null)
+            {
+                StopCoroutine(tempInvulnRoutine);
+                tempInvulnRoutine = null;
+            }
             if (hurtAnimRoutine != null)
             {
                 StopCoroutine(hurtAnimRoutine);
                 hurtAnimRoutine = null;
             }
-            isInvulnerable = false;
 
             if (spriteRenderer != null)
             {
@@ -268,10 +272,15 @@ namespace KernelKnight.Player
             {
                 playerController.OnPlayerDeath();
             }
+            if (combatController != null)
+            {
+                combatController.OnPlayerDeath();
+            }
 
             if (animator != null)
             {
                 animator.ResetTrigger(HurtTrigger);
+                animator.ResetTrigger(DeathTrigger);
                 foreach (var param in animator.parameters)
                 {
                     if (param.nameHash == IsHurtingHash && param.type == AnimatorControllerParameterType.Bool)
@@ -281,10 +290,6 @@ namespace KernelKnight.Player
                     else if (param.nameHash == IsDeadHash && param.type == AnimatorControllerParameterType.Bool)
                     {
                         animator.SetBool(IsDeadHash, true);
-                    }
-                    else if (param.nameHash == DeathTrigger && param.type == AnimatorControllerParameterType.Trigger)
-                    {
-                        animator.SetTrigger(DeathTrigger);
                     }
                 }
                 if (animator.HasState(0, DeathStateHash))
@@ -347,10 +352,16 @@ namespace KernelKnight.Player
         /// </summary>
         public void SetState(int integrity, float buffer)
         {
+            bool wasDead = IsDead;
             StopHealing();
             currentIntegrity = Mathf.Clamp(integrity, 0, maxIntegrity);
             currentBuffer = Mathf.Clamp(buffer, 0f, maxBuffer);
             IsDead = currentIntegrity <= 0;
+
+            if (wasDead && !IsDead)
+            {
+                HandleRespawnFromDeath();
+            }
 
             OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
             OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
@@ -361,10 +372,44 @@ namespace KernelKnight.Player
         /// </summary>
         public void RestoreFullHealth()
         {
+            bool wasDead = IsDead;
             StopHealing();
             currentIntegrity = maxIntegrity;
             IsDead = false;
+
+            if (wasDead)
+            {
+                HandleRespawnFromDeath();
+            }
+
             OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
+        }
+
+        private void HandleRespawnFromDeath()
+        {
+            if (playerController != null)
+            {
+                playerController.OnPlayerRespawn();
+            }
+
+            if (animator != null)
+            {
+                animator.ResetTrigger(DeathTrigger);
+                foreach (var param in animator.parameters)
+                {
+                    if (param.nameHash == IsDeadHash && param.type == AnimatorControllerParameterType.Bool)
+                    {
+                        animator.SetBool(IsDeadHash, false);
+                        break;
+                    }
+                }
+
+                int idleHash = Animator.StringToHash("Idle");
+                if (animator.HasState(0, idleHash))
+                {
+                    animator.Play(idleHash, 0, 0f);
+                }
+            }
         }
 
         /// <summary>
@@ -372,9 +417,11 @@ namespace KernelKnight.Player
         /// </summary>
         public bool TakeHazardDamage(int damage = 1)
         {
-            if (IsDead || isInvulnerable) return false;
+            if (IsDead || IsInvulnerable) return false;
 
             StopHealing();
+            playerController?.CancelDash();
+            combatController?.CancelActiveCombatForDash();
             int loss = Mathf.Max(1, damage);
             currentIntegrity = Mathf.Max(0, currentIntegrity - loss);
             OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
@@ -395,7 +442,6 @@ namespace KernelKnight.Player
 
         private IEnumerator InvulnerabilityRoutine()
         {
-            isInvulnerable = true;
             float elapsed = 0f;
             const float blinkInterval = 0.08f;
 
@@ -415,7 +461,6 @@ namespace KernelKnight.Player
             }
             finally
             {
-                isInvulnerable = false;
                 if (spriteRenderer != null)
                 {
                     Color c = spriteRenderer.color;
@@ -423,6 +468,25 @@ namespace KernelKnight.Player
                     spriteRenderer.color = c;
                 }
                 iFrameRoutine = null;
+            }
+        }
+
+        public void GrantTemporaryInvulnerability(float duration)
+        {
+            if (IsDead || duration <= 0f) return;
+            if (tempInvulnRoutine != null) StopCoroutine(tempInvulnRoutine);
+            tempInvulnRoutine = StartCoroutine(TemporaryInvulnerabilityRoutine(duration));
+        }
+
+        private IEnumerator TemporaryInvulnerabilityRoutine(float duration)
+        {
+            try
+            {
+                yield return new WaitForSeconds(duration);
+            }
+            finally
+            {
+                tempInvulnRoutine = null;
             }
         }
 
@@ -437,13 +501,18 @@ namespace KernelKnight.Player
                 richText = true
             };
 
-            GUILayout.BeginArea(new Rect(Screen.width - 342, 12, 330, 105), boxStyle);
+            GUILayout.BeginArea(new Rect(Screen.width - 372, 12, 360, 130), boxStyle);
             GUILayout.Label($"<b>Integrity:</b> {currentIntegrity} / {maxIntegrity}");
 
             string healReadyTag = (currentBuffer >= healCost && currentIntegrity < maxIntegrity)
                 ? " <color=#66FF88><b>[HEAL READY - Hold E/Q]</b></color>"
                 : "";
             GUILayout.Label($"<b>Buffer Energy:</b> {currentBuffer:F0} / {maxBuffer:F0}{healReadyTag}");
+
+            if (combatController != null && combatController.IsCounterattackWindowOpen)
+            {
+                GUILayout.Label($"<color=#FFEE33><b>>>> COUNTERATTACK READY! (Press Attack) [{combatController.CounterattackTimeRemaining:F1}s] <<<</b></color>");
+            }
 
             if (isHealing)
             {
