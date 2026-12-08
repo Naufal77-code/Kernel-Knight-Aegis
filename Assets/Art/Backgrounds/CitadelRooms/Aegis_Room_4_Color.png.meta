@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 823ae17b08c494b4fb3acd980d42fec6
+guid: 11c8b71e348ec7b469a374f87f3c7a81
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2848171489186912108
-    second: Benteng Firewall di Bawah Langit Awan_0
+      213: -3125255841131996201
+    second: Aegis_Room_4_Color_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -55,7 +55,7 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 1
+  alphaIsTransparency: 0
   spriteTessellationMethod: 0
   spriteTessellationDetail: -1
   spriteGeometrySubdivision: -1
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 2
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Benteng Firewall di Bawah Langit Awan_0
+      name: Aegis_Room_4_Color_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1672
-        height: 941
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c67916011ecb68720800000000000000
-      internalID: 2848171489186912108
+      spriteID: 7dbdc1dee5cd0a4d0800000000000000
+      internalID: -3125255841131996201
       vertices: []
       indices: 
       edges: []
@@ -140,7 +140,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Benteng Firewall di Bawah Langit Awan_0: 2848171489186912108
+      Aegis_Room_4_Color_0: -3125255841131996201
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

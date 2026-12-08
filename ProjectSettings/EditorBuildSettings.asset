@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Room2.unity
     guid: aff8494dc523f234a96962aff0cc0d94
+  - enabled: 1
+    path: Assets/Scenes/Room3_Underground.unity
+    guid: d2df9a3d15320a54199dfb9cb0cd5b87
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

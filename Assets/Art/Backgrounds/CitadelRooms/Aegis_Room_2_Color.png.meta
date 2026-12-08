@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 53c735faaee29a4459a6b270d565c224
+guid: d7213a275133bda4a87a553e5efe9adf
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4712981277218726734
-    second: Room5_CommandHall_0
+      213: -4894449495306303092
+    second: Aegis_Room_2_Color_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Room5_CommandHall_0
+      name: Aegis_Room_2_Color_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1024
-        height: 576
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2bc9f42bf70289eb0800000000000000
-      internalID: -4712981277218726734
+      spriteID: c898d2dad1c631cb0800000000000000
+      internalID: -4894449495306303092
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Room5_CommandHall_0: -4712981277218726734
+      Aegis_Room_2_Color_0: -4894449495306303092
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

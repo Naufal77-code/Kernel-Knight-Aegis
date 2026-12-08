@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6783f9e2928bb1a4eb8eba340eef03ed
+guid: 9b67edf6066015f4f8ad81f733676fc0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1628505130029102576
-    second: Room2_CitadelMap_0
+      213: -7231304139433089348
+    second: new_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -55,7 +55,7 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 1
+  alphaIsTransparency: 0
   spriteTessellationMethod: 0
   spriteTessellationDetail: -1
   spriteGeometrySubdivision: -1
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Room2_CitadelMap_0
+      name: new_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1024
-        height: 341
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 01ac6b166336669e0800000000000000
-      internalID: -1628505130029102576
+      spriteID: cb66742c23f35ab90800000000000000
+      internalID: -7231304139433089348
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Room2_CitadelMap_0: -1628505130029102576
+      new_0: -7231304139433089348
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

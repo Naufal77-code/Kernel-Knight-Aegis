@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 7c1fe69c609683349807ef3f151a6e5c
+guid: 20ebb75130528034ca3309eb0059cd33
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5802845675548686574
-    second: Jembatan Neon di Kota Awan_0
+      213: 6401032805709639953
+    second: Ruang Benteng Magenta Berpendar_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 2
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Jembatan Neon di Kota Awan_0
+      name: Ruang Benteng Magenta Berpendar_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1672
-        height: 941
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 21742865a96287fa0800000000000000
-      internalID: -5802845675548686574
+      spriteID: 111f1f33c6905d850800000000000000
+      internalID: 6401032805709639953
       vertices: []
       indices: 
       edges: []
@@ -140,7 +140,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Jembatan Neon di Kota Awan_0: -5802845675548686574
+      Ruang Benteng Magenta Berpendar_0: 6401032805709639953
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

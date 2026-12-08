@@ -12,11 +12,13 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_Room2_AegisLowerAligned_V23";
+        private const string PrefKey = "KernelKnight_Room3_UndergroundScene8Panel_V26";
         private const string Room1ScenePath = "Assets/Scenes/SampleScene.unity";
         private const string Room2ScenePath = "Assets/Scenes/Room2.unity";
+        private const string Room3ScenePath = "Assets/Scenes/Room3_Underground.unity";
         private const string Room1SceneName = "SampleScene";
         private const string Room2SceneName = "Room2";
+        private const string Room3SceneName = "Room3_Underground";
 
         private const string Room1AssetPath = "Assets/Art/Backgrounds/CitadelBackground.jpg";
         private const string PlatformAssetPath = "Assets/Animation/land/platform.psd";
@@ -26,9 +28,14 @@ namespace KernelKnight.Editor
         private const string AegisKiriAssetPath = "Assets/Art/Backgrounds/CitadelRooms/aegis_room_kiri.png";
         private const string AegisTengahAssetPath = "Assets/Art/Backgrounds/CitadelRooms/aegis_room_tengah.png";
         private const string AegisKananAssetPath = "Assets/Art/Backgrounds/CitadelRooms/aegis_room_kanan.png";
-        private const string AegisLowerKiriAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Lower_02_1_Kiri.png";
-        private const string AegisLowerTengahAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Lower_02_2_Tengah.png";
-        private const string AegisLowerKananAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Lower_02_3_Kanan.png";
+        private const string AegisLowerP1AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Room_1_Color.png";
+        private const string AegisLowerP2AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Room_2_Color.png";
+        private const string AegisLowerP3AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Room_3_Color.png";
+        private const string AegisLowerP4AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Room_4_Color.png";
+        private const string AegisLowerP5AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Room_6_Color.png";
+        private const string AegisLowerP6AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Room_5_Color.png";
+        private const string AegisLowerP7AssetPath = "Assets/Art/Backgrounds/CitadelRooms/new.png";
+        private const string AegisLowerP8AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Benteng neon dengan dinding penutup.png";
         private const float CorridorFloorNormY = 0.691f;
 
         private static readonly string[] ExtraScenesToRemove =
@@ -59,7 +66,10 @@ namespace KernelKnight.Editor
         private const float AegisPanelRenderScale = AegisPanelScale + 0.002f;
         private const float AegisPanelWidth = ZoneHeight;        // 17.28 units (square 724x724)
         private const float AegisPanoramaWidth = AegisPanelWidth * 3f; // 51.84 units
-        private const float LowerPanelShiftX = 3.40f;            // User-aligned shift so lower skylight beam sits dead-center under upper chasm
+        // HD Lower Hall panels (1254x1254 @ 100 PPU -> scaled to exact ZoneHeight = 17.28)
+        private const float LowerHDScale = ZoneHeight / 12.54f;
+        private const float LowerHDRenderScale = LowerHDScale + 0.002f;
+        private const float LowerP4BridgeOffset = AegisPanelWidth * 0.125f; // +2.16u so P3's left banner arch seamlessly bridges P2 -> P4
 
         private struct PlatformSpec
         {
@@ -123,24 +133,6 @@ namespace KernelKnight.Editor
                 }
             },
 
-            // ZONE 3: Outer Ramparts & Cloud Chasm
-            new ZoneSpec
-            {
-                ZoneName = "Zone3_OuterRamparts",
-                ImagePath = $"{RoomsArtFolder}/Room3_OuterRamparts.jpg",
-                EntryFloorNormY = 0.753f,
-                Platforms = new[]
-                {
-                    new PlatformSpec("Floor_LeftEntry",        0.00f, 0.23f, 0.753f, 1.05f, oneWay: false, useWideSprite: false),
-                    new PlatformSpec("Plat_ChasmMid",          0.34f, 0.42f, 0.780f, 0.75f, oneWay: true,  useWideSprite: false),
-                    new PlatformSpec("Floor_MidRightStep",     0.53f, 0.87f, 0.797f, 1.05f, oneWay: false, useWideSprite: true),
-                    new PlatformSpec("Floor_FarRightStep",     0.85f, 1.00f, 0.696f, 1.05f, oneWay: false, useWideSprite: false),
-                    new PlatformSpec("Plat_FarLeftHigh",       0.00f, 0.09f, 0.668f, 0.75f, oneWay: true,  useWideSprite: false),
-                    new PlatformSpec("Plat_TerminalBridge",    0.63f, 0.85f, 0.649f, 0.75f, oneWay: true,  useWideSprite: false),
-                    new PlatformSpec("Plat_FarRightBalcony",   0.90f, 1.00f, 0.380f, 0.75f, oneWay: true,  useWideSprite: false),
-                }
-            },
-
             // ZONE 4: The Grand Citadel Gate
             new ZoneSpec
             {
@@ -153,22 +145,6 @@ namespace KernelKnight.Editor
                     new PlatformSpec("Floor_LeftLedge",     0.00f, 0.18f, 0.735f, 1.00f, oneWay: false, useWideSprite: false),
                     new PlatformSpec("Floor_RightLedge",    0.83f, 1.00f, 0.735f, 1.00f, oneWay: false, useWideSprite: false),
                     new PlatformSpec("Plat_LeftUpper",      0.00f, 0.10f, 0.562f, 0.75f, oneWay: true,  useWideSprite: false),
-                }
-            },
-
-            // ZONE 5: Inner Citadel Command Hall
-            new ZoneSpec
-            {
-                ZoneName = "Zone5_CommandHall",
-                ImagePath = $"{RoomsArtFolder}/Room5_CommandHall.jpg",
-                EntryFloorNormY = 0.819f,
-                Platforms = new[]
-                {
-                    new PlatformSpec("Floor_MainHall",          0.00f, 1.00f, 0.819f, 1.10f, oneWay: false, useWideSprite: true),
-                    new PlatformSpec("Plat_LeftBalcony",        0.00f, 0.22f, 0.436f, 0.80f, oneWay: true,  useWideSprite: false),
-                    new PlatformSpec("Plat_LeftTerminal",       0.18f, 0.29f, 0.681f, 0.75f, oneWay: true,  useWideSprite: false),
-                    new PlatformSpec("Plat_CenterReticle",      0.44f, 0.56f, 0.545f, 0.80f, oneWay: true,  useWideSprite: false),
-                    new PlatformSpec("Plat_RightBalcony",       0.83f, 1.00f, 0.488f, 0.80f, oneWay: true,  useWideSprite: false),
                 }
             },
 
@@ -246,9 +222,17 @@ namespace KernelKnight.Editor
             Sprite aegisKiriSprite = ImportAndLoadBackgroundSprite(AegisKiriAssetPath);
             Sprite aegisTengahSprite = ImportAndLoadBackgroundSprite(AegisTengahAssetPath);
             Sprite aegisKananSprite = ImportAndLoadBackgroundSprite(AegisKananAssetPath);
-            Sprite aegisLowerKiriSprite = ImportAndLoadBackgroundSprite(AegisLowerKiriAssetPath);
-            Sprite aegisLowerTengahSprite = ImportAndLoadBackgroundSprite(AegisLowerTengahAssetPath);
-            Sprite aegisLowerKananSprite = ImportAndLoadBackgroundSprite(AegisLowerKananAssetPath);
+            Sprite[] aegisLowerSprites = new[]
+            {
+                ImportAndLoadBackgroundSprite(AegisLowerP1AssetPath),
+                ImportAndLoadBackgroundSprite(AegisLowerP2AssetPath),
+                ImportAndLoadBackgroundSprite(AegisLowerP3AssetPath),
+                ImportAndLoadBackgroundSprite(AegisLowerP4AssetPath),
+                ImportAndLoadBackgroundSprite(AegisLowerP5AssetPath),
+                ImportAndLoadBackgroundSprite(AegisLowerP6AssetPath),
+                ImportAndLoadBackgroundSprite(AegisLowerP7AssetPath),
+                ImportAndLoadBackgroundSprite(AegisLowerP8AssetPath)
+            };
 
             var zoneSprites = new Sprite[Room2Zones.Length];
             for (int i = 0; i < Room2Zones.Length; i++)
@@ -276,32 +260,42 @@ namespace KernelKnight.Editor
                 }
             }
 
-            // 3. Ensure Room2.unity exists (clone from canonical SampleScene if missing)
+            // 3. Ensure Room2.unity and Room3_Underground.unity exist (clone from canonical SampleScene if missing)
             if (!File.Exists(Room2ScenePath))
             {
                 EditorSceneManager.SaveScene(room1Scene, Room2ScenePath, saveAsCopy: true);
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             }
+            if (!File.Exists(Room3ScenePath))
+            {
+                EditorSceneManager.SaveScene(room1Scene, Room3ScenePath, saveAsCopy: true);
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            }
 
-            // 4. Open Room2.unity and assemble the full connected map including Upper + Lower 3-panel Aegis Panoramas
+            // 4. Open Room2.unity and assemble the Upper Citadel path with chasm scene-transition trigger to Room3_Underground
             var room2Scene = EditorSceneManager.OpenScene(Room2ScenePath, OpenSceneMode.Single);
             ConfigureCombinedRoom2Scene(
                 zoneSprites,
                 corridorSprite,
                 seamPillarSprite,
                 new[] { aegisKiriSprite, aegisTengahSprite, aegisKananSprite },
-                new[] { aegisLowerKiriSprite, aegisLowerTengahSprite, aegisLowerKananSprite },
                 wideSprite,
                 smallSprite
             );
             EditorSceneManager.MarkSceneDirty(room2Scene);
             EditorSceneManager.SaveScene(room2Scene);
 
-            // 5. Register ONLY SampleScene & Room2 in Build Settings
-            RegisterScenesInBuildSettings(new[] { Room1ScenePath, Room2ScenePath });
+            // 5. Open Room3_Underground.unity and assemble the full 8-panel HD Underground Hall scene
+            var room3Scene = EditorSceneManager.OpenScene(Room3ScenePath, OpenSceneMode.Single);
+            ConfigureRoom3UndergroundScene(aegisLowerSprites, wideSprite, smallSprite);
+            EditorSceneManager.MarkSceneDirty(room3Scene);
+            EditorSceneManager.SaveScene(room3Scene);
+
+            // 6. Register SampleScene, Room2, and Room3_Underground in Build Settings
+            RegisterScenesInBuildSettings(new[] { Room1ScenePath, Room2ScenePath, Room3ScenePath });
             AssetDatabase.SaveAssets();
 
-            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES! Room2 dirapikan: Panorama Atas 3-panel + Panorama Bawah 3-panel (Aegis_Lower_02), platform, dan kamera mulus siap!</color>");
+            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES! Room2 (atas) + Room3_Underground (8 panel HD bawah) beserta transisi ganti scene siap!</color>");
             return true;
         }
 
@@ -362,7 +356,6 @@ namespace KernelKnight.Editor
             Sprite corridorSprite,
             Sprite seamPillarSprite,
             Sprite[] aegisPanoramaSprites,
-            Sprite[] aegisLowerSprites,
             Sprite wideSprite,
             Sprite smallSprite)
         {
@@ -376,6 +369,11 @@ namespace KernelKnight.Editor
             DestroyIfExists("Aegis_Lower_02_1_Kiri_0");
             DestroyIfExists("Aegis_Lower_02_2_Tengah_0");
             DestroyIfExists("Aegis_Lower_02_3_Kanan_0");
+            DestroyRootObjectsStartingWith("Gambar ChatGPT");
+            DestroyRootObjectsStartingWith("Aegis_Room_");
+            DestroyRootObjectsStartingWith("new");
+            DestroyRootObjectsStartingWith("Benteng neon");
+            DestroyRootObjectsStartingWith("Ruang Benteng");
             DestroyIfExists("Floor_Center");
             DestroyIfExists("Background");
             DestroyIfExists("TestArena");
@@ -467,7 +465,7 @@ namespace KernelKnight.Editor
             seamPositions.Add(cursorX);
 
             // 5. Zone 4 (Citadel Gate): +128.64 .. +159.36
-            PlaceStandardZone(bgRoot.transform, arena.transform, Room2Zones[3], zoneSprites[3], cursorX, 0f, wideSprite, smallSprite, addLeftStep: false, addRightStep: false);
+            PlaceStandardZone(bgRoot.transform, arena.transform, Room2Zones[2], zoneSprites[2], cursorX, 0f, wideSprite, smallSprite, addLeftStep: false, addRightStep: false);
             cursorX += ZoneWidth;
             seamPositions.Add(cursorX);
 
@@ -477,7 +475,7 @@ namespace KernelKnight.Editor
             seamPositions.Add(cursorX);
 
             // 7. Zone 6 (Core Sanctum - Final Boss Arena): +190.08 .. +220.80
-            PlaceStandardZone(bgRoot.transform, arena.transform, Room2Zones[5], zoneSprites[5], cursorX, 0f, wideSprite, smallSprite, addLeftStep: true, addRightStep: false);
+            PlaceStandardZone(bgRoot.transform, arena.transform, Room2Zones[3], zoneSprites[3], cursorX, 0f, wideSprite, smallSprite, addLeftStep: true, addRightStep: false);
             cursorX += ZoneWidth;
 
             float totalMaxX = cursorX; // +220.80
@@ -521,67 +519,7 @@ namespace KernelKnight.Editor
                 }
             }
 
-            // === LOWER 3-PANEL UNDERGROUND PANORAMA (Aegis_Lower_02_1_Kiri + 2_Tengah + 3_Kanan) ===
-            // Preserves user's +3.40 horizontal shift so Aegis_Lower_02_2_Tengah skylight beam sits directly under aegis_room_tengah's chasm!
-            // Panels span x: 80.20 .. 132.04 (centers: 88.84, 106.12, 123.40), y: -25.92 .. -8.64
-            float lowerCenterY = -ZoneHeight;                          // -17.28
-            float lowerMinX = panoramaMinX + LowerPanelShiftX;         // +80.20
-            float lowerTengahMinX = lowerMinX + AegisPanelWidth;       // +97.48
-            float lowerKananMinX = lowerMinX + (AegisPanelWidth * 2f); // +114.76
-            float lowerMaxX = lowerMinX + AegisPanoramaWidth;          // +132.04
-            float lowerMinY = lowerCenterY - ZoneHalfHeight;           // -25.92
-            {
-                GameObject lowerBgGroup = new GameObject("Zone3_AegisLower_BG");
-                lowerBgGroup.transform.SetParent(bgRoot.transform, false);
-
-                string[] lpNames = { "Aegis_Lower_02_1_Kiri", "Aegis_Lower_02_2_Tengah", "Aegis_Lower_02_3_Kanan" };
-                for (int p = 0; p < 3; p++)
-                {
-                    float pCenterX = lowerMinX + (p * AegisPanelWidth) + (AegisPanelWidth * 0.5f);
-                    GameObject pGo = new GameObject(lpNames[p]);
-                    pGo.transform.SetParent(lowerBgGroup.transform, false);
-                    pGo.transform.localPosition = new Vector3(pCenterX, lowerCenterY, 0f);
-                    pGo.transform.localRotation = Quaternion.identity;
-                    pGo.transform.localScale = new Vector3(AegisPanelRenderScale, AegisPanelRenderScale, 1f);
-
-                    var sr = pGo.AddComponent<SpriteRenderer>();
-                    if (aegisLowerSprites != null && p < aegisLowerSprites.Length && aegisLowerSprites[p] != null)
-                    {
-                        sr.sprite = aegisLowerSprites[p];
-                    }
-                    sr.sortingOrder = -100;
-                    sr.color = Color.white;
-                    EditorUtility.SetDirty(pGo);
-                }
-                EditorUtility.SetDirty(lowerBgGroup);
-
-                GameObject lowerArena = new GameObject("Zone3_AegisLower");
-                lowerArena.transform.SetParent(arena.transform, false);
-
-                // Continuous flat main floor across all 3 lower panels (x: 80.20 .. 132.04, 76.0% down -> topY = -21.77)
-                AddCustomWidthPlatform(lowerArena.transform, "Lower_MainFloor", lowerMinX, AegisPanoramaWidth, 0.00f, 1.00f, 0.760f, 1.15f, oneWay: false, wideSprite, lowerCenterY);
-
-                // Lower Kiri elevated platforms aligned to Aegis_Lower_02_1_Kiri (x: 80.20 .. 97.48)
-                AddCustomWidthPlatform(lowerArena.transform, "LowerKiri_LeftHighPlat", lowerMinX, AegisPanelWidth, 0.17f, 0.53f, 0.391f, 0.75f, oneWay: true, smallSprite, lowerCenterY);
-                AddCustomWidthPlatform(lowerArena.transform, "LowerKiri_RightMidPlat", lowerMinX, AegisPanelWidth, 0.60f, 0.87f, 0.486f, 0.75f, oneWay: true, smallSprite, lowerCenterY);
-
-                // Lower Tengah climbing steps dead-center inside BOTH the upper chasm (103.32..108.25) AND lower skylight beam (106.12)
-                AddCustomWidthPlatform(lowerArena.transform, "LowerTengah_ClimbLow", lowerTengahMinX, AegisPanelWidth, 0.39f, 0.57f, 0.500f, 0.75f, oneWay: true, smallSprite, lowerCenterY);
-                AddCustomWidthPlatform(lowerArena.transform, "LowerTengah_ClimbMid", lowerTengahMinX, AegisPanelWidth, 0.39f, 0.57f, 0.250f, 0.75f, oneWay: true, smallSprite, lowerCenterY);
-                AddCustomWidthPlatform(lowerArena.transform, "LowerTengah_ClimbHigh", lowerTengahMinX, AegisPanelWidth, 0.39f, 0.57f, 0.010f, 0.75f, oneWay: true, smallSprite, lowerCenterY);
-
-                // Lower Kanan elevated platforms aligned to Aegis_Lower_02_3_Kanan (x: 114.76 .. 132.04)
-                AddCustomWidthPlatform(lowerArena.transform, "LowerKanan_LeftMidPlat", lowerKananMinX, AegisPanelWidth, 0.14f, 0.33f, 0.486f, 0.75f, oneWay: true, smallSprite, lowerCenterY);
-                AddCustomWidthPlatform(lowerArena.transform, "LowerKanan_RightHighDeck", lowerKananMinX, AegisPanelWidth, 0.41f, 1.00f, 0.365f, 0.85f, oneWay: true, wideSprite, lowerCenterY);
-
-                // Side walls enclosing the shifted 3-panel underground hall (x: 80.20 .. 132.04)
-                EnsureInvisibleCollider(lowerArena.transform, "Lower_WallLeft", new Vector3(lowerMinX - 0.3f, lowerCenterY, 0f), new Vector2(0.6f, ZoneHeight + 0.5f));
-                EnsureInvisibleCollider(lowerArena.transform, "Lower_WallRight", new Vector3(lowerMaxX + 0.3f, lowerCenterY, 0f), new Vector2(0.6f, ZoneHeight + 0.5f));
-
-                EditorUtility.SetDirty(lowerArena);
-            }
-
-            // World boundaries & exit back to Room 1 on far-left of Zone 1
+            // World boundaries, exit back to Room 1 on far-left, and chasm scene transition to Room3_Underground!
             Transform transitions = GetOrCreateChild(arena.transform, "RoomTransitions");
             EnsureInvisibleCollider(transitions, "Room2_WallRight", new Vector3(totalMaxX + 0.3f, 0f, 0f), new Vector2(0.6f, ZoneHeight + 2f));
             EnsureInvisibleCollider(transitions, "Room2_Ceiling", new Vector3((totalMinX + totalMaxX) * 0.5f, ZoneHalfHeight + 0.3f, 0f), new Vector2((totalMaxX - totalMinX) + 2f, 0.6f));
@@ -595,8 +533,23 @@ namespace KernelKnight.Editor
                 "FromRight"
             );
 
+            // Falling down the open chasm in aegis_room_tengah transitions cleanly to Room3_Underground!
+            float chasmCenterX = tengahMinX + (0.6775f * AegisPanelWidth); // ~105.79
+            EnsureTransitionTrigger(
+                transitions,
+                "Transition_ToLower",
+                new Vector3(chasmCenterX, -ZoneHalfHeight + 0.45f, 0f),
+                new Vector2(6.2f, 1.3f),
+                Room3SceneName,
+                "FromTop"
+            );
+
             Vector3 startSpawnPos = new Vector3(totalMinX + (0.10f * ZoneWidth), ZoneMapY(Room2Zones[0].EntryFloorNormY) + 0.05f, 0f);
             EnsureSpawnPoint(transitions, "Spawn_FromLeft", startSpawnPos, facingDirection: 1);
+
+            // Safe landing spot beside the chasm lip when climbing back up from Room3_Underground
+            Vector3 fromLowerSpawnPos = new Vector3(tengahMinX + (0.44f * AegisPanelWidth), ZoneMapY(0.715f) + 0.15f, 0f);
+            EnsureSpawnPoint(transitions, "Spawn_FromLower", fromLowerSpawnPos, facingDirection: 1);
 
             GameObject bit = FindPlayerObject();
             if (bit != null)
@@ -606,19 +559,164 @@ namespace KernelKnight.Editor
                 EditorUtility.SetDirty(bit);
             }
 
-            // Continuous camera following Bit smoothly across upper path AND seamlessly down into Zone3_AegisLower!
-            float chasmDropMinX = tengahMinX + (0.46f * AegisPanelWidth); // ~102.03
-            float chasmDropMaxX = tengahMinX + (0.89f * AegisPanelWidth); // ~109.46
+            // Clean upper-world camera bounds (no lower chamber inside Room2 anymore!)
             SetupCameraFollow(
                 new Vector2(totalMinX, -ZoneHalfHeight),
                 new Vector2(totalMaxX, ZoneHalfHeight),
                 Room2CameraOrthoSize,
-                hasLowerChamber: true,
-                lowerMinX: lowerMinX,
-                lowerMaxX: lowerMaxX,
-                lowerMinY: lowerMinY,
-                chasmDropMinX: chasmDropMinX,
-                chasmDropMaxX: chasmDropMaxX
+                hasLowerChamber: false
+            );
+
+            EditorUtility.SetDirty(bgRoot);
+            EditorUtility.SetDirty(arena);
+        }
+
+        private static void ConfigureRoom3UndergroundScene(Sprite[] aegisLowerSprites, Sprite wideSprite, Sprite smallSprite)
+        {
+            DestroyRootObjectsStartingWith("Gambar ChatGPT");
+            DestroyRootObjectsStartingWith("Aegis_Room_");
+            DestroyRootObjectsStartingWith("new");
+            DestroyRootObjectsStartingWith("Benteng neon");
+            DestroyRootObjectsStartingWith("Ruang Benteng");
+            DestroyIfExists("Background");
+            DestroyIfExists("TestArena");
+
+            GameObject bgRoot = new GameObject("Background");
+            bgRoot.transform.position = new Vector3(0f, 0f, 10f);
+
+            GameObject arena = new GameObject("TestArena");
+
+            // === 8-PANEL SEAMLESS HD UNDERGROUND HALL (y = 0 centered, x: 0.00 .. 123.12) ===
+            // P1 (Left Wall) -> P2 (Skylight Shaft) -> P3 (Arch Bridge behind P4) + P4 (High Deck)
+            //   -> P5 (Pillar Bridge) -> P6 (Trench Bridge) -> P7 (Twin Arch) -> P8 (Closing Right Wall)
+            float lowerP1MinX = 0f;                                 //   0.00 (center   8.64)
+            float lowerP2MinX = lowerP1MinX + AegisPanelWidth;      //  17.28 (center  25.92 - skylight entry/exit!)
+            float lowerP3MinX = lowerP2MinX + AegisPanelWidth;      //  34.56 (center  43.20 - arch bridge behind P4)
+            float lowerP4MinX = lowerP3MinX + LowerP4BridgeOffset;  //  36.72 (center  45.36)
+            float lowerP5MinX = lowerP4MinX + AegisPanelWidth;      //  54.00 (center  62.64)
+            float lowerP6MinX = lowerP5MinX + AegisPanelWidth;      //  71.28 (center  79.92)
+            float lowerP7MinX = lowerP6MinX + AegisPanelWidth;      //  88.56 (center  97.20)
+            float lowerP8MinX = lowerP7MinX + AegisPanelWidth;      // 105.84 (center 114.48)
+            float lowerMinX = lowerP1MinX;                          //   0.00
+            float lowerMaxX = lowerP8MinX + AegisPanelWidth;        // 123.12
+            float lowerTotalWidth = lowerMaxX - lowerMinX;          // 123.12 units
+
+            GameObject lowerBgGroup = new GameObject("Underground_BG");
+            lowerBgGroup.transform.SetParent(bgRoot.transform, false);
+
+            string[] lpNames =
+            {
+                "Lower_01_LeftWall",
+                "Lower_02_Skylight",
+                "Lower_03_ArchBridge",
+                "Lower_04_HighDeck",
+                "Lower_05_PillarBridge",
+                "Lower_06_TrenchBridge",
+                "Lower_07_TwinArch",
+                "Lower_08_RightWall"
+            };
+            float[] lpMinXs =
+            {
+                lowerP1MinX, lowerP2MinX, lowerP3MinX, lowerP4MinX,
+                lowerP5MinX, lowerP6MinX, lowerP7MinX, lowerP8MinX
+            };
+            int[] lpSortOrders = { -100, -100, -100, -99, -99, -99, -99, -99 };
+
+            for (int p = 0; p < lpNames.Length; p++)
+            {
+                float pCenterX = lpMinXs[p] + (AegisPanelWidth * 0.5f);
+                GameObject pGo = new GameObject(lpNames[p]);
+                pGo.transform.SetParent(lowerBgGroup.transform, false);
+                pGo.transform.localPosition = new Vector3(pCenterX, 0f, 0f);
+                pGo.transform.localRotation = Quaternion.identity;
+                pGo.transform.localScale = new Vector3(LowerHDRenderScale, LowerHDRenderScale, 1f);
+
+                var sr = pGo.AddComponent<SpriteRenderer>();
+                if (aegisLowerSprites != null && p < aegisLowerSprites.Length && aegisLowerSprites[p] != null)
+                {
+                    sr.sprite = aegisLowerSprites[p];
+                }
+                sr.sortingOrder = lpSortOrders[p];
+                sr.color = Color.white;
+                EditorUtility.SetDirty(pGo);
+            }
+            EditorUtility.SetDirty(lowerBgGroup);
+
+            GameObject lowerArena = new GameObject("Underground_Platforms");
+            lowerArena.transform.SetParent(arena.transform, false);
+
+            // Continuous flat stone floor across all 8 panels (74.5% down -> topY = -4.23)
+            AddCustomWidthPlatform(lowerArena.transform, "Lower_MainFloor", lowerMinX, lowerTotalWidth, 0.00f, 1.00f, 0.745f, 1.15f, oneWay: false, wideSprite, 0f);
+
+            // Panel 1 (Left Wall, x: 0.00 .. 17.28)
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP1_LeftHighPlat", lowerP1MinX, AegisPanelWidth, 0.170f, 0.535f, 0.390f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP1_RightMidPlat", lowerP1MinX, AegisPanelWidth, 0.600f, 0.865f, 0.485f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 2 (Skylight Shaft, x: 17.28 .. 34.56) — zigzag climbing steps so the center laser beam stays clear when dropping in!
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP2_ClimbLow", lowerP2MinX, AegisPanelWidth, 0.330f, 0.470f, 0.520f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP2_ClimbMid", lowerP2MinX, AegisPanelWidth, 0.530f, 0.670f, 0.290f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 4 (High Deck, x: 36.72 .. 54.00)
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP4_LeftMidPlat", lowerP4MinX, AegisPanelWidth, 0.010f, 0.205f, 0.478f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP4_WideHighDeck", lowerP4MinX, AegisPanelWidth, 0.280f, 0.930f, 0.345f, 0.85f, oneWay: true, wideSprite, 0f);
+
+            // Panel 5 (Pillar Bridge, x: 54.00 .. 71.28)
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP5_CenterPillarDeck", lowerP5MinX, AegisPanelWidth, 0.425f, 0.885f, 0.405f, 0.85f, oneWay: true, wideSprite, 0f);
+
+            // Panel 6 (Trench Bridge, x: 71.28 .. 88.56)
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP6_LeftMidPlat", lowerP6MinX, AegisPanelWidth, 0.200f, 0.485f, 0.485f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP6_RightHighBalcony", lowerP6MinX, AegisPanelWidth, 0.650f, 0.920f, 0.405f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 7 (Twin Arch - new.png, x: 88.56 .. 105.84)
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP7_LeftFloatPlat", lowerP7MinX, AegisPanelWidth, 0.245f, 0.475f, 0.525f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP7_RightHighPlat", lowerP7MinX, AegisPanelWidth, 0.675f, 0.925f, 0.420f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 8 (Closing Right Wall, x: 105.84 .. 123.12)
+            AddCustomWidthPlatform(lowerArena.transform, "LowerP8_CenterFloatPlat", lowerP8MinX, AegisPanelWidth, 0.470f, 0.740f, 0.470f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Side walls aligned to the inner stone faces of Panel 1 (left) and Panel 8 (right closing wall at 81%)
+            float leftWallX = lowerP1MinX + (0.08f * AegisPanelWidth);
+            float rightWallX = lowerP8MinX + (0.81f * AegisPanelWidth);
+            EnsureInvisibleCollider(lowerArena.transform, "Lower_WallLeft", new Vector3(leftWallX, 0f, 0f), new Vector2(0.8f, ZoneHeight + 1f));
+            EnsureInvisibleCollider(lowerArena.transform, "Lower_WallRight", new Vector3(rightWallX, 0f, 0f), new Vector2(0.8f, ZoneHeight + 1f));
+
+            // Ceiling split around Panel 2's skylight opening (x: 22.80 .. 29.04) so Bit can jump out into Transition_ToRoom2
+            float skylightCenterX = lowerP2MinX + (0.50f * AegisPanelWidth); // 25.92
+            float skylightHalfGap = 3.10f;
+            float leftCeilEnd = skylightCenterX - skylightHalfGap;
+            float rightCeilStart = skylightCenterX + skylightHalfGap;
+            EnsureInvisibleCollider(lowerArena.transform, "Lower_CeilingLeft", new Vector3((lowerMinX + leftCeilEnd) * 0.5f, ZoneHalfHeight + 0.3f, 0f), new Vector2(leftCeilEnd - lowerMinX, 0.6f));
+            EnsureInvisibleCollider(lowerArena.transform, "Lower_CeilingRight", new Vector3((rightCeilStart + lowerMaxX) * 0.5f, ZoneHalfHeight + 0.3f, 0f), new Vector2(lowerMaxX - rightCeilStart, 0.6f));
+            EditorUtility.SetDirty(lowerArena);
+
+            // Transitions & SpawnPoints
+            Transform transitions = GetOrCreateChild(arena.transform, "RoomTransitions");
+            EnsureTransitionTrigger(
+                transitions,
+                "Transition_ToRoom2",
+                new Vector3(skylightCenterX, ZoneHalfHeight - 0.45f, 0f),
+                new Vector2(5.4f, 1.0f),
+                Room2SceneName,
+                "FromLower"
+            );
+
+            // Drop-in spawn point near the top of the purple skylight beam (falls smoothly onto the glowing floor circle)
+            Vector3 fromTopSpawnPos = new Vector3(skylightCenterX, 5.20f, 0f);
+            EnsureSpawnPoint(transitions, "Spawn_FromTop", fromTopSpawnPos, facingDirection: 1);
+
+            GameObject bit = FindPlayerObject();
+            if (bit != null)
+            {
+                bit.transform.position = new Vector3(skylightCenterX, ZoneMapY(0.745f) + 0.10f, 0f);
+                bit.transform.localScale = Vector3.one;
+                EditorUtility.SetDirty(bit);
+            }
+
+            SetupCameraFollow(
+                new Vector2(lowerMinX, -ZoneHalfHeight),
+                new Vector2(lowerMaxX, ZoneHalfHeight),
+                Room2CameraOrthoSize,
+                hasLowerChamber: false
             );
 
             EditorUtility.SetDirty(bgRoot);
@@ -1045,6 +1143,21 @@ namespace KernelKnight.Editor
             {
                 Object.DestroyImmediate(go);
                 go = GameObject.Find(name);
+            }
+        }
+
+        private static void DestroyRootObjectsStartingWith(string prefix)
+        {
+            var activeScene = EditorSceneManager.GetActiveScene();
+            if (!activeScene.IsValid()) return;
+
+            GameObject[] roots = activeScene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i] != null && roots[i].name.StartsWith(prefix))
+                {
+                    Object.DestroyImmediate(roots[i]);
+                }
             }
         }
 

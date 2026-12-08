@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 38e7c2454b5fc8440b4769e971d05c68
+guid: 435b43dbe5210b7498e45c59cd64ccdc
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 477693396181281009
-    second: Aegis_Lower_02_3_Kanan_0
+      213: 2811491114434331225
+    second: Benteng neon dengan dinding penutup_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Aegis_Lower_02_3_Kanan_0
+      name: Benteng neon dengan dinding penutup_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 724
-        height: 724
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1f86fe6ec9b11a600800000000000000
-      internalID: 477693396181281009
+      spriteID: 952860dc54c640720800000000000000
+      internalID: 2811491114434331225
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Aegis_Lower_02_3_Kanan_0: 477693396181281009
+      Benteng neon dengan dinding penutup_0: 2811491114434331225
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fb37d20244002344b966e2b66c9a351e
+guid: 379774f8ea766484a86606c8fdf2a590
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5192876484460251027
-    second: Aegis_Lower_02_2_Tengah_0
+      213: 1623189790812221582
+    second: Aegis_Room_1_Color_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Aegis_Lower_02_2_Tengah_0
+      name: Aegis_Room_1_Color_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 724
-        height: 724
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3978bba46adc01840800000000000000
-      internalID: 5192876484460251027
+      spriteID: e803764c38ab68610800000000000000
+      internalID: 1623189790812221582
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Aegis_Lower_02_2_Tengah_0: 5192876484460251027
+      Aegis_Room_1_Color_0: 1623189790812221582
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
