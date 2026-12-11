@@ -13,6 +13,8 @@ namespace KernelKnight.Editor
     public static class SetupBackgroundTool
     {
         private const string PrefKey = "KernelKnight_Room3_PostDevelopMerge_V27";
+        private const string MainMenuScenePath = "Assets/Scenes/MainMenu.unity";
+        private const string SelectProfileScenePath = "Assets/Scenes/SelectProfile.unity";
         private const string Room1ScenePath = "Assets/Scenes/SampleScene.unity";
         private const string Room2ScenePath = "Assets/Scenes/Room2.unity";
         private const string Room3ScenePath = "Assets/Scenes/Room3_Underground.unity";
@@ -284,8 +286,15 @@ namespace KernelKnight.Editor
             EditorSceneManager.MarkSceneDirty(room3Scene);
             EditorSceneManager.SaveScene(room3Scene);
 
-            // 6. Register SampleScene, Room2, and Room3_Underground in Build Settings
-            RegisterScenesInBuildSettings(new[] { Room1ScenePath, Room2ScenePath, Room3ScenePath });
+            // 6. Register MainMenu, SelectProfile, SampleScene, Room2, and Room3_Underground in Build Settings
+            RegisterScenesInBuildSettings(new[]
+            {
+                MainMenuScenePath,
+                SelectProfileScenePath,
+                Room1ScenePath,
+                Room2ScenePath,
+                Room3ScenePath
+            });
             AssetDatabase.SaveAssets();
 
             Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES! Room2 (atas) + Room3_Underground (8 panel HD bawah) beserta transisi ganti scene siap!</color>");

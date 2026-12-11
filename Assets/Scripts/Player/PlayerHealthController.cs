@@ -26,6 +26,9 @@ namespace KernelKnight.Player
         [SerializeField] private float healCost = 33f;
         [SerializeField] private float healChannelDuration = 0.85f;
 
+        [Header("Save System")]
+        [SerializeField, Min(1f)] private float autoSaveInterval = 10f;
+
         [Header("Debug")]
         [SerializeField] private bool showDebugHUD = true;
 
@@ -51,9 +54,12 @@ namespace KernelKnight.Player
         private PlayerInputHandler inputHandler;
         private SpriteRenderer spriteRenderer;
         private Animator animator;
+        private Rigidbody2D playerRigidbody;
 
         private bool isHealing;
         private float healTimer;
+        private float autoSaveTimer;
+        private float playSessionSeconds;
         private Coroutine iFrameRoutine;
         private Coroutine tempInvulnRoutine;
         private Coroutine hurtAnimRoutine;
@@ -74,9 +80,33 @@ namespace KernelKnight.Player
             inputHandler = GetComponent<PlayerInputHandler>();
             spriteRenderer = GetComponent<SpriteRenderer>();
             animator = GetComponent<Animator>();
+            playerRigidbody = GetComponent<Rigidbody2D>();
 
             currentIntegrity = Mathf.Clamp(currentIntegrity, 1, maxIntegrity);
             currentBuffer = Mathf.Clamp(currentBuffer, 0f, maxBuffer);
+        }
+
+        private void Start()
+        {
+            int activeSlot = ProfileSaveSystem.ActiveSlot;
+            if (activeSlot > 0 && ProfileSaveSystem.Exists(activeSlot))
+            {
+                ProfileData profile = ProfileSaveSystem.Load(activeSlot);
+                if (profile != null && profile.hasGameplayState)
+                {
+                    if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning && playerRigidbody != null)
+                    {
+                        playerRigidbody.position = profile.playerPosition;
+                        playerRigidbody.linearVelocity = Vector2.zero;
+                    }
+                    SetState(profile.currentIntegrity, profile.currentBuffer);
+                }
+            }
+
+            if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
+            {
+                SaveProgress();
+            }
         }
 
         private void OnEnable()
@@ -89,8 +119,33 @@ namespace KernelKnight.Player
             StopHealing();
         }
 
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+            {
+                SaveProgress();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            SaveProgress();
+        }
+
         private void Update()
         {
+            if (!IsDead)
+            {
+                float elapsed = Time.unscaledDeltaTime;
+                autoSaveTimer += elapsed;
+                playSessionSeconds += elapsed;
+                if (autoSaveTimer >= autoSaveInterval)
+                {
+                    autoSaveTimer = 0f;
+                    SaveProgress();
+                }
+            }
+
             if (IsDead || inputHandler == null || playerController == null) return;
 
 #if ENABLE_INPUT_SYSTEM
@@ -124,6 +179,22 @@ namespace KernelKnight.Player
 #endif
 
             HandlePatchingInput();
+        }
+
+        private void SaveProgress()
+        {
+            int activeSlot = ProfileSaveSystem.ActiveSlot;
+            if (IsDead || activeSlot == 0 || !ProfileSaveSystem.Exists(activeSlot))
+                return;
+
+            ProfileSaveSystem.SaveGameplayState(
+                activeSlot,
+                transform.position,
+                currentIntegrity,
+                currentBuffer,
+                playSessionSeconds
+            );
+            playSessionSeconds = 0f;
         }
 
         public void AddBuffer(float amount)
