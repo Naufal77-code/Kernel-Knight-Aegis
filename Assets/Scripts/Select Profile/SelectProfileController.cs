@@ -154,7 +154,13 @@ public class SelectProfileController : MonoBehaviour
 
         selectedSlot = slotId;
         ProfileSaveSystem.SetActiveSlot(selectedSlot);
-        LoadGameplayScene();
+
+        string targetScene = gameplayScene;
+        if (profile.hasGameplayState && !string.IsNullOrWhiteSpace(profile.lastSceneName) && IsSceneInBuildSettings(profile.lastSceneName))
+        {
+            targetScene = profile.lastSceneName;
+        }
+        QueueSceneLoad(targetScene);
     }
 
     private void RefreshSlots()
@@ -352,16 +358,27 @@ public class SelectProfileController : MonoBehaviour
         LoadScene(sceneName);
     }
 
-    private void LoadScene(string sceneName)
+    private bool IsSceneInBuildSettings(string sceneName)
     {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return false;
+
         for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
         {
             string path = SceneUtility.GetScenePathByBuildIndex(i);
             if (Path.GetFileNameWithoutExtension(path) == sceneName)
-            {
-                SceneManager.LoadScene(sceneName);
-                return;
-            }
+                return true;
+        }
+
+        return false;
+    }
+
+    private void LoadScene(string sceneName)
+    {
+        if (IsSceneInBuildSettings(sceneName))
+        {
+            SceneManager.LoadScene(sceneName);
+            return;
         }
 
         SetStatus($"SCENE NOT FOUND IN BUILD SETTINGS: {sceneName}");

@@ -83,9 +83,14 @@ public static class ProfileSaveSystem
         if (data == null || data.slotId != slotId)
             throw new InvalidDataException($"Profile slot {slotId} contains invalid profile data.");
 
-        data.lastLocation = string.IsNullOrWhiteSpace(data.lastLocation)
-            ? "UNKNOWN"
-            : GetLocationForScene(data.lastLocation) ?? "UNKNOWN";
+        string resolvedLocation = !string.IsNullOrWhiteSpace(data.lastSceneName)
+            ? GetLocationForScene(data.lastSceneName)
+            : null;
+        if (string.IsNullOrWhiteSpace(resolvedLocation) && !string.IsNullOrWhiteSpace(data.lastLocation))
+        {
+            resolvedLocation = GetLocationForScene(data.lastLocation) ?? data.lastLocation;
+        }
+        data.lastLocation = string.IsNullOrWhiteSpace(resolvedLocation) ? "UNKNOWN" : resolvedLocation;
         return data;
     }
 
@@ -117,6 +122,7 @@ public static class ProfileSaveSystem
             lastLocation = "UNKNOWN",
             isCompleted = false,
             hasGameplayState = false,
+            lastSceneName = "SampleScene",
             playerPosition = Vector3.zero,
             currentIntegrity = 5,
             currentBuffer = 0f
@@ -138,12 +144,17 @@ public static class ProfileSaveSystem
         if (data == null)
             throw new InvalidOperationException($"Cannot save gameplay state: profile slot {slotId} is empty.");
 
+        string activeSceneName = SceneManager.GetActiveScene().name;
         data.hasGameplayState = true;
+        if (!string.IsNullOrWhiteSpace(activeSceneName))
+        {
+            data.lastSceneName = activeSceneName;
+        }
         data.playerPosition = playerPosition;
         data.currentIntegrity = currentIntegrity;
         data.currentBuffer = currentBuffer;
         data.playTimeSeconds += Mathf.Max(0f, elapsedSeconds);
-        string currentLocation = GetLocationForScene(SceneManager.GetActiveScene().name);
+        string currentLocation = GetLocationForScene(activeSceneName);
         if (currentLocation != null)
             data.lastLocation = currentLocation;
         Save(data);
@@ -253,6 +264,7 @@ public static class ProfileSaveSystem
 
         ProfileData profile = Create(1);
         profile.hasGameplayState = true;
+        profile.lastSceneName = legacyData.sceneName;
         profile.playerPosition = legacyData.playerPosition;
         profile.currentIntegrity = legacyData.currentIntegrity;
         profile.currentBuffer = legacyData.currentBuffer;
@@ -287,11 +299,15 @@ public static class ProfileSaveSystem
 
         return normalizedName switch
         {
+            "samplescene" => GetLocationName(AegisLocation.AethelCitadel),
             "aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
-            "ramwastes" => GetLocationName(AegisLocation.RamWastes),
-            "deepcachecatacombs" => GetLocationName(AegisLocation.DeepCacheCatacombs),
+            "room2" => GetLocationName(AegisLocation.FirewallSpire),
             "firewallspire" => GetLocationName(AegisLocation.FirewallSpire),
+            "room3underground" => GetLocationName(AegisLocation.DeepCacheCatacombs),
+            "deepcachecatacombs" => GetLocationName(AegisLocation.DeepCacheCatacombs),
+            "room4deepunderground" => GetLocationName(AegisLocation.CoreKernel),
             "corekernel" => GetLocationName(AegisLocation.CoreKernel),
+            "ramwastes" => GetLocationName(AegisLocation.RamWastes),
             _ => null
         };
     }

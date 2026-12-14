@@ -94,11 +94,25 @@ namespace KernelKnight.Player
                 ProfileData profile = ProfileSaveSystem.Load(activeSlot);
                 if (profile != null && profile.hasGameplayState)
                 {
-                    if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning && playerRigidbody != null)
+                    string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+                    bool sameScene = string.IsNullOrWhiteSpace(profile.lastSceneName) || profile.lastSceneName == activeScene;
+
+                    if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning && sameScene)
                     {
-                        playerRigidbody.position = profile.playerPosition;
-                        playerRigidbody.linearVelocity = Vector2.zero;
+                        transform.position = profile.playerPosition;
+                        if (playerRigidbody != null)
+                        {
+                            playerRigidbody.position = profile.playerPosition;
+                            playerRigidbody.linearVelocity = Vector2.zero;
+                        }
+
+                        var camFollow = FindFirstObjectByType<KernelKnight.Environment.CameraFollow2D>();
+                        if (camFollow != null)
+                        {
+                            camFollow.SnapToTarget();
+                        }
                     }
+
                     SetState(profile.currentIntegrity, profile.currentBuffer);
                 }
             }
@@ -181,7 +195,7 @@ namespace KernelKnight.Player
             HandlePatchingInput();
         }
 
-        private void SaveProgress()
+        public void SaveProgress()
         {
             int activeSlot = ProfileSaveSystem.ActiveSlot;
             if (IsDead || activeSlot == 0 || !ProfileSaveSystem.Exists(activeSlot))
@@ -492,6 +506,7 @@ namespace KernelKnight.Player
 
             StopHealing();
             playerController?.CancelDash();
+            playerController?.CancelSuperJump();
             combatController?.CancelActiveCombatForDash();
             int loss = Mathf.Max(1, damage);
             currentIntegrity = Mathf.Max(0, currentIntegrity - loss);
@@ -589,13 +604,17 @@ namespace KernelKnight.Player
             {
                 GUILayout.Label($"<color=#66FF88><b>Heal Progress:</b> {Mathf.RoundToInt(HealProgress * 100f)}%</color>");
             }
+            else if (playerController != null && playerController.IsChargingSuperJump)
+            {
+                GUILayout.Label($"<color=#55EEFF><b>Super Jump Charge:</b> {Mathf.RoundToInt(playerController.SuperJumpChargeProgress * 100f)}%</color>");
+            }
             else if (IsDead)
             {
                 GUILayout.Label("<color=red><b>[DEFEATED]</b></color>");
             }
             else
             {
-                GUILayout.Label("<size=11><color=#CCCCCC>[K] Test Damage +35 Buffer</color></size>");
+                GUILayout.Label("<size=11><color=#CCCCCC>[C / S+Space] Super Jump  |  [K] Test Damage</color></size>");
             }
             GUILayout.EndArea();
         }

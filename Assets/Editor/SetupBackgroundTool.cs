@@ -12,15 +12,17 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_Room3_PostDevelopMerge_V27";
+        private const string PrefKey = "KernelKnight_SuperJumpCleanShafts_V30";
         private const string MainMenuScenePath = "Assets/Scenes/MainMenu.unity";
         private const string SelectProfileScenePath = "Assets/Scenes/SelectProfile.unity";
         private const string Room1ScenePath = "Assets/Scenes/SampleScene.unity";
         private const string Room2ScenePath = "Assets/Scenes/Room2.unity";
         private const string Room3ScenePath = "Assets/Scenes/Room3_Underground.unity";
+        private const string Room4ScenePath = "Assets/Scenes/Room4_DeepUnderground.unity";
         private const string Room1SceneName = "SampleScene";
         private const string Room2SceneName = "Room2";
         private const string Room3SceneName = "Room3_Underground";
+        private const string Room4SceneName = "Room4_DeepUnderground";
 
         private const string Room1AssetPath = "Assets/Art/Backgrounds/CitadelBackground.jpg";
         private const string PlatformAssetPath = "Assets/Animation/land/platform.psd";
@@ -38,7 +40,17 @@ namespace KernelKnight.Editor
         private const string AegisLowerP6AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Room_5_Color.png";
         private const string AegisLowerP7AssetPath = "Assets/Art/Backgrounds/CitadelRooms/new.png";
         private const string AegisLowerP8AssetPath = "Assets/Art/Backgrounds/CitadelRooms/Benteng neon dengan dinding penutup.png";
+        private const string DeepPostBossAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Underground_Ruang_Pasca_Bos.png";
+        private const string DeepBossArenaAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Underground_06_Arena_Bos.png";
+        private const string DeepKontrolAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Underground_05_Ruang_Kontrol.png";
+        private const string DeepMaintenanceAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Underground_04_Ruang_Maintenance.png";
+        private const string DeepRelayAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Underground_03_Ruang_Relay.png";
+        private const string DeepKorsletAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Underground_02_Jalur_Korslet.png";
+        private const string DeepPorosMasukAssetPath = "Assets/Art/Backgrounds/CitadelRooms/Aegis_Underground_01_Poros_Masuk.png";
+        private const string AdCrawlerPrefabPath = "Assets/Prefabs/Enemies/AdCrawler.prefab";
+        private const string SpyMothPrefabPath = "Assets/Prefabs/Enemies/SpyMoth.prefab";
         private const float CorridorFloorNormY = 0.691f;
+        private const float Room4CameraOrthoSize = 5.8f;
 
         private static readonly string[] ExtraScenesToRemove =
         {
@@ -235,6 +247,16 @@ namespace KernelKnight.Editor
                 ImportAndLoadBackgroundSprite(AegisLowerP7AssetPath),
                 ImportAndLoadBackgroundSprite(AegisLowerP8AssetPath)
             };
+            Sprite[] deepSprites = new[]
+            {
+                ImportAndLoadBackgroundSprite(DeepPostBossAssetPath),
+                ImportAndLoadBackgroundSprite(DeepBossArenaAssetPath),
+                ImportAndLoadBackgroundSprite(DeepKontrolAssetPath),
+                ImportAndLoadBackgroundSprite(DeepMaintenanceAssetPath),
+                ImportAndLoadBackgroundSprite(DeepRelayAssetPath),
+                ImportAndLoadBackgroundSprite(DeepKorsletAssetPath),
+                ImportAndLoadBackgroundSprite(DeepPorosMasukAssetPath)
+            };
 
             var zoneSprites = new Sprite[Room2Zones.Length];
             for (int i = 0; i < Room2Zones.Length; i++)
@@ -262,9 +284,10 @@ namespace KernelKnight.Editor
                 }
             }
 
-            // 3. Clone canonical SampleScene into Room2 & Room3_Underground so all 3 scenes receive the latest upgraded Bit from develop
+            // 3. Clone canonical SampleScene into Room2, Room3_Underground & Room4_DeepUnderground so all gameplay scenes receive the latest upgraded Bit
             EditorSceneManager.SaveScene(room1Scene, Room2ScenePath, saveAsCopy: true);
             EditorSceneManager.SaveScene(room1Scene, Room3ScenePath, saveAsCopy: true);
+            EditorSceneManager.SaveScene(room1Scene, Room4ScenePath, saveAsCopy: true);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
             // 4. Open Room2.unity and assemble the Upper Citadel path with chasm scene-transition trigger to Room3_Underground
@@ -280,24 +303,31 @@ namespace KernelKnight.Editor
             EditorSceneManager.MarkSceneDirty(room2Scene);
             EditorSceneManager.SaveScene(room2Scene);
 
-            // 5. Open Room3_Underground.unity and assemble the full 8-panel HD Underground Hall scene
+            // 5. Open Room3_Underground.unity and assemble the 8-panel Underground Hall with open trench shaft to Room4_DeepUnderground
             var room3Scene = EditorSceneManager.OpenScene(Room3ScenePath, OpenSceneMode.Single);
             ConfigureRoom3UndergroundScene(aegisLowerSprites, wideSprite, smallSprite);
             EditorSceneManager.MarkSceneDirty(room3Scene);
             EditorSceneManager.SaveScene(room3Scene);
 
-            // 6. Register MainMenu, SelectProfile, SampleScene, Room2, and Room3_Underground in Build Settings
+            // 6. Open Room4_DeepUnderground.unity and assemble the 7-panel Deep Underground + Boss Arena + Post-Boss Room scene
+            var room4Scene = EditorSceneManager.OpenScene(Room4ScenePath, OpenSceneMode.Single);
+            ConfigureRoom4DeepUndergroundScene(deepSprites, wideSprite, smallSprite);
+            EditorSceneManager.MarkSceneDirty(room4Scene);
+            EditorSceneManager.SaveScene(room4Scene);
+
+            // 7. Register all 6 scenes in Build Settings
             RegisterScenesInBuildSettings(new[]
             {
                 MainMenuScenePath,
                 SelectProfileScenePath,
                 Room1ScenePath,
                 Room2ScenePath,
-                Room3ScenePath
+                Room3ScenePath,
+                Room4ScenePath
             });
             AssetDatabase.SaveAssets();
 
-            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES! Room2 (atas) + Room3_Underground (8 panel HD bawah) beserta transisi ganti scene siap!</color>");
+            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES! Room2 + Room3_Underground (lubang trench terbuka) + Room4_DeepUnderground (7 panel + Arena Bos + Pasca Bos) siap!</color>");
             return true;
         }
 
@@ -570,6 +600,9 @@ namespace KernelKnight.Editor
                 hasLowerChamber: false
             );
 
+            // Spread AdCrawler & SpyMoth enemies across all upper zones (keeping spawn & transition points safe!)
+            SpawnRoom2Enemies();
+
             EditorUtility.SetDirty(bgRoot);
             EditorUtility.SetDirty(arena);
         }
@@ -578,6 +611,7 @@ namespace KernelKnight.Editor
         {
             DestroyRootObjectsStartingWith("Gambar ChatGPT");
             DestroyRootObjectsStartingWith("Aegis_Room_");
+            DestroyRootObjectsStartingWith("Aegis_Underground_");
             DestroyRootObjectsStartingWith("new");
             DestroyRootObjectsStartingWith("Benteng neon");
             DestroyRootObjectsStartingWith("Ruang Benteng");
@@ -603,7 +637,6 @@ namespace KernelKnight.Editor
             float lowerP8MinX = lowerP7MinX + AegisPanelWidth;      // 105.84 (center 114.48)
             float lowerMinX = lowerP1MinX;                          //   0.00
             float lowerMaxX = lowerP8MinX + AegisPanelWidth;        // 123.12
-            float lowerTotalWidth = lowerMaxX - lowerMinX;          // 123.12 units
 
             GameObject lowerBgGroup = new GameObject("Underground_BG");
             lowerBgGroup.transform.SetParent(bgRoot.transform, false);
@@ -649,16 +682,18 @@ namespace KernelKnight.Editor
             GameObject lowerArena = new GameObject("Underground_Platforms");
             lowerArena.transform.SetParent(arena.transform, false);
 
-            // Continuous flat stone floor across all 8 panels (74.5% down -> topY = -4.23)
-            AddCustomWidthPlatform(lowerArena.transform, "Lower_MainFloor", lowerMinX, lowerTotalWidth, 0.00f, 1.00f, 0.745f, 1.15f, oneWay: false, wideSprite, 0f);
+            // Main floor split cleanly around Panel 6's glowing vertical trench (67%..89% of Panel 6 = x: 82.86..86.66) so Bit can drop into Room4_DeepUnderground!
+            float trenchMinX = lowerP6MinX + (0.670f * AegisPanelWidth); // 82.86
+            float trenchMaxX = lowerP6MinX + (0.890f * AegisPanelWidth); // 86.66
+            float floorTopY = ZoneMapY(0.745f, 0f);                      // -4.234
+            AddWorldPlatform(lowerArena.transform, "Lower_MainFloor_Left", lowerMinX, trenchMinX, floorTopY, 1.15f, oneWay: false, wideSprite);
+            AddWorldPlatform(lowerArena.transform, "Lower_MainFloor_Right", trenchMaxX, lowerMaxX, floorTopY, 1.15f, oneWay: false, wideSprite);
 
             // Panel 1 (Left Wall, x: 0.00 .. 17.28)
             AddCustomWidthPlatform(lowerArena.transform, "LowerP1_LeftHighPlat", lowerP1MinX, AegisPanelWidth, 0.170f, 0.535f, 0.390f, 0.75f, oneWay: true, smallSprite, 0f);
             AddCustomWidthPlatform(lowerArena.transform, "LowerP1_RightMidPlat", lowerP1MinX, AegisPanelWidth, 0.600f, 0.865f, 0.485f, 0.75f, oneWay: true, smallSprite, 0f);
 
-            // Panel 2 (Skylight Shaft, x: 17.28 .. 34.56) — zigzag climbing steps so the center laser beam stays clear when dropping in!
-            AddCustomWidthPlatform(lowerArena.transform, "LowerP2_ClimbLow", lowerP2MinX, AegisPanelWidth, 0.330f, 0.470f, 0.520f, 0.75f, oneWay: true, smallSprite, 0f);
-            AddCustomWidthPlatform(lowerArena.transform, "LowerP2_ClimbMid", lowerP2MinX, AegisPanelWidth, 0.530f, 0.670f, 0.290f, 0.75f, oneWay: true, smallSprite, 0f);
+            // Panel 2 (Skylight Shaft, x: 17.28 .. 34.56) — kept completely open for Super Charge Jump launch back to Room2!
 
             // Panel 4 (High Deck, x: 36.72 .. 54.00)
             AddCustomWidthPlatform(lowerArena.transform, "LowerP4_LeftMidPlat", lowerP4MinX, AegisPanelWidth, 0.010f, 0.205f, 0.478f, 0.75f, oneWay: true, smallSprite, 0f);
@@ -708,10 +743,24 @@ namespace KernelKnight.Editor
             Vector3 fromTopSpawnPos = new Vector3(skylightCenterX, 5.20f, 0f);
             EnsureSpawnPoint(transitions, "Spawn_FromTop", fromTopSpawnPos, facingDirection: 1);
 
+            // Trench drop trigger in Panel 6 -> transitions to Room4_DeepUnderground (Poros Masuk)!
+            float trenchCenterX = (trenchMinX + trenchMaxX) * 0.5f; // 84.76
+            EnsureTransitionTrigger(
+                transitions,
+                "Transition_ToDeep",
+                new Vector3(trenchCenterX, -ZoneHalfHeight + 0.45f, 0f),
+                new Vector2(4.2f, 1.3f),
+                Room4SceneName,
+                "FromTop"
+            );
+
+            // Safe landing spot beside Panel 6's trench when climbing back up from Room4_DeepUnderground
+            EnsureSpawnPoint(transitions, "Spawn_FromDeep", new Vector3(trenchMinX - 1.65f, floorTopY + 0.15f, 0f), facingDirection: -1);
+
             GameObject bit = FindPlayerObject();
             if (bit != null)
             {
-                bit.transform.position = new Vector3(skylightCenterX, ZoneMapY(0.745f) + 0.10f, 0f);
+                bit.transform.position = new Vector3(skylightCenterX, floorTopY + 0.10f, 0f);
                 bit.transform.localScale = Vector3.one;
                 EditorUtility.SetDirty(bit);
             }
@@ -723,8 +772,316 @@ namespace KernelKnight.Editor
                 hasLowerChamber: false
             );
 
+            // Spread AdCrawler & SpyMoth enemies across the 8-panel underground hall (keeping Skylight & Trench spawns safe!)
+            SpawnRoom3Enemies();
+
             EditorUtility.SetDirty(bgRoot);
             EditorUtility.SetDirty(arena);
+        }
+
+        private static void ConfigureRoom4DeepUndergroundScene(Sprite[] deepSprites, Sprite wideSprite, Sprite smallSprite)
+        {
+            DestroyRootObjectsStartingWith("Gambar ChatGPT");
+            DestroyRootObjectsStartingWith("Aegis_Room_");
+            DestroyRootObjectsStartingWith("Aegis_Underground_");
+            DestroyRootObjectsStartingWith("new");
+            DestroyRootObjectsStartingWith("Benteng neon");
+            DestroyRootObjectsStartingWith("Ruang Benteng");
+            DestroyIfExists("TestEnemies");
+            DestroyIfExists("Background");
+            DestroyIfExists("TestArena");
+
+            GameObject bgRoot = new GameObject("Background");
+            bgRoot.transform.position = new Vector3(0f, 0f, 10f);
+
+            GameObject arena = new GameObject("TestArena");
+
+            // === 7-PANEL UNIFORM-SCALE DEEP UNDERGROUND (RIGHT -> LEFT: 01_Poros_Masuk .. 05_Kontrol -> 06_Arena_Bos -> Ruang_Pasca_Bos) ===
+            // Uniform scale = LowerHDScale (17.28 / 12.54 = 1.37799) aligns every floor, ceiling, doorway, and pipe to the single pixel!
+            float postBossW = 15.36f * LowerHDScale;   // 21.166
+            float postBossH = 8.64f * LowerHDScale;    // 11.906
+            float bossW = 18.81f * LowerHDScale;       // 25.920
+            float bossH = 18.34f * LowerHDScale;       // 25.272
+            float corrW = AegisPanelWidth;             // 17.280
+
+            // Horizontal spans (LEFT -> RIGHT)
+            float p0MinX = 0f;                         //   0.000 ..  21.166 (Ruang Pasca Bos)
+            float p6MinX = p0MinX + postBossW;         //  21.166 ..  47.086 (06 Arena Bos)
+            float p5MinX = p6MinX + bossW;             //  47.086 ..  64.366 (05 Ruang Kontrol)
+            float p4MinX = p5MinX + corrW;             //  64.366 ..  81.646 (04 Ruang Maintenance)
+            float p3MinX = p4MinX + corrW;             //  81.646 ..  98.926 (03 Ruang Relay)
+            float p2MinX = p3MinX + corrW;             //  98.926 .. 116.206 (02 Jalur Korslet)
+            float p1MinX = p2MinX + corrW;             // 116.206 .. 133.486 (01 Poros Masuk)
+            float totalMaxX = p1MinX + corrW;          // 133.486
+
+            // Vertical spans (Corridor 01..05 & Boss top flush at +8.64; Post-Boss bottom flush with Boss bottom at -16.632)
+            float topY = ZoneHalfHeight;               // +8.640
+            float bossBottomY = topY - bossH;          // -16.632
+            float bossCenterY = topY - (bossH * 0.5f); //  -3.996
+            float postBossTopY = bossBottomY + postBossH;          //  -4.726
+            float postBossCenterY = bossBottomY + (postBossH * 0.5f); // -10.679
+
+            GameObject deepBgGroup = new GameObject("DeepUnderground_BG");
+            deepBgGroup.transform.SetParent(bgRoot.transform, false);
+
+            string[] names =
+            {
+                "Deep_00_RuangPascaBos",
+                "Deep_06_ArenaBos",
+                "Deep_05_RuangKontrol",
+                "Deep_04_RuangMaintenance",
+                "Deep_03_RuangRelay",
+                "Deep_02_JalurKorslet",
+                "Deep_01_PorosMasuk"
+            };
+            float[] centersX =
+            {
+                p0MinX + (postBossW * 0.5f),
+                p6MinX + (bossW * 0.5f),
+                p5MinX + (corrW * 0.5f),
+                p4MinX + (corrW * 0.5f),
+                p3MinX + (corrW * 0.5f),
+                p2MinX + (corrW * 0.5f),
+                p1MinX + (corrW * 0.5f)
+            };
+            float[] centersY = { postBossCenterY, bossCenterY, 0f, 0f, 0f, 0f, 0f };
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                GameObject pGo = new GameObject(names[i]);
+                pGo.transform.SetParent(deepBgGroup.transform, false);
+                pGo.transform.localPosition = new Vector3(centersX[i], centersY[i], 0f);
+                pGo.transform.localRotation = Quaternion.identity;
+                pGo.transform.localScale = new Vector3(LowerHDRenderScale, LowerHDRenderScale, 1f);
+
+                var sr = pGo.AddComponent<SpriteRenderer>();
+                if (deepSprites != null && i < deepSprites.Length && deepSprites[i] != null)
+                {
+                    sr.sprite = deepSprites[i];
+                }
+                sr.sortingOrder = -100;
+                sr.color = Color.white;
+                EditorUtility.SetDirty(pGo);
+            }
+            EditorUtility.SetDirty(deepBgGroup);
+
+            GameObject deepArena = new GameObject("DeepUnderground_Platforms");
+            deepArena.transform.SetParent(arena.transform, false);
+
+            // 1. Corridor Main Floor (including Boss Arena's flush right entry ledge at x = 83%..100% of p6) -> topY = -4.355
+            float corrFloorTopY = ZoneMapY(0.752f, 0f);                 // -4.355
+            float bossLedgeMinX = p6MinX + (0.830f * bossW);            // 42.680
+            AddWorldPlatform(deepArena.transform, "Deep_CorridorFloor", bossLedgeMinX, totalMaxX, corrFloorTopY, 1.15f, oneWay: false, wideSprite);
+
+            // 2. Boss Arena + Ruang Pasca Bos Main Floor (flush across p0 & p6) -> topY = -14.06
+            float bossFloorTopY = topY - (0.898f * bossH);              // -14.055
+            float bossFloorMaxX = p6MinX + (0.835f * bossW);            // 42.810
+            AddWorldPlatform(deepArena.transform, "Deep_BossAndPostFloor", p0MinX, bossFloorMaxX, bossFloorTopY, 1.15f, oneWay: false, wideSprite);
+
+            // Solid vertical step wall under Boss Arena's right entry ledge (prevents clipping into the cliff under 05_Ruang_Kontrol)
+            float cliffHeight = corrFloorTopY - bossFloorTopY;
+            EnsureInvisibleCollider(deepArena.transform, "Deep_BossRightCliffWall", new Vector3(bossLedgeMinX + 0.35f, bossFloorTopY + (cliffHeight * 0.5f), 0f), new Vector2(0.7f, cliffHeight));
+
+            // 3. Elevated platforms on Corridor Panels (01..05)
+            // Panel 1 (Poros Masuk): 2 platforms (shaft kept completely open for Super Charge Jump launch back to Room3!)
+            AddCustomWidthPlatform(deepArena.transform, "DeepP1_LeftLowPlat", p1MinX, corrW, 0.160f, 0.395f, 0.625f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(deepArena.transform, "DeepP1_MidRightPlat", p1MinX, corrW, 0.395f, 0.620f, 0.500f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 2 (Jalur Korslet)
+            AddCustomWidthPlatform(deepArena.transform, "DeepP2_LeftLowPlat", p2MinX, corrW, 0.220f, 0.405f, 0.645f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(deepArena.transform, "DeepP2_MidPlat", p2MinX, corrW, 0.515f, 0.700f, 0.545f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 3 (Ruang Relay)
+            AddCustomWidthPlatform(deepArena.transform, "DeepP3_LeftPlat", p3MinX, corrW, 0.165f, 0.310f, 0.568f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(deepArena.transform, "DeepP3_RightPlat", p3MinX, corrW, 0.710f, 0.855f, 0.568f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 4 (Ruang Maintenance)
+            AddCustomWidthPlatform(deepArena.transform, "DeepP4_LeftLowPlat", p4MinX, corrW, 0.150f, 0.400f, 0.625f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(deepArena.transform, "DeepP4_RightMidPlat", p4MinX, corrW, 0.725f, 0.990f, 0.470f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // Panel 5 (Ruang Kontrol)
+            AddCustomWidthPlatform(deepArena.transform, "DeepP5_LeftLowStep", p5MinX, corrW, 0.235f, 0.430f, 0.695f, 0.75f, oneWay: true, smallSprite, 0f);
+            AddCustomWidthPlatform(deepArena.transform, "DeepP5_RightLowStep", p5MinX, corrW, 0.685f, 0.880f, 0.675f, 0.75f, oneWay: true, smallSprite, 0f);
+
+            // 4. Elevated platforms inside 06_Arena_Bos (clean arena — use Super Charge Jump to exit up to entry ledge!)
+            float bossPlatTopY = topY - (0.398f * bossH); // -1.42
+            AddWorldPlatform(deepArena.transform, "DeepBoss_LeftPlat", p6MinX + (0.160f * bossW), p6MinX + (0.300f * bossW), bossPlatTopY, 0.75f, oneWay: true, smallSprite);
+            AddWorldPlatform(deepArena.transform, "DeepBoss_RightPlat", p6MinX + (0.630f * bossW), p6MinX + (0.760f * bossW), bossPlatTopY, 0.75f, oneWay: true, smallSprite);
+
+            // 5. Enclosing walls & split ceilings
+            float leftEndWallX = p0MinX + 1.05f;
+            float rightEndWallX = p1MinX + (0.935f * corrW); // right wall of entry shaft (~132.36)
+            EnsureInvisibleCollider(deepArena.transform, "Deep_WallLeft", new Vector3(leftEndWallX, postBossCenterY, 0f), new Vector2(0.8f, postBossH + 1f));
+            EnsureInvisibleCollider(deepArena.transform, "Deep_WallRight", new Vector3(rightEndWallX, 0f, 0f), new Vector2(0.8f, ZoneHeight + 1f));
+
+            // Post-Boss ceiling + Boss Arena upper-left wall (above doorway at y > postBossTopY)
+            EnsureInvisibleCollider(deepArena.transform, "Deep_PostBossCeiling", new Vector3((p0MinX + p6MinX + 0.8f) * 0.5f, postBossTopY + 0.3f, 0f), new Vector2(postBossW + 0.8f, 0.6f));
+            float bossUpperLeftWallH = topY - postBossTopY;
+            EnsureInvisibleCollider(deepArena.transform, "Deep_BossUpperLeftWall", new Vector3(p6MinX + 0.4f, postBossTopY + (bossUpperLeftWallH * 0.5f), 0f), new Vector2(0.8f, bossUpperLeftWallH));
+
+            // Main ceiling (split around Panel 1's vertical shaft x: 127.78 .. 132.00 so Bit can jump back up into Transition_ToRoom3)
+            float shaftMinX = p1MinX + (0.670f * corrW); // 127.78
+            float shaftMaxX = p1MinX + (0.915f * corrW); // 132.02
+            float shaftCenterX = (shaftMinX + shaftMaxX) * 0.5f; // 129.90
+            EnsureInvisibleCollider(deepArena.transform, "Deep_CeilingMain", new Vector3((p6MinX + shaftMinX) * 0.5f, topY + 0.3f, 0f), new Vector2(shaftMinX - p6MinX, 0.6f));
+            EnsureInvisibleCollider(deepArena.transform, "Deep_CeilingRightCap", new Vector3((shaftMaxX + totalMaxX) * 0.5f, topY + 0.3f, 0f), new Vector2(totalMaxX - shaftMaxX, 0.6f));
+            EditorUtility.SetDirty(deepArena);
+
+            // 6. Transitions & SpawnPoints
+            Transform transitions = GetOrCreateChild(arena.transform, "RoomTransitions");
+            EnsureTransitionTrigger(
+                transitions,
+                "Transition_ToRoom3",
+                new Vector3(shaftCenterX, topY - 0.45f, 0f),
+                new Vector2(4.2f, 1.0f),
+                Room3SceneName,
+                "FromDeep"
+            );
+
+            // Drop-in spawn point dead-center in Poros Masuk's shaft (falls cleanly onto the floor facing left!)
+            Vector3 fromTopSpawnPos = new Vector3(shaftCenterX, 5.20f, 0f);
+            EnsureSpawnPoint(transitions, "Spawn_FromTop", fromTopSpawnPos, facingDirection: -1);
+
+            GameObject bit = FindPlayerObject();
+            if (bit != null)
+            {
+                bit.transform.position = new Vector3(shaftCenterX, corrFloorTopY + 0.10f, 0f);
+                bit.transform.localScale = Vector3.one;
+                EditorUtility.SetDirty(bit);
+            }
+
+            // Stepped camera bounds cleanly covering Post-Boss (low) | Boss Arena (tall) | Corridor (upper) with zero void!
+            SetupSteppedCameraFollow(
+                new Vector2(p0MinX, bossBottomY),
+                new Vector2(totalMaxX, topY),
+                Room4CameraOrthoSize,
+                leftRoomMaxX: p6MinX,
+                leftRoomMaxY: postBossTopY,
+                midBossMaxX: p5MinX,
+                rightCorridorMinY: -ZoneHalfHeight
+            );
+
+            // Spread AdCrawler & SpyMoth enemies along Deep Underground corridors 01..05 (leaving Boss Arena & Post-Boss clear!)
+            SpawnRoom4Enemies();
+
+            EditorUtility.SetDirty(bgRoot);
+            EditorUtility.SetDirty(arena);
+        }
+
+        private static void SpawnRoom2Enemies()
+        {
+            DestroyIfExists("Enemies");
+            GameObject crawlerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AdCrawlerPrefabPath);
+            GameObject mothPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SpyMothPrefabPath);
+            if (crawlerPrefab == null && mothPrefab == null) return;
+
+            GameObject root = new GameObject("Enemies");
+
+            // Zone 1: Moonlit Approach (floor topY = -6.15)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_Z1_Bridge", new Vector3(3.5f, -6.10f, 0f));
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_Z1_Sky", new Vector3(9.5f, -1.80f, 0f));
+
+            // Corridor 1 -> 2 (floor topY = -3.30)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_Corr12_Mid", new Vector3(28.0f, -3.25f, 0f));
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_Corr12_Air", new Vector3(38.5f, 0.40f, 0f));
+
+            // Zone 2: Citadel Horizon (floor topY = -6.00)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_Z2_Terrace", new Vector3(58.0f, -5.95f, 0f));
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_Z2_Horizon", new Vector3(68.5f, -1.50f, 0f));
+
+            // Zone 3: Aegis Panorama (Kiri -4.68, Chasm 105.8, Kanan -4.53)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_Z3_Kiri", new Vector3(86.5f, -4.63f, 0f));
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_Z3_ChasmGuard", new Vector3(105.8f, 1.50f, 0f));
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_Z3_Kanan", new Vector3(120.5f, -4.48f, 0f));
+
+            // Zone 4: Citadel Gate (courtyard topY = -5.27)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_Z4_Courtyard", new Vector3(143.5f, -5.22f, 0f));
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_Z4_GateAir", new Vector3(151.0f, -0.80f, 0f));
+
+            // Corridor 4 -> 6 (floor topY = -3.30)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_Corr46_Guard", new Vector3(174.5f, -3.25f, 0f));
+
+            // Zone 6: Core Sanctum (arena topY = -6.43)
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_Z6_Sanctum", new Vector3(206.0f, -1.60f, 0f));
+
+            EditorUtility.SetDirty(root);
+        }
+
+        private static void SpawnRoom3Enemies()
+        {
+            DestroyIfExists("Enemies");
+            GameObject crawlerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AdCrawlerPrefabPath);
+            GameObject mothPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SpyMothPrefabPath);
+            if (crawlerPrefab == null && mothPrefab == null) return;
+
+            GameObject root = new GameObject("Enemies");
+
+            // Panel 1: Left Wall (floor topY = -4.234)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_U1_LeftHall", new Vector3(9.0f, -4.18f, 0f));
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_U1_HighArch", new Vector3(11.5f, 1.80f, 0f));
+
+            // Panel 4: High Deck (floor topY = -4.234, high deck topY = +2.68)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_U4_LowerFloor", new Vector3(45.5f, -4.18f, 0f));
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_U4_HighDeck", new Vector3(47.0f, 2.73f, 0f));
+
+            // Panel 5: Pillar Bridge
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_U5_PillarAir", new Vector3(62.5f, -0.40f, 0f));
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_U5_BridgeFloor", new Vector3(64.0f, -4.18f, 0f));
+
+            // Panel 6: Trench Bridge (keep Spawn_FromDeep at x=81.20 safe)
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_U6_TrenchWatcher", new Vector3(77.5f, 0.80f, 0f));
+
+            // Panel 7: Twin Arch
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_U7_TwinArch", new Vector3(97.0f, -4.18f, 0f));
+
+            // Panel 8: Right Wall
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_U8_EndGuard", new Vector3(112.5f, -0.20f, 0f));
+
+            EditorUtility.SetDirty(root);
+        }
+
+        private static void SpawnRoom4Enemies()
+        {
+            DestroyIfExists("Enemies");
+            GameObject crawlerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AdCrawlerPrefabPath);
+            GameObject mothPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SpyMothPrefabPath);
+            if (crawlerPrefab == null && mothPrefab == null) return;
+
+            GameObject root = new GameObject("Enemies");
+
+            // Panel 1: Poros Masuk (keep drop shaft at x=129.9..132 safe; corridor floor topY = -4.355)
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_D1_EntryGuard", new Vector3(120.0f, -4.30f, 0f));
+
+            // Panel 2: Jalur Korslet
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_D2_ShortCircuit", new Vector3(107.5f, 0.20f, 0f));
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_D2_Floor", new Vector3(110.5f, -4.30f, 0f));
+
+            // Panel 3: Ruang Relay
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_D3_RelayAir", new Vector3(90.3f, 0.80f, 0f));
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_D3_RelayFloor", new Vector3(93.5f, -4.30f, 0f));
+
+            // Panel 4: Ruang Maintenance
+            SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_D4_FanHall", new Vector3(73.0f, -4.30f, 0f));
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_D4_VentAir", new Vector3(75.0f, 1.20f, 0f));
+
+            // Panel 5: Ruang Kontrol (right before Boss Arena)
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_D5_PreBossGuard", new Vector3(55.5f, 0.40f, 0f));
+
+            EditorUtility.SetDirty(root);
+        }
+
+        private static void SpawnEnemyInstance(Transform parent, GameObject prefab, string instanceName, Vector3 worldPos)
+        {
+            if (prefab == null) return;
+
+            GameObject instance = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
+            if (instance == null) return;
+
+            instance.name = instanceName;
+            instance.transform.SetParent(parent, false);
+            instance.transform.position = worldPos;
+            instance.transform.rotation = Quaternion.identity;
+            EditorUtility.SetDirty(instance);
         }
 
         private static void PlaceStandardZone(
@@ -802,6 +1159,61 @@ namespace KernelKnight.Editor
                 new PlatformSpec("Floor_Corridor", 0.00f, 1.00f, CorridorFloorNormY, 1.10f, oneWay: false, useWideSprite: true),
                 wideSprite
             );
+        }
+
+        private static void AddWorldPlatform(
+            Transform parent,
+            string name,
+            float minX,
+            float maxX,
+            float topY,
+            float thickness,
+            bool oneWay,
+            Sprite sprite)
+        {
+            float width = Mathf.Max(0.5f, maxX - minX);
+
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3((minX + maxX) * 0.5f, topY - (thickness * 0.5f), 0f);
+            go.transform.localRotation = Quaternion.identity;
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sortingOrder = 1;
+            sr.color = Color.white;
+
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = false;
+            col.usedByEffector = oneWay;
+
+            if (sprite != null && sprite.bounds.size.x > 0f && sprite.bounds.size.y > 0f)
+            {
+                sr.sprite = sprite;
+                go.transform.localScale = new Vector3(
+                    width / sprite.bounds.size.x,
+                    thickness / sprite.bounds.size.y,
+                    1f
+                );
+                col.size = sprite.bounds.size;
+                col.offset = sprite.bounds.center;
+            }
+            else
+            {
+                go.transform.localScale = Vector3.one;
+                col.size = new Vector2(width, thickness);
+                col.offset = Vector2.zero;
+            }
+
+            if (oneWay)
+            {
+                var eff = go.AddComponent<PlatformEffector2D>();
+                eff.useOneWay = true;
+                eff.surfaceArc = 170f;
+                eff.useColliderMask = false;
+                EditorUtility.SetDirty(eff);
+            }
+
+            EditorUtility.SetDirty(go);
         }
 
         private static void AddCustomWidthPlatform(
@@ -1109,6 +1521,34 @@ namespace KernelKnight.Editor
             {
                 follow.ConfigureLowerChamber(lowerMinX, lowerMaxX, lowerMinY, chasmDropMinX, chasmDropMaxX);
             }
+            follow.SnapToTarget();
+
+            EditorUtility.SetDirty(cam);
+            EditorUtility.SetDirty(follow);
+            EditorUtility.SetDirty(cam.gameObject);
+        }
+
+        private static void SetupSteppedCameraFollow(
+            Vector2 minBounds,
+            Vector2 maxBounds,
+            float orthoSize,
+            float leftRoomMaxX,
+            float leftRoomMaxY,
+            float midBossMaxX,
+            float rightCorridorMinY)
+        {
+            Camera cam = Camera.main;
+            if (cam == null) cam = Object.FindFirstObjectByType<Camera>();
+            if (cam == null) return;
+
+            cam.orthographic = true;
+            cam.orthographicSize = orthoSize;
+
+            var follow = GetOrAddComponent<CameraFollow2D>(cam.gameObject);
+            GameObject bit = FindPlayerObject();
+
+            follow.Configure(bit != null ? bit.transform : null, minBounds, maxBounds, enableBounds: true);
+            follow.ConfigureSteppedProfile(leftRoomMaxX, leftRoomMaxY, midBossMaxX, rightCorridorMinY);
             follow.SnapToTarget();
 
             EditorUtility.SetDirty(cam);

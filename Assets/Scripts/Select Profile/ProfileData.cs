@@ -22,6 +22,7 @@ public class ProfileData
     public bool isCompleted;
 
     public bool hasGameplayState;
+    public string lastSceneName;
     public Vector3 playerPosition;
     public int currentIntegrity = 5;
     public float currentBuffer;

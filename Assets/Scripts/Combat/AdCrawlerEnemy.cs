@@ -35,7 +35,9 @@ namespace KernelKnight.Combat
         public CrawlerState CurrentState { get; private set; } = CrawlerState.Patrol;
 
         private float cooldownTimer;
+        private float flipCooldownTimer;
         private Coroutine stateRoutine;
+        private readonly RaycastHit2D[] envHitBuffer = new RaycastHit2D[8];
 
         private void Reset()
         {
@@ -77,6 +79,10 @@ namespace KernelKnight.Combat
             {
                 cooldownTimer -= Time.deltaTime;
             }
+            if (flipCooldownTimer > 0f)
+            {
+                flipCooldownTimer -= Time.deltaTime;
+            }
 
             if (CurrentState == CrawlerState.Patrol && cooldownTimer <= 0f && CanSeePlayerInFront())
             {
@@ -92,9 +98,10 @@ namespace KernelKnight.Combat
             {
                 if (knockbackLockTimer <= 0f)
                 {
-                    if (HitWallAhead() || !HasGroundAhead())
+                    if (flipCooldownTimer <= 0f && (HitWallAhead() || !HasGroundAhead()))
                     {
                         Flip();
+                        flipCooldownTimer = 0.18f;
                     }
 
                     rb.linearVelocity = new Vector2(FacingDirection * patrolSpeed, rb.linearVelocity.y);
@@ -122,14 +129,45 @@ namespace KernelKnight.Combat
             return Mathf.Sign(dx) == FacingDirection || Mathf.Abs(dx) < 0.35f;
         }
 
+        private ContactFilter2D CreateSolidEnvironmentFilter()
+        {
+            var filter = new ContactFilter2D
+            {
+                useLayerMask = true,
+                layerMask = groundLayer,
+                useTriggers = false
+            };
+            return filter;
+        }
+
         private bool HitWallAhead()
         {
             if (bodyCollider == null) return false;
 
             Bounds b = bodyCollider.bounds;
-            Vector2 origin = new Vector2(b.center.x + FacingDirection * (b.extents.x * 0.85f), b.center.y);
-            RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.right * FacingDirection, wallCheckDistance, groundLayer);
-            return hit.collider != null;
+            float castHeight = Mathf.Max(0.2f, b.size.y - 0.22f);
+            Vector2 boxSize = new Vector2(0.12f, castHeight);
+            Vector2 origin = new Vector2(b.center.x + FacingDirection * (b.extents.x - 0.04f), b.center.y);
+
+            int hitCount = Physics2D.BoxCast(
+                origin,
+                boxSize,
+                0f,
+                Vector2.right * FacingDirection,
+                CreateSolidEnvironmentFilter(),
+                envHitBuffer,
+                wallCheckDistance
+            );
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider2D col = envHitBuffer[i].collider;
+                if (col == null || col == bodyCollider) continue;
+                if (col.usedByEffector && col.GetComponent<PlatformEffector2D>() != null) continue;
+                return true;
+            }
+
+            return false;
         }
 
         private bool HasGroundAhead()
@@ -137,14 +175,52 @@ namespace KernelKnight.Combat
             if (bodyCollider == null) return true;
 
             Bounds b = bodyCollider.bounds;
+            ContactFilter2D filter = CreateSolidEnvironmentFilter();
+
             // Only enforce ledge flip if crawler itself is resting on ground
             Vector2 underSelf = new Vector2(b.center.x, b.min.y + 0.08f);
-            bool grounded = Physics2D.Raycast(underSelf, Vector2.down, 0.25f, groundLayer).collider != null;
+            int selfHits = Physics2D.Raycast(underSelf, Vector2.down, filter, envHitBuffer, 0.28f);
+            bool grounded = false;
+            for (int i = 0; i < selfHits; i++)
+            {
+                if (envHitBuffer[i].collider != null && envHitBuffer[i].collider != bodyCollider)
+                {
+                    grounded = true;
+                    break;
+                }
+            }
             if (!grounded) return true;
 
             Vector2 ledgeOrigin = new Vector2(b.center.x + FacingDirection * (b.extents.x + ledgeCheckAhead), b.min.y + 0.15f);
-            RaycastHit2D groundAhead = Physics2D.Raycast(ledgeOrigin, Vector2.down, ledgeCheckDepth, groundLayer);
-            return groundAhead.collider != null;
+            int aheadHits = Physics2D.Raycast(ledgeOrigin, Vector2.down, filter, envHitBuffer, ledgeCheckDepth);
+            for (int i = 0; i < aheadHits; i++)
+            {
+                if (envHitBuffer[i].collider != null && envHitBuffer[i].collider != bodyCollider)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void OnCollisionStay2D(Collision2D collision)
+        {
+            if (IsDead || CurrentState != CrawlerState.Patrol || flipCooldownTimer > 0f || knockbackLockTimer > 0f) return;
+            if (collision == null || collision.collider == null) return;
+            if (collision.collider.CompareTag("Player") || collision.collider.CompareTag("Enemy")) return;
+            if (collision.collider.usedByEffector && collision.collider.GetComponent<PlatformEffector2D>() != null) return;
+
+            for (int i = 0; i < collision.contactCount; i++)
+            {
+                Vector2 normal = collision.GetContact(i).normal;
+                if (Mathf.Abs(normal.x) > 0.6f && Mathf.Sign(normal.x) == -FacingDirection)
+                {
+                    Flip();
+                    flipCooldownTimer = 0.18f;
+                    break;
+                }
+            }
         }
 
         private void StartStateRoutine(IEnumerator routine)

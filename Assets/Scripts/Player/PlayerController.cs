@@ -33,6 +33,15 @@ namespace KernelKnight.Player
         [SerializeField] private float dashCooldown = 0.60f;
         [SerializeField] private bool isInvulnerableDuringDash = false;
 
+        [Header("Super Charge Jump (Vertical Launch)")]
+        [SerializeField] private float superJumpChargeDuration = 0.60f;
+        [SerializeField] private float superJumpLaunchSpeed = 26f;
+        [SerializeField] private float superJumpDuration = 0.72f;
+        [SerializeField] private float superJumpExitVelocityY = 6.5f;
+        [SerializeField] private float superJumpAfterimageInterval = 0.045f;
+        [SerializeField] private Color superJumpChargeColor = new Color(0.55f, 0.92f, 1f, 1f);
+        [SerializeField] private Color superJumpLaunchColor = new Color(0.90f, 0.48f, 1f, 1f);
+
         [Header("Ground Detection")]
         [SerializeField] private Transform groundCheckPoint;
         [SerializeField] private Vector2 groundCheckSize = new Vector2(0.8f, 0.2f);
@@ -50,8 +59,11 @@ namespace KernelKnight.Player
         // State Properties
         public bool IsGrounded { get; private set; }
         public bool IsDashing { get; private set; }
+        public bool IsChargingSuperJump { get; private set; }
+        public bool IsSuperJumping { get; private set; }
+        public float SuperJumpChargeProgress => (superJumpChargeDuration > 0f) ? Mathf.Clamp01(superJumpChargeTimer / superJumpChargeDuration) : 0f;
         public bool IsInvulnerableDuringDash => isInvulnerableDuringDash;
-        public bool IsMovementLocked => knockbackTimer > 0f || isMovementHalted;
+        public bool IsMovementLocked => knockbackTimer > 0f || isMovementHalted || IsChargingSuperJump;
         public int FacingDirection { get; private set; } = 1; // 1 = right, -1 = left
 
         private bool canDash = true;
@@ -63,8 +75,12 @@ namespace KernelKnight.Player
         private bool jumpStartedThisFrame;
         private float knockbackTimer;
         private bool isMovementHalted;
+        private float superJumpChargeTimer;
+        private Vector3 baseLocalScale = Vector3.one;
         private Coroutine activeDashRoutine;
         private Coroutine dashCooldownRoutine;
+        private Coroutine activeSuperJumpRoutine;
+        private readonly RaycastHit2D[] ceilingHitBuffer = new RaycastHit2D[6];
 
         // Animator Hashes
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
@@ -82,6 +98,7 @@ namespace KernelKnight.Player
             healthController = GetComponent<PlayerHealthController>();
             combatController = GetComponent<PlayerCombatController>();
             bodyCollider = GetComponent<Collider2D>();
+            baseLocalScale = transform.localScale;
 
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -133,6 +150,23 @@ namespace KernelKnight.Player
 
             CheckGround();
 
+            // Super Charge Jump active launch (can cancel early into Air Dash!)
+            if (IsSuperJumping)
+            {
+                if (inputHandler.DashPressed && canDash && !hasAirDashed)
+                {
+                    CancelSuperJump();
+                    combatController?.CancelActiveCombatForDash();
+                    healthController?.CancelHealing();
+                    if (activeDashRoutine != null) StopCoroutine(activeDashRoutine);
+                    activeDashRoutine = StartCoroutine(PerformDashRoutine());
+                    return;
+                }
+
+                UpdateAnimator();
+                return;
+            }
+
             // Coyote Time logic
             if (IsGrounded)
             {
@@ -144,14 +178,61 @@ namespace KernelKnight.Player
                 coyoteCounter -= Time.deltaTime;
             }
 
+            // Super Charge Jump charging on ground (Hold C / LT or S + Space)
+            bool combatBusy = combatController != null &&
+                              (combatController.IsAttacking || combatController.CurrentParryState != PlayerCombatController.ParryState.Inactive);
+            if (IsGrounded && knockbackTimer <= 0f && !isMovementHalted && !combatBusy && inputHandler.ChargeJumpHeld)
+            {
+                if (!IsChargingSuperJump)
+                {
+                    IsChargingSuperJump = true;
+                    superJumpChargeTimer = 0f;
+                    jumpBufferCounter = 0f;
+                    combatController?.CancelActiveCombatForDash();
+                    healthController?.CancelHealing();
+                }
+
+                superJumpChargeTimer += Time.deltaTime;
+                float p = SuperJumpChargeProgress;
+                transform.localScale = new Vector3(
+                    baseLocalScale.x * (1f + 0.18f * p),
+                    baseLocalScale.y * (1f - 0.20f * p),
+                    baseLocalScale.z
+                );
+
+                if (spriteRenderer != null)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 28f);
+                    Color tint = Color.Lerp(Color.white, superJumpChargeColor, Mathf.Lerp(0.35f, 1f, p * (0.65f + 0.35f * pulse)));
+                    tint.a = spriteRenderer.color.a;
+                    spriteRenderer.color = tint;
+                }
+
+                if (superJumpChargeTimer >= superJumpChargeDuration)
+                {
+                    IsChargingSuperJump = false;
+                    superJumpChargeTimer = 0f;
+                    if (activeSuperJumpRoutine != null) StopCoroutine(activeSuperJumpRoutine);
+                    activeSuperJumpRoutine = StartCoroutine(PerformSuperJumpRoutine());
+                    return;
+                }
+
+                UpdateAnimator();
+                return;
+            }
+            else if (IsChargingSuperJump)
+            {
+                CancelSuperJumpCharge();
+            }
+
             if (IsMovementLocked)
             {
                 UpdateAnimator();
                 return;
             }
 
-            // Jump Buffer logic
-            if (inputHandler.JumpPressed)
+            // Jump Buffer logic (suppress normal jump when holding Down on ground so S + Space charges cleanly)
+            if (inputHandler.JumpPressed && !(IsGrounded && inputHandler.IsHoldingDown))
             {
                 jumpBufferCounter = jumpBufferTime;
             }
@@ -215,7 +296,12 @@ namespace KernelKnight.Player
                 return;
             }
             if (inputHandler == null || rb == null) return;
-            if (IsDashing) return;
+            if (IsDashing || IsSuperJumping) return;
+            if (IsChargingSuperJump)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                return;
+            }
 
             ApplyHorizontalMovement();
             if (isHoldingJump)
@@ -324,11 +410,22 @@ namespace KernelKnight.Player
         {
             if (rb == null) return;
             if (IsDashing) CancelDash();
+            if (IsChargingSuperJump || IsSuperJumping) CancelSuperJump();
             isHoldingJump = false;
             jumpHoldCounter = 0f;
             jumpStartedThisFrame = false;
             knockbackTimer = Mathf.Max(knockbackTimer, stunDuration);
             rb.linearVelocity = velocity;
+        }
+
+        public void SetFacingDirection(int direction)
+        {
+            FacingDirection = direction >= 0 ? 1 : -1;
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.flipX = FacingDirection < 0;
+            }
         }
 
         public void SetMovementHalted(bool halted)
@@ -413,8 +510,187 @@ namespace KernelKnight.Player
             }
         }
 
+        private void CancelSuperJumpCharge()
+        {
+            IsChargingSuperJump = false;
+            superJumpChargeTimer = 0f;
+            RestoreSuperJumpVisuals();
+        }
+
+        public void CancelSuperJump()
+        {
+            IsChargingSuperJump = false;
+            superJumpChargeTimer = 0f;
+
+            if (activeSuperJumpRoutine != null)
+            {
+                StopCoroutine(activeSuperJumpRoutine);
+                activeSuperJumpRoutine = null;
+            }
+
+            if (IsSuperJumping)
+            {
+                IsSuperJumping = false;
+                if (rb != null)
+                {
+                    rb.gravityScale = 1f;
+                }
+            }
+
+            RestoreSuperJumpVisuals();
+        }
+
+        private void RestoreSuperJumpVisuals()
+        {
+            transform.localScale = baseLocalScale;
+            if (spriteRenderer != null)
+            {
+                Color c = Color.white;
+                c.a = spriteRenderer.color.a;
+                spriteRenderer.color = c;
+            }
+        }
+
+        private IEnumerator PerformSuperJumpRoutine()
+        {
+            IsSuperJumping = true;
+            isHoldingJump = false;
+            jumpHoldCounter = 0f;
+            jumpStartedThisFrame = false;
+            jumpBufferCounter = 0f;
+            coyoteCounter = 0f;
+            hasAirDashed = false;
+
+            transform.localScale = new Vector3(baseLocalScale.x * 0.78f, baseLocalScale.y * 1.28f, baseLocalScale.z);
+            if (spriteRenderer != null)
+            {
+                Color c = superJumpLaunchColor;
+                c.a = spriteRenderer.color.a;
+                spriteRenderer.color = c;
+            }
+
+            if (rb != null)
+            {
+                rb.gravityScale = 0f;
+                rb.linearVelocity = new Vector2(0f, superJumpLaunchSpeed);
+            }
+
+            float elapsed = 0f;
+            float afterimageTimer = 0f;
+            var waitFixed = new WaitForFixedUpdate();
+
+            try
+            {
+                while (elapsed < superJumpDuration)
+                {
+                    if (healthController != null && healthController.IsDead) break;
+                    if (elapsed > 0.06f && HitSolidCeilingAbove()) break;
+
+                    if (rb != null)
+                    {
+                        float steerX = (inputHandler != null) ? inputHandler.MoveInput.x * (maxMoveSpeed * 0.35f) : 0f;
+                        rb.linearVelocity = new Vector2(steerX, superJumpLaunchSpeed);
+                    }
+
+                    afterimageTimer += Time.fixedDeltaTime;
+                    if (afterimageTimer >= superJumpAfterimageInterval)
+                    {
+                        afterimageTimer = 0f;
+                        SpawnSuperJumpAfterimage();
+                    }
+
+                    elapsed += Time.fixedDeltaTime;
+                    yield return waitFixed;
+                }
+            }
+            finally
+            {
+                IsSuperJumping = false;
+                activeSuperJumpRoutine = null;
+                RestoreSuperJumpVisuals();
+
+                if (rb != null)
+                {
+                    rb.gravityScale = 1f;
+                    if (rb.linearVelocity.y > superJumpExitVelocityY)
+                    {
+                        rb.linearVelocity = new Vector2(rb.linearVelocity.x, superJumpExitVelocityY);
+                    }
+                }
+            }
+        }
+
+        private bool HitSolidCeilingAbove()
+        {
+            if (bodyCollider == null) return false;
+
+            Bounds b = bodyCollider.bounds;
+            LayerMask mask = (groundLayer.value != 0) ? groundLayer : (LayerMask)~0;
+            mask &= ~LayerMask.GetMask("Ignore Raycast", "Player", "Enemy");
+
+            var filter = new ContactFilter2D
+            {
+                useLayerMask = true,
+                layerMask = mask,
+                useTriggers = false
+            };
+
+            Vector2 origin = new Vector2(b.center.x, b.max.y - 0.05f);
+            Vector2 boxSize = new Vector2(Mathf.Max(0.25f, b.size.x * 0.75f), 0.12f);
+            int hits = Physics2D.BoxCast(origin, boxSize, 0f, Vector2.up, filter, ceilingHitBuffer, 0.25f);
+            for (int i = 0; i < hits; i++)
+            {
+                Collider2D col = ceilingHitBuffer[i].collider;
+                if (col == null || col == bodyCollider || col.transform.IsChildOf(transform)) continue;
+                // Pass right through one-way platforms!
+                if (col.usedByEffector && col.GetComponent<PlatformEffector2D>() != null) continue;
+                return true;
+            }
+
+            return false;
+        }
+
+        private void SpawnSuperJumpAfterimage()
+        {
+            if (spriteRenderer == null || spriteRenderer.sprite == null) return;
+
+            GameObject ghost = new GameObject("Bit_SuperJumpTrail");
+            ghost.transform.position = transform.position;
+            ghost.transform.rotation = transform.rotation;
+            ghost.transform.localScale = transform.localScale;
+
+            var gsr = ghost.AddComponent<SpriteRenderer>();
+            gsr.sprite = spriteRenderer.sprite;
+            gsr.flipX = spriteRenderer.flipX;
+            gsr.sortingLayerID = spriteRenderer.sortingLayerID;
+            gsr.sortingOrder = spriteRenderer.sortingOrder - 1;
+            gsr.color = new Color(0.55f, 0.90f, 1f, 0.55f);
+
+            StartCoroutine(FadeAndDestroyAfterimage(ghost, gsr, 0.18f));
+        }
+
+        private static IEnumerator FadeAndDestroyAfterimage(GameObject ghost, SpriteRenderer gsr, float duration)
+        {
+            float t = 0f;
+            Color start = gsr.color;
+            while (t < duration && ghost != null && gsr != null)
+            {
+                t += Time.deltaTime;
+                Color c = start;
+                c.a = Mathf.Lerp(start.a, 0f, Mathf.Clamp01(t / duration));
+                gsr.color = c;
+                yield return null;
+            }
+
+            if (ghost != null)
+            {
+                Destroy(ghost);
+            }
+        }
+
         public void OnPlayerDeath()
         {
+            CancelSuperJump();
             if (activeDashRoutine != null)
             {
                 StopCoroutine(activeDashRoutine);
@@ -444,6 +720,7 @@ namespace KernelKnight.Player
 
         public void OnPlayerRespawn()
         {
+            CancelSuperJump();
             if (activeDashRoutine != null)
             {
                 StopCoroutine(activeDashRoutine);
