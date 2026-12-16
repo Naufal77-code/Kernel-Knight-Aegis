@@ -182,7 +182,7 @@ namespace KernelKnight.Player
                 attackBufferCounter = IsCounterattackWindowOpen ? 0.22f : 0.14f;
             }
 
-            if (attackBufferCounter > 0f && IsCounterattackWindowOpen && (playerController == null || !playerController.IsDashing))
+            if (attackBufferCounter > 0f && IsCounterattackWindowOpen && !IsMovementBlockingCombat())
             {
                 if (healthController != null && healthController.IsHealing) healthController.CancelHealing();
                 attackBufferCounter = 0f;
@@ -217,6 +217,10 @@ namespace KernelKnight.Player
             }
         }
 
+        private bool IsMovementBlockingCombat() =>
+            playerController != null &&
+            (playerController.IsDashing || playerController.IsChargingSuperJump || playerController.IsSuperJumping);
+
         private bool CanAttack(bool isPogoOrCounter = false)
         {
             bool airBasicAllowed = isPogoOrCounter ||
@@ -227,14 +231,14 @@ namespace KernelKnight.Player
 
             return !isAttacking &&
                    airBasicAllowed &&
-                   (playerController == null || !playerController.IsDashing) &&
+                   !IsMovementBlockingCombat() &&
                    CurrentParryState != ParryState.Active &&
                    Time.time >= lastAttackTime + currentAttackCooldown;
         }
 
         private bool CanParry()
         {
-            return (playerController == null || !playerController.IsDashing) &&
+            return !IsMovementBlockingCombat() &&
                    Time.time >= lastParryTime + parryCooldown;
         }
 
@@ -364,7 +368,7 @@ namespace KernelKnight.Player
                 if (isCounter)
                 {
                     bool loggedDiag = false;
-                    while (elapsed < counterWindup && (playerController == null || !playerController.IsDashing))
+                    while (elapsed < counterWindup && !IsMovementBlockingCombat())
                     {
                         yield return null;
                         elapsed += Time.deltaTime;
@@ -383,7 +387,7 @@ namespace KernelKnight.Player
                 }
 
                 float activeEndTime = (isCounter ? counterWindup : 0f) + attackActiveDuration;
-                while (elapsed < activeEndTime && (playerController == null || !playerController.IsDashing))
+                while (elapsed < activeEndTime && !IsMovementBlockingCombat())
                 {
                     GetAttackHitbox(out Vector2 center, out Vector2 size);
                     if (isCounter && LastAttackDirection == AttackDirection.Forward)
@@ -434,7 +438,7 @@ namespace KernelKnight.Player
                 // Keep Animator's IsAttacking true for the rest of the Slash/UpSlash/Counterattack clip
                 // so Jump/Fall doesn't cut off the airborne attack animation early!
                 float animDuration = isCounter ? 0.46f : ((LastAttackDirection == AttackDirection.Up) ? 0.32f : 0.33f);
-                while (elapsed < animDuration && (playerController == null || !playerController.IsDashing))
+                while (elapsed < animDuration && !IsMovementBlockingCombat())
                 {
                     elapsed += Time.deltaTime;
                     yield return null;
@@ -457,7 +461,7 @@ namespace KernelKnight.Player
             try
             {
                 float elapsed = 0f;
-                while (elapsed < attackActiveDuration && (playerController == null || !playerController.IsDashing))
+                while (elapsed < attackActiveDuration && !IsMovementBlockingCombat())
                 {
                     Vector2 center = (Vector2)transform.position + pogoHitboxOffset;
                     Collider2D[] hits = Physics2D.OverlapBoxAll(center, pogoHitboxSize, 0f, pogoLayers);
@@ -513,7 +517,7 @@ namespace KernelKnight.Player
                 // Keep Animator's IsAttacking true for the rest of the 4-frame Bit_Pogo clip (~0.28s @ 14 FPS)
                 // so Any State -> Jump/Fall doesn't cut off Frame 3 (shockwave) and Frame 4 (rebound) early.
                 const float pogoAnimDuration = 0.28f;
-                while (elapsed < pogoAnimDuration && (playerController == null || !playerController.IsDashing))
+                while (elapsed < pogoAnimDuration && !IsMovementBlockingCombat())
                 {
                     elapsed += Time.deltaTime;
                     yield return null;
@@ -698,7 +702,7 @@ namespace KernelKnight.Player
             }
         }
 
-        private void ResetHitStop()
+        public void ResetHitStop()
         {
             if (activeHitStopRoutine != null)
             {

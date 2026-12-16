@@ -31,8 +31,16 @@ namespace KernelKnight.Environment
         {
             if (!other.CompareTag("Player")) return;
 
-            other.GetComponent<KernelKnight.Player.PlayerController>()?.CancelDash();
-            other.GetComponent<KernelKnight.Player.PlayerCombatController>()?.CancelActiveCombatForDash();
+            var health = other.GetComponentInParent<KernelKnight.Player.PlayerHealthController>();
+            if (health != null && health.IsDead) return;
+
+            var playerCtrl = other.GetComponentInParent<KernelKnight.Player.PlayerController>();
+            var combat = other.GetComponentInParent<KernelKnight.Player.PlayerCombatController>();
+
+            playerCtrl?.CancelDash();
+            playerCtrl?.CancelSuperJump();
+            health?.CancelHealing();
+            combat?.CancelActiveCombatForDash();
 
             other.transform.position = safeRespawnPosition;
             var rb = other.GetComponent<Rigidbody2D>();
@@ -42,7 +50,7 @@ namespace KernelKnight.Environment
                 rb.linearVelocity = Vector2.zero;
             }
 
-            other.GetComponent<KernelKnight.Player.PlayerHealthController>()?.TakeHazardDamage(1);
+            health?.TakeHazardDamage(1);
         }
 
         private void OnDrawGizmos()

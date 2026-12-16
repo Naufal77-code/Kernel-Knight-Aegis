@@ -26,6 +26,7 @@ namespace KernelKnight.Combat
         [SerializeField] protected float deathAnimDuration = 0.55f;
         [SerializeField] protected float contactCheckPadding = -0.12f;
         [SerializeField] protected float parryCheckPadding = 0.35f;
+        [SerializeField] protected bool autoDestroyOnDeath = true;
         [SerializeField] protected Color hitFlashColor = new Color(1f, 0.55f, 0.55f, 1f);
 
         public float MaxHealth => maxHealth;
@@ -157,8 +158,7 @@ namespace KernelKnight.Combat
 
             currentHealth = Mathf.Max(0f, currentHealth - damage);
 
-            if (hitFlashRoutine != null) StopCoroutine(hitFlashRoutine);
-            hitFlashRoutine = StartCoroutine(HitFlashCoroutine());
+            TriggerHitFlash();
 
             float effectiveForce = knockbackForce * (1f - Mathf.Clamp01(knockbackResistance));
             if (rb != null && effectiveForce > 0.01f)
@@ -179,6 +179,12 @@ namespace KernelKnight.Combat
             {
                 Die();
             }
+        }
+
+        protected void TriggerHitFlash()
+        {
+            if (hitFlashRoutine != null) StopCoroutine(hitFlashRoutine);
+            hitFlashRoutine = StartCoroutine(HitFlashCoroutine());
         }
 
         protected virtual void Die()
@@ -235,7 +241,10 @@ namespace KernelKnight.Combat
 
             OnEnemyDied?.Invoke();
 
-            Destroy(gameObject, deathAnimDuration);
+            if (autoDestroyOnDeath)
+            {
+                Destroy(gameObject, deathAnimDuration);
+            }
         }
 
         public virtual bool OnPogoHit(Vector2 hitPoint)
@@ -291,6 +300,64 @@ namespace KernelKnight.Combat
                     if (Mathf.Abs(kbDir.x) < 0.25f)
                     {
                         kbDir.x = (hit.transform.position.x >= transform.position.x) ? 1f : -1f;
+                    }
+
+                    playerDamageable.TakeDamage(damageAmount, kbDir.normalized, knockbackForceToPlayer);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        protected bool TryDealBoxAttackDamage(
+            Vector2 center,
+            Vector2 size,
+            bool allowParry,
+            float damageAmount,
+            out bool wasParried,
+            GameObject parryTargetOverride = null)
+        {
+            wasParried = false;
+            if (IsDead || IsStaggered || IsPlayerDead()) return false;
+
+            if (allowParry)
+            {
+                Vector2 parryBoxSize = new Vector2(
+                    Mathf.Max(0.4f, size.x + parryCheckPadding * 2f),
+                    Mathf.Max(0.4f, size.y + parryCheckPadding * 2f));
+                Collider2D[] parryHits = Physics2D.OverlapBoxAll(center, parryBoxSize, 0f);
+                foreach (Collider2D pHit in parryHits)
+                {
+                    if (pHit == null || pHit.gameObject == gameObject) continue;
+                    if (!pHit.CompareTag("Player") && pHit.GetComponentInParent<PlayerCombatController>() == null) continue;
+
+                    PlayerCombatController combat = pHit.GetComponentInParent<PlayerCombatController>();
+                    if (combat != null && combat.CheckParrySuccess(parryTargetOverride != null ? parryTargetOverride : gameObject))
+                    {
+                        wasParried = true;
+                        return false;
+                    }
+                }
+            }
+
+            Vector2 damageBoxSize = new Vector2(
+                Mathf.Max(0.25f, size.x),
+                Mathf.Max(0.25f, size.y));
+            Collider2D[] hits = Physics2D.OverlapBoxAll(center, damageBoxSize, 0f);
+
+            foreach (Collider2D hit in hits)
+            {
+                if (hit == null || hit.gameObject == gameObject) continue;
+                if (!hit.CompareTag("Player") && hit.GetComponentInParent<PlayerCombatController>() == null) continue;
+
+                IDamageable playerDamageable = hit.GetComponentInParent<IDamageable>();
+                if (playerDamageable != null)
+                {
+                    Vector2 kbDir = (hit.transform.position - (Vector3)center).normalized;
+                    if (Mathf.Abs(kbDir.x) < 0.25f)
+                    {
+                        kbDir.x = (hit.transform.position.x >= center.x) ? 1f : -1f;
                     }
 
                     playerDamageable.TakeDamage(damageAmount, kbDir.normalized, knockbackForceToPlayer);

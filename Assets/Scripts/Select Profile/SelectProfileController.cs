@@ -96,7 +96,9 @@ public class SelectProfileController : MonoBehaviour
         if (keyboard == null)
             return;
 
-        if (keyboard.xKey.wasPressedThisFrame)
+        if (!isSceneTransitionPending &&
+            (confirmationPanel == null || !confirmationPanel.activeSelf) &&
+            keyboard.xKey.wasPressedThisFrame)
             OpenDeleteConfirmation(selectedSlot);
     }
 

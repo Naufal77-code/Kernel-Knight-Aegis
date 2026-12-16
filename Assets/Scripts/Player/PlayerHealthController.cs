@@ -90,6 +90,11 @@ namespace KernelKnight.Player
 
         private const string LastScenePrefPrefix = "KernelKnight_LastScene_Slot";
 
+        public void SetRespawnPosition(Vector3 position)
+        {
+            initialSceneSpawnPosition = position;
+        }
+
         private void Start()
         {
             int activeSlot = ProfileSaveSystem.ActiveSlot;
@@ -121,7 +126,7 @@ namespace KernelKnight.Player
                         }
                     }
 
-                    SetState(profile.currentIntegrity, profile.currentBuffer);
+                    SetState(Mathf.Max(1, profile.currentIntegrity), profile.currentBuffer);
                 }
             }
 
@@ -138,7 +143,7 @@ namespace KernelKnight.Player
 
         private void OnDisable()
         {
-            if (!IsDead && Application.isPlaying)
+            if (!IsDead && Application.isPlaying && !KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
             {
                 SaveProgress();
             }
@@ -266,6 +271,7 @@ namespace KernelKnight.Player
                 playSessionSeconds
             );
             PlayerPrefs.SetString(LastScenePrefPrefix + activeSlot, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            PlayerPrefs.Save();
             playSessionSeconds = 0f;
         }
 
@@ -294,6 +300,8 @@ namespace KernelKnight.Player
             bool canChannel = (playerRigidbody == null || playerRigidbody.simulated) &&
                               playerController.IsGrounded &&
                               !playerController.IsDashing &&
+                              !playerController.IsChargingSuperJump &&
+                              !playerController.IsSuperJumping &&
                               (combatController == null || (!combatController.IsAttacking && combatController.CurrentParryState == PlayerCombatController.ParryState.Inactive)) &&
                               currentIntegrity < maxIntegrity &&
                               currentBuffer >= healCost &&
@@ -362,9 +370,10 @@ namespace KernelKnight.Player
             if (IsDead || IsInvulnerable) return;
             if (playerController != null && playerController.IsDashing && playerController.IsInvulnerableDuringDash) return;
 
-            // Cancel heal channeling and active combat swings/parry on hit
+            // Cancel heal channeling, super jump, and active combat swings/parry on hit
             StopHealing();
             combatController?.CancelActiveCombatForDash();
+            playerController?.CancelSuperJump();
 
             // Each enemy hit deducts 1 Integrity node (Hollow Knight Mask style)
             currentIntegrity = Mathf.Max(0, currentIntegrity - 1);
@@ -548,6 +557,8 @@ namespace KernelKnight.Player
             {
                 playerController.OnPlayerRespawn();
             }
+            combatController?.CancelActiveCombatForDash();
+            combatController?.ResetHitStop();
 
             if (animator != null)
             {

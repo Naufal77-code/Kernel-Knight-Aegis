@@ -38,8 +38,10 @@ namespace KernelKnight.Combat
         private float hoverBaseY;
         private float bobTimer;
         private float cooldownTimer;
+        private float flipCooldownTimer;
         private Vector2 lockedDashDirection = Vector2.right;
         private Coroutine stateRoutine;
+        private readonly RaycastHit2D[] envHitBuffer = new RaycastHit2D[8];
 
         private void Reset()
         {
@@ -85,6 +87,10 @@ namespace KernelKnight.Combat
             {
                 cooldownTimer -= Time.deltaTime;
             }
+            if (flipCooldownTimer > 0f)
+            {
+                flipCooldownTimer -= Time.deltaTime;
+            }
 
             if (CurrentState == MothState.HoverPatrol && cooldownTimer <= 0f && CanDetectPlayer())
             {
@@ -100,11 +106,13 @@ namespace KernelKnight.Combat
             {
                 if (knockbackLockTimer <= 0f)
                 {
-                    if ((FacingDirection > 0 && transform.position.x >= spawnPosition.x + patrolDistance) ||
+                    if (flipCooldownTimer <= 0f &&
+                        ((FacingDirection > 0 && transform.position.x >= spawnPosition.x + patrolDistance) ||
                         (FacingDirection < 0 && transform.position.x <= spawnPosition.x - patrolDistance) ||
-                        HitObstacleAhead())
+                        HitObstacleAhead()))
                     {
                         Flip();
+                        flipCooldownTimer = 0.18f;
                     }
 
                     float targetY = hoverBaseY + Mathf.Sin(bobTimer * bobFrequency) * bobAmplitude;
@@ -127,10 +135,35 @@ namespace KernelKnight.Combat
             return Vector2.Distance(transform.position, playerTransform.position + Vector3.up * 0.6f) <= detectionRange;
         }
 
+        private ContactFilter2D CreateSolidEnvironmentFilter()
+        {
+            return new ContactFilter2D
+            {
+                useLayerMask = true,
+                layerMask = groundLayer,
+                useTriggers = false
+            };
+        }
+
         private bool HitObstacleAhead()
         {
-            RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.right * FacingDirection, wallCheckDistance, groundLayer);
-            return hit.collider != null;
+            int hitCount = Physics2D.Raycast(
+                transform.position,
+                Vector2.right * FacingDirection,
+                CreateSolidEnvironmentFilter(),
+                envHitBuffer,
+                wallCheckDistance
+            );
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider2D col = envHitBuffer[i].collider;
+                if (col == null || col == bodyCollider) continue;
+                if (col.usedByEffector && col.GetComponent<PlatformEffector2D>() != null) continue;
+                return true;
+            }
+
+            return false;
         }
 
         private void StartStateRoutine(IEnumerator routine)
@@ -174,8 +207,26 @@ namespace KernelKnight.Combat
 
             while (elapsed < dashDuration && !IsDead && CurrentState == MothState.Dashing)
             {
-                RaycastHit2D wallHit = Physics2D.CircleCast(transform.position, 0.35f, lockedDashDirection, 0.3f, groundLayer);
-                if (wallHit.collider != null)
+                int wallHits = Physics2D.CircleCast(
+                    transform.position,
+                    0.35f,
+                    lockedDashDirection,
+                    CreateSolidEnvironmentFilter(),
+                    envHitBuffer,
+                    0.3f
+                );
+
+                bool hitSolidWall = false;
+                for (int i = 0; i < wallHits; i++)
+                {
+                    Collider2D col = envHitBuffer[i].collider;
+                    if (col == null || col == bodyCollider || col.isTrigger) continue;
+                    if (col.usedByEffector && col.GetComponent<PlatformEffector2D>() != null) continue;
+                    hitSolidWall = true;
+                    break;
+                }
+
+                if (hitSolidWall)
                 {
                     break;
                 }

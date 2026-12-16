@@ -39,6 +39,9 @@ namespace KernelKnight.Environment
             if (!other.CompareTag("Player")) return;
             if (SceneTransitionManager.IsTransitioning) return;
 
+            var health = other.GetComponentInParent<KernelKnight.Player.PlayerHealthController>();
+            if (health != null && health.IsDead) return;
+
             SceneTransitionManager.TransitionToScene(targetSceneName, targetSpawnId);
         }
 

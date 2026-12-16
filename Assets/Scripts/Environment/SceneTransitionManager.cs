@@ -125,8 +125,12 @@ namespace KernelKnight.Environment
                         var rb = player.GetComponent<Rigidbody2D>();
                         if (rb != null)
                         {
+                            rb.position = sp.transform.position;
                             rb.linearVelocity = Vector2.zero;
                         }
+
+                        var spawnHealth = player.GetComponent<KernelKnight.Player.PlayerHealthController>();
+                        spawnHealth?.SetRespawnPosition(sp.transform.position);
 
                         var playerCtrl = player.GetComponent<KernelKnight.Player.PlayerController>();
                         if (playerCtrl != null)
@@ -174,6 +178,17 @@ namespace KernelKnight.Environment
                     rb.linearVelocity = Vector2.zero;
                 }
                 rb.simulated = !freeze;
+            }
+
+            if (freeze)
+            {
+                var pc = player.GetComponent<KernelKnight.Player.PlayerController>();
+                pc?.CancelDash();
+                pc?.CancelSuperJump();
+                player.GetComponent<KernelKnight.Player.PlayerHealthController>()?.CancelHealing();
+                var combat = player.GetComponent<KernelKnight.Player.PlayerCombatController>();
+                combat?.CancelActiveCombatForDash();
+                combat?.ResetHitStop();
             }
         }
 
