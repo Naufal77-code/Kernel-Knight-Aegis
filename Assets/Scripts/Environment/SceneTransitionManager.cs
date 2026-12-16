@@ -128,10 +128,10 @@ namespace KernelKnight.Environment
                             rb.linearVelocity = Vector2.zero;
                         }
 
-                        var pc = player.GetComponent<KernelKnight.Player.PlayerController>();
-                        if (pc != null)
+                        var playerCtrl = player.GetComponent<KernelKnight.Player.PlayerController>();
+                        if (playerCtrl != null)
                         {
-                            pc.SetFacingDirection(sp.FacingDirection);
+                            playerCtrl.SetFacingDirection(sp.FacingDirection);
                         }
                         else
                         {
@@ -152,6 +152,12 @@ namespace KernelKnight.Environment
             if (camFollow != null)
             {
                 camFollow.SnapToTarget();
+            }
+
+            var health = player.GetComponent<KernelKnight.Player.PlayerHealthController>();
+            if (health != null)
+            {
+                health.SaveProgress();
             }
         }
 

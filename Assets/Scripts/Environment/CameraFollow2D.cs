@@ -28,6 +28,13 @@ namespace KernelKnight.Environment
         [SerializeField] private float chasmDropMinX = 102.0f;
         [SerializeField] private float chasmDropMaxX = 109.5f;
 
+        [Header("Stepped Multi-Height Room Profile (e.g. Post-Boss | Boss Arena | Corridor)")]
+        [SerializeField] private bool useSteppedProfile = false;
+        [SerializeField] private float steppedLeftMaxX = 21.166f;
+        [SerializeField] private float steppedLeftMaxY = -4.726f;
+        [SerializeField] private float steppedMidMaxX = 47.086f;
+        [SerializeField] private float steppedRightMinY = -8.64f;
+
         private Camera cam;
         private PlayerController playerController;
         private Vector3 currentVelocity;
@@ -53,10 +60,21 @@ namespace KernelKnight.Environment
             maxBounds = worldMax;
             useWorldBounds = enableBounds;
             hasLowerChamber = false;
+            useSteppedProfile = false;
             if (target != null)
             {
                 playerController = target.GetComponent<PlayerController>();
             }
+        }
+
+        public void ConfigureSteppedProfile(float leftRoomMaxX, float leftRoomMaxY, float midBossMaxX, float rightCorridorMinY)
+        {
+            useSteppedProfile = true;
+            hasLowerChamber = false;
+            steppedLeftMaxX = leftRoomMaxX;
+            steppedLeftMaxY = leftRoomMaxY;
+            steppedMidMaxX = midBossMaxX;
+            steppedRightMinY = rightCorridorMinY;
         }
 
         public void ConfigureLowerChamber(float chamberMinX, float chamberMaxX, float chamberMinY, float dropMinX = 102.0f, float dropMaxX = 109.5f)
@@ -163,6 +181,50 @@ namespace KernelKnight.Environment
             float upperMaxX = maxBounds.x - halfWidth;
             float upperMinY = minBounds.y + halfHeight;
             float upperMaxY = maxBounds.y - halfHeight;
+
+            if (useSteppedProfile)
+            {
+                float bossLeftCamX = steppedLeftMaxX + halfWidth;
+                float bossRightCamX = steppedMidMaxX - halfWidth;
+                float leftMaxCamY = steppedLeftMaxY - halfHeight;
+                float rightMinCamY = steppedRightMinY + halfHeight;
+
+                bool inDeepLowerRegion = target != null &&
+                                         target.position.x < steppedMidMaxX - 1.0f &&
+                                         target.position.y < steppedRightMinY + 3.0f;
+                bool inHighBossRegion = target != null &&
+                                        target.position.x >= steppedLeftMaxX &&
+                                        target.position.y > steppedLeftMaxY - 0.5f;
+
+                float steppedMinX = inHighBossRegion ? Mathf.Max(upperMinX, bossLeftCamX) : upperMinX;
+                float steppedMaxX = inDeepLowerRegion ? Mathf.Min(upperMaxX, bossRightCamX) : upperMaxX;
+
+                if (steppedMinX <= steppedMaxX)
+                {
+                    pos.x = Mathf.Clamp(pos.x, steppedMinX, steppedMaxX);
+                }
+                else
+                {
+                    pos.x = (steppedLeftMaxX + steppedMidMaxX) * 0.5f;
+                }
+
+                // Bottom envelope: allow deep Y only when camera's right edge stays inside Boss Arena (<= steppedMidMaxX)
+                float distRightOfBoss = Mathf.Max(0f, pos.x - bossRightCamX);
+                float rightBlend = Mathf.Clamp01(distRightOfBoss / 2.5f);
+                float steppedMinY = Mathf.Lerp(upperMinY, rightMinCamY, rightBlend);
+
+                // Top envelope: clamp ceiling down to Post-Boss room ceiling whenever camera's left edge enters Post-Boss room (< steppedLeftMaxX)
+                float distLeftIntoPost = Mathf.Max(0f, bossLeftCamX - pos.x);
+                float leftBlend = Mathf.Clamp01(distLeftIntoPost / 2.5f);
+                float steppedMaxY = Mathf.Lerp(upperMaxY, leftMaxCamY, leftBlend);
+
+                pos.y = (steppedMinY <= steppedMaxY)
+                    ? Mathf.Clamp(pos.y, steppedMinY, steppedMaxY)
+                    : (steppedMinY + steppedMaxY) * 0.5f;
+
+                pos.z = offset.z;
+                return pos;
+            }
 
             if (!hasLowerChamber)
             {

@@ -23,6 +23,7 @@ namespace KernelKnight.Player
         public bool DashPressed { get; private set; }
         public bool ParryPressed { get; private set; }
         public bool HealHeld { get; private set; }
+        public bool ChargeJumpHeld { get; private set; }
 
         public bool IsLookingUp => RawVertical > 0.5f;
         public bool IsHoldingDown => RawVertical < -0.5f;
@@ -44,6 +45,7 @@ namespace KernelKnight.Player
             DashPressed = false;
             ParryPressed = false;
             HealHeld = false;
+            ChargeJumpHeld = false;
             RawHorizontal = 0f;
             RawVertical = 0f;
 
@@ -94,6 +96,13 @@ namespace KernelKnight.Player
                 if (kb.eKey.isPressed || kb.qKey.isPressed)
                 {
                     HealHeld = true;
+                    kbmActive = true;
+                }
+
+                // Super Charge Jump: Hold C (or S + Space)
+                if (kb.cKey.isPressed)
+                {
+                    ChargeJumpHeld = true;
                     kbmActive = true;
                 }
             }
@@ -155,6 +164,9 @@ namespace KernelKnight.Player
 
                 // Heal / Patching: Hold RB (Right Bumper / rightShoulder)
                 if (pad.rightShoulder.isPressed) { HealHeld = true; padActive = true; }
+
+                // Super Charge Jump: Hold LT (Left Trigger)
+                if (pad.leftTrigger.ReadValue() > 0.35f) { ChargeJumpHeld = true; padActive = true; }
             }
 
             // Device switching tracking
@@ -172,7 +184,13 @@ namespace KernelKnight.Player
             DashPressed = Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift);
             ParryPressed = Input.GetKeyDown(KeyCode.F);
             HealHeld = Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.Q);
+            ChargeJumpHeld = Input.GetKey(KeyCode.C);
 #endif
+
+            if (IsHoldingDown && JumpHeld)
+            {
+                ChargeJumpHeld = true;
+            }
 
             MoveInput = new Vector2(RawHorizontal, RawVertical);
         }

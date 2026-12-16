@@ -375,14 +375,10 @@ public class SelectProfileController : MonoBehaviour
 
     private void LoadScene(string sceneName)
     {
-        for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+        if (IsSceneInBuildSettings(sceneName))
         {
-            string path = SceneUtility.GetScenePathByBuildIndex(i);
-            if (Path.GetFileNameWithoutExtension(path) == sceneName)
-            {
-                SceneManager.LoadScene(sceneName);
-                return;
-            }
+            SceneManager.LoadScene(sceneName);
+            return;
         }
 
         SetStatus($"SCENE NOT FOUND IN BUILD SETTINGS: {sceneName}");
