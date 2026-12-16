@@ -72,6 +72,10 @@ namespace KernelKnight.Environment
             // 1. Fade to black (Hollow Knight style room transition)
             yield return FadeRoutine(0f, 1f, fadeOutDuration);
 
+            // Cancel any active combat/HitStop right before switching scenes
+            GameObject.FindWithTag("Player")?.GetComponent<KernelKnight.Player.PlayerCombatController>()?.CancelActiveCombatForDash();
+            Time.timeScale = 1f;
+
             // 2. Load target room scene
             AsyncOperation loadOp = SceneManager.LoadSceneAsync(sceneName);
             if (loadOp == null)
@@ -124,10 +128,18 @@ namespace KernelKnight.Environment
                             rb.linearVelocity = Vector2.zero;
                         }
 
-                        var sr = player.GetComponent<SpriteRenderer>();
-                        if (sr != null)
+                        var pc = player.GetComponent<KernelKnight.Player.PlayerController>();
+                        if (pc != null)
                         {
-                            sr.flipX = sp.FacingDirection < 0;
+                            pc.SetFacingDirection(sp.FacingDirection);
+                        }
+                        else
+                        {
+                            var sr = player.GetComponent<SpriteRenderer>();
+                            if (sr != null)
+                            {
+                                sr.flipX = sp.FacingDirection < 0;
+                            }
                         }
                         break;
                     }

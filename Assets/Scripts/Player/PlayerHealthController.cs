@@ -60,6 +60,7 @@ namespace KernelKnight.Player
         private float healTimer;
         private float autoSaveTimer;
         private float playSessionSeconds;
+        private Vector3 initialSceneSpawnPosition;
         private Coroutine iFrameRoutine;
         private Coroutine tempInvulnRoutine;
         private Coroutine hurtAnimRoutine;
@@ -81,10 +82,13 @@ namespace KernelKnight.Player
             spriteRenderer = GetComponent<SpriteRenderer>();
             animator = GetComponent<Animator>();
             playerRigidbody = GetComponent<Rigidbody2D>();
+            initialSceneSpawnPosition = transform.position;
 
             currentIntegrity = Mathf.Clamp(currentIntegrity, 1, maxIntegrity);
             currentBuffer = Mathf.Clamp(currentBuffer, 0f, maxBuffer);
         }
+
+        private const string LastScenePrefPrefix = "KernelKnight_LastScene_Slot";
 
         private void Start()
         {
@@ -96,8 +100,18 @@ namespace KernelKnight.Player
                 {
                     if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning && playerRigidbody != null)
                     {
-                        playerRigidbody.position = profile.playerPosition;
-                        playerRigidbody.linearVelocity = Vector2.zero;
+                        string activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+                        string savedSceneName = PlayerPrefs.GetString(LastScenePrefPrefix + activeSlot, string.Empty);
+                        bool hasExplicitScene = !string.IsNullOrWhiteSpace(profile.lastSceneName);
+                        bool sceneMatches = hasExplicitScene
+                            ? string.Equals(profile.lastSceneName, activeSceneName, StringComparison.OrdinalIgnoreCase)
+                            : (string.IsNullOrEmpty(savedSceneName) || string.Equals(savedSceneName, activeSceneName, StringComparison.OrdinalIgnoreCase));
+
+                        if (sceneMatches)
+                        {
+                            playerRigidbody.position = profile.playerPosition;
+                            playerRigidbody.linearVelocity = Vector2.zero;
+                        }
                     }
                     SetState(profile.currentIntegrity, profile.currentBuffer);
                 }
@@ -116,6 +130,10 @@ namespace KernelKnight.Player
 
         private void OnDisable()
         {
+            if (!IsDead && Application.isPlaying)
+            {
+                SaveProgress();
+            }
             StopHealing();
         }
 
@@ -134,6 +152,51 @@ namespace KernelKnight.Player
 
         private void Update()
         {
+            if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
+            {
+                bool respawnPressed = false;
+                bool mainMenuPressed = false;
+#if ENABLE_INPUT_SYSTEM
+                if (UnityEngine.InputSystem.Keyboard.current != null)
+                {
+                    respawnPressed = IsDead && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame;
+                    mainMenuPressed = UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+                }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                respawnPressed = IsDead && Input.GetKeyDown(KeyCode.R);
+                mainMenuPressed = Input.GetKeyDown(KeyCode.Escape);
+#endif
+
+                if (respawnPressed)
+                {
+                    Time.timeScale = 1f;
+                    transform.position = initialSceneSpawnPosition;
+                    if (playerRigidbody != null)
+                    {
+                        playerRigidbody.position = initialSceneSpawnPosition;
+                        playerRigidbody.linearVelocity = Vector2.zero;
+                    }
+                    RestoreFullHealth();
+                    SaveProgress();
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                    return;
+                }
+
+                if (mainMenuPressed)
+                {
+                    if (!IsDead)
+                    {
+                        SaveProgress();
+                    }
+                    Time.timeScale = 1f;
+                    if (IsSceneInBuildSettings("MainMenu"))
+                    {
+                        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+                        return;
+                    }
+                }
+            }
+
             if (!IsDead)
             {
                 float elapsed = Time.unscaledDeltaTime;
@@ -194,6 +257,7 @@ namespace KernelKnight.Player
                 currentBuffer,
                 playSessionSeconds
             );
+            PlayerPrefs.SetString(LastScenePrefPrefix + activeSlot, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             playSessionSeconds = 0f;
         }
 
@@ -204,9 +268,23 @@ namespace KernelKnight.Player
             OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
         }
 
+        private static bool IsSceneInBuildSettings(string sceneName)
+        {
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCountInBuildSettings; i++)
+            {
+                string path = UnityEngine.SceneManagement.SceneUtility.GetScenePathByBuildIndex(i);
+                if (string.Equals(System.IO.Path.GetFileNameWithoutExtension(path), sceneName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private void HandlePatchingInput()
         {
-            bool canChannel = playerController.IsGrounded &&
+            bool canChannel = (playerRigidbody == null || playerRigidbody.simulated) &&
+                              playerController.IsGrounded &&
                               !playerController.IsDashing &&
                               (combatController == null || (!combatController.IsAttacking && combatController.CurrentParryState == PlayerCombatController.ParryState.Inactive)) &&
                               currentIntegrity < maxIntegrity &&
@@ -591,11 +669,11 @@ namespace KernelKnight.Player
             }
             else if (IsDead)
             {
-                GUILayout.Label("<color=red><b>[DEFEATED]</b></color>");
+                GUILayout.Label("<color=red><b>[DEFEATED]</b></color> <color=#FFEE88>[R] Respawn | [Esc] Main Menu</color>");
             }
             else
             {
-                GUILayout.Label("<size=11><color=#CCCCCC>[K] Test Damage +35 Buffer</color></size>");
+                GUILayout.Label("<size=11><color=#CCCCCC>[K] Test Damage +35 Buffer | [Esc] Main Menu</color></size>");
             }
             GUILayout.EndArea();
         }

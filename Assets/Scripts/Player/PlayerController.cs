@@ -122,6 +122,31 @@ namespace KernelKnight.Player
             if (combatController == null) combatController = GetComponent<PlayerCombatController>();
             if (healthController != null && healthController.IsDead) return;
             if (inputHandler == null) inputHandler = GetComponent<PlayerInputHandler>();
+            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+
+            // Sync FacingDirection when an external script (e.g. SceneTransitionManager FromRight spawn) modifies spriteRenderer.flipX
+            bool lockFacing = combatController != null &&
+                              (combatController.IsAttacking || combatController.CurrentParryState != PlayerCombatController.ParryState.Inactive);
+            if (!lockFacing && spriteRenderer != null)
+            {
+                int spriteFacing = spriteRenderer.flipX ? -1 : 1;
+                bool noHorizontalInput = inputHandler == null || Mathf.Abs(inputHandler.MoveInput.x) <= 0.05f;
+                if ((rb != null && !rb.simulated) || (noHorizontalInput && spriteFacing != FacingDirection))
+                {
+                    FacingDirection = spriteFacing;
+                }
+            }
+
+            if (rb != null && !rb.simulated)
+            {
+                CancelDash();
+                healthController?.CancelHealing();
+                isHoldingJump = false;
+                jumpHoldCounter = 0f;
+                jumpStartedThisFrame = false;
+                return;
+            }
+
             if (inputHandler == null) return;
 
             if (knockbackTimer > 0f)
@@ -186,8 +211,6 @@ namespace KernelKnight.Player
             }
 
             // Facing Direction & Sprite Flip (locked while attacking or parrying so Bit never flips mid-animation)
-            bool lockFacing = combatController != null &&
-                              (combatController.IsAttacking || combatController.CurrentParryState != PlayerCombatController.ParryState.Inactive);
             if (!lockFacing)
             {
                 float hInput = inputHandler.MoveInput.x;
@@ -214,6 +237,17 @@ namespace KernelKnight.Player
                 if (rb != null) rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
                 return;
             }
+
+            if (rb != null && !rb.simulated)
+            {
+                CancelDash();
+                healthController?.CancelHealing();
+                isHoldingJump = false;
+                jumpHoldCounter = 0f;
+                jumpStartedThisFrame = false;
+                return;
+            }
+
             if (inputHandler == null || rb == null) return;
             if (IsDashing) return;
 
@@ -462,6 +496,15 @@ namespace KernelKnight.Player
             IsDashing = false;
             if (rb != null) rb.gravityScale = 1f;
             if (animator != null) animator.SetBool(IsDashingHash, false);
+        }
+
+        public void SetFacingDirection(int dir)
+        {
+            FacingDirection = (dir >= 0) ? 1 : -1;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.flipX = FacingDirection < 0;
+            }
         }
 
         public void OnPogoSuccessful()

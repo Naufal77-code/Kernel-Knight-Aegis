@@ -115,6 +115,7 @@ public static class ProfileSaveSystem
             crystals = 0,
             playTimeSeconds = 0f,
             lastLocation = "UNKNOWN",
+            lastSceneName = "SampleScene",
             isCompleted = false,
             hasGameplayState = false,
             playerPosition = Vector3.zero,
@@ -138,12 +139,14 @@ public static class ProfileSaveSystem
         if (data == null)
             throw new InvalidOperationException($"Cannot save gameplay state: profile slot {slotId} is empty.");
 
+        string activeScene = SceneManager.GetActiveScene().name;
+        data.lastSceneName = activeScene;
         data.hasGameplayState = true;
         data.playerPosition = playerPosition;
         data.currentIntegrity = currentIntegrity;
         data.currentBuffer = currentBuffer;
         data.playTimeSeconds += Mathf.Max(0f, elapsedSeconds);
-        string currentLocation = GetLocationForScene(SceneManager.GetActiveScene().name);
+        string currentLocation = GetLocationForScene(activeScene);
         if (currentLocation != null)
             data.lastLocation = currentLocation;
         Save(data);
@@ -279,14 +282,20 @@ public static class ProfileSaveSystem
         return profile;
     }
 
-    private static string GetLocationForScene(string sceneName)
+    public static string GetLocationForScene(string sceneName)
     {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return null;
+
         string normalizedName = sceneName.Replace(" ", string.Empty)
             .Replace("_", string.Empty)
             .ToLowerInvariant();
 
         return normalizedName switch
         {
+            "samplescene" or "firewallcitadel" => "FIREWALL CITADEL",
+            "room2" or "citadelhall" => "CITADEL HALL",
+            "room3underground" or "undergroundsector" => "UNDERGROUND SECTOR",
             "aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
             "ramwastes" => GetLocationName(AegisLocation.RamWastes),
             "deepcachecatacombs" => GetLocationName(AegisLocation.DeepCacheCatacombs),

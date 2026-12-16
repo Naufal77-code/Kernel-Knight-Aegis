@@ -31,12 +31,18 @@ namespace KernelKnight.Environment
         {
             if (!other.CompareTag("Player")) return;
 
+            other.GetComponent<KernelKnight.Player.PlayerController>()?.CancelDash();
+            other.GetComponent<KernelKnight.Player.PlayerCombatController>()?.CancelActiveCombatForDash();
+
             other.transform.position = safeRespawnPosition;
             var rb = other.GetComponent<Rigidbody2D>();
             if (rb != null)
             {
+                rb.position = safeRespawnPosition;
                 rb.linearVelocity = Vector2.zero;
             }
+
+            other.GetComponent<KernelKnight.Player.PlayerHealthController>()?.TakeHazardDamage(1);
         }
 
         private void OnDrawGizmos()

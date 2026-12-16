@@ -221,6 +221,18 @@ namespace KernelKnight.Combat
                 rewardHealth.AddBuffer(bufferRewardOnKill);
             }
 
+            try
+            {
+                if (ProfileSaveSystem.ActiveSlot > 0 && ProfileSaveSystem.Exists(ProfileSaveSystem.ActiveSlot))
+                {
+                    ProfileSaveSystem.RecordEnemyDefeated();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[EnemyBase] RecordEnemyDefeated skipped: {ex.Message}");
+            }
+
             OnEnemyDied?.Invoke();
 
             Destroy(gameObject, deathAnimDuration);

@@ -126,6 +126,14 @@ namespace KernelKnight.Player
         {
             if (healthController == null) healthController = GetComponent<PlayerHealthController>();
             if (healthController != null && healthController.IsDead) return;
+
+            if (rb != null && !rb.simulated)
+            {
+                CancelActiveCombatForDash();
+                attackBufferCounter = 0f;
+                return;
+            }
+
             if (inputHandler == null) inputHandler = GetComponent<PlayerInputHandler>();
             if (playerController == null) playerController = GetComponent<PlayerController>();
 

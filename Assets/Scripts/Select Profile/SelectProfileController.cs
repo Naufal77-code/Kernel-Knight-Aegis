@@ -154,7 +154,13 @@ public class SelectProfileController : MonoBehaviour
 
         selectedSlot = slotId;
         ProfileSaveSystem.SetActiveSlot(selectedSlot);
-        LoadGameplayScene();
+
+        string targetScene = (profile.hasGameplayState &&
+                              !string.IsNullOrWhiteSpace(profile.lastSceneName) &&
+                              IsSceneInBuildSettings(profile.lastSceneName))
+            ? profile.lastSceneName
+            : gameplayScene;
+        QueueSceneLoad(targetScene);
     }
 
     private void RefreshSlots()
@@ -350,6 +356,21 @@ public class SelectProfileController : MonoBehaviour
 
         isSceneTransitionPending = false;
         LoadScene(sceneName);
+    }
+
+    private bool IsSceneInBuildSettings(string sceneName)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return false;
+
+        for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+        {
+            string path = SceneUtility.GetScenePathByBuildIndex(i);
+            if (string.Equals(Path.GetFileNameWithoutExtension(path), sceneName, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     private void LoadScene(string sceneName)
