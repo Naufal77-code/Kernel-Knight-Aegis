@@ -28,6 +28,7 @@ namespace KernelKnight.Player
 
         [Header("Save System")]
         [SerializeField, Min(1f)] private float autoSaveInterval = 10f;
+        [SerializeField] private bool restoreSavedPositionFromProfile = true;
 
         [Header("Debug")]
         [SerializeField] private bool showDebugHUD = true;
@@ -110,7 +111,9 @@ namespace KernelKnight.Player
                         ? string.Equals(profile.lastSceneName, activeScene, StringComparison.OrdinalIgnoreCase)
                         : (string.IsNullOrEmpty(savedSceneName) || string.Equals(savedSceneName, activeScene, StringComparison.OrdinalIgnoreCase));
 
-                    if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning && sameScene)
+                    if (restoreSavedPositionFromProfile &&
+                        !KernelKnight.Environment.SceneTransitionManager.IsTransitioning &&
+                        sameScene)
                     {
                         transform.position = profile.playerPosition;
                         if (playerRigidbody != null)

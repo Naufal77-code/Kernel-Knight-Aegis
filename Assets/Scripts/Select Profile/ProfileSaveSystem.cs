@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -83,6 +84,9 @@ public static class ProfileSaveSystem
         if (data == null || data.slotId != slotId)
             throw new InvalidDataException($"Profile slot {slotId} contains invalid profile data.");
 
+        if (data.defeatedEnemyIds == null)
+            data.defeatedEnemyIds = new List<string>();
+
         string resolvedLocation = !string.IsNullOrWhiteSpace(data.lastSceneName)
             ? GetLocationForScene(data.lastSceneName)
             : null;
@@ -125,7 +129,8 @@ public static class ProfileSaveSystem
             lastSceneName = "SampleScene",
             playerPosition = Vector3.zero,
             currentIntegrity = 5,
-            currentBuffer = 0f
+            currentBuffer = 0f,
+            defeatedEnemyIds = new List<string>()
         };
 
         Save(data);
@@ -160,11 +165,32 @@ public static class ProfileSaveSystem
         Save(data);
     }
 
-    public static void RecordEnemyDefeated()
+    public static bool IsEnemyDefeated(string enemyId)
     {
+        if (string.IsNullOrWhiteSpace(enemyId))
+            throw new ArgumentException("Enemy ID cannot be null or whitespace.", nameof(enemyId));
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return false;
+
+        ProfileData profile = Load(slotId);
+        return profile != null && profile.defeatedEnemyIds.Contains(enemyId);
+    }
+
+    public static bool RecordEnemyDefeated(string enemyId)
+    {
+        if (string.IsNullOrWhiteSpace(enemyId))
+            throw new ArgumentException("Enemy ID cannot be null or whitespace.", nameof(enemyId));
+
         ProfileData profile = LoadActiveProfile();
+        if (profile.defeatedEnemyIds.Contains(enemyId))
+            return false;
+
+        profile.defeatedEnemyIds.Add(enemyId);
         profile.progress++;
         Save(profile);
+        return true;
     }
 
     public static void SetProgressTarget(int target)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum AegisLocation
@@ -26,4 +27,5 @@ public class ProfileData
     public Vector3 playerPosition;
     public int currentIntegrity = 5;
     public float currentBuffer;
+    public List<string> defeatedEnemyIds = new List<string>();
 }

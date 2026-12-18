@@ -18,6 +18,7 @@ namespace KernelKnight.Environment
         private Texture2D fadeTexture;
 
         public static bool IsTransitioning => isTransitioning;
+        public static string PendingSpawnId => pendingSpawnId;
 
         private static SceneTransitionManager EnsureInstance()
         {
@@ -83,6 +84,7 @@ namespace KernelKnight.Environment
                 Debug.LogError($"[Kernel Knight] Gagal memuat scene '{sceneName}'. Pastikan scene sudah terdaftar di Build Settings!");
                 yield return FadeRoutine(1f, 0f, fadeInDuration);
                 FreezePlayer(false);
+                pendingSpawnId = null;
                 isTransitioning = false;
                 yield break;
             }
@@ -102,6 +104,7 @@ namespace KernelKnight.Environment
             // 4. Fade back in
             yield return FadeRoutine(1f, 0f, fadeInDuration);
             FreezePlayer(false);
+            pendingSpawnId = null;
 
             // Brief cooldown to prevent instant bounce-back
             yield return new WaitForSeconds(postTransitionCooldown);
@@ -149,8 +152,6 @@ namespace KernelKnight.Environment
                     }
                 }
             }
-
-            pendingSpawnId = null;
 
             var camFollow = FindFirstObjectByType<CameraFollow2D>();
             if (camFollow != null)

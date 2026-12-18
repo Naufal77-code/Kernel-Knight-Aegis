@@ -45,6 +45,7 @@ public class SelectProfileController : MonoBehaviour
     [Header("Scene")]
     public string mainMenuScene = "MainMenu";
     public string gameplayScene = "SampleScene";
+    public string introDialogueScene = "IntroDialogue";
 
     private int selectedSlot;
     private int pendingDeleteSlot;
@@ -170,6 +171,7 @@ public class SelectProfileController : MonoBehaviour
         bool hasEmptySlot = false;
         bool hasUnfinishedProfile = false;
         ProfileData[] profiles = new ProfileData[slots.Length];
+        int visibleProfileNumber = 0;
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -195,7 +197,8 @@ public class SelectProfileController : MonoBehaviour
             ui.button.interactable = !data.isCompleted;
             ui.clearButton.gameObject.SetActive(true);
             ui.dataContent.SetActive(true);
-            ui.profileLabel.text = $"Profile {slotId}";
+            visibleProfileNumber++;
+            ui.profileLabel.text = $"Profile {visibleProfileNumber}";
             ui.skullIcon.gameObject.SetActive(true);
             ui.progressText.gameObject.SetActive(true);
             ui.crystalIcon.gameObject.SetActive(true);
@@ -213,7 +216,7 @@ public class SelectProfileController : MonoBehaviour
             string location = string.IsNullOrWhiteSpace(data.lastLocation)
                 ? "UNKNOWN"
                 : data.lastLocation.ToUpperInvariant();
-            ui.locationText.text = $"{slotId}. {location}";
+            ui.locationText.text = $"{visibleProfileNumber}. {location}";
 
             bool selected = selectedSlot == slotId;
             ui.frame.color = Color.white;
@@ -281,7 +284,7 @@ public class SelectProfileController : MonoBehaviour
 
             ProfileSaveSystem.Create(slotId);
             ProfileSaveSystem.SetActiveSlot(slotId);
-            LoadGameplayScene();
+            QueueSceneLoad(introDialogueScene);
             return;
         }
 
@@ -328,11 +331,6 @@ public class SelectProfileController : MonoBehaviour
     private void BackToMainMenu()
     {
         QueueSceneLoad(mainMenuScene);
-    }
-
-    private void LoadGameplayScene()
-    {
-        QueueSceneLoad(gameplayScene);
     }
 
     private void QueueSceneLoad(string sceneName)

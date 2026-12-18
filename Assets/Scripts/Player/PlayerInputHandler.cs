@@ -11,6 +11,7 @@ namespace KernelKnight.Player
         [Header("Gamepad Settings")]
         [Range(0.01f, 0.5f)]
         [SerializeField] private float analogDeadzone = 0.15f;
+        [SerializeField] private bool movementOnlyControls;
 
         // Input Values
         public Vector2 MoveInput { get; private set; }
@@ -190,6 +191,14 @@ namespace KernelKnight.Player
             if (IsHoldingDown && JumpHeld)
             {
                 ChargeJumpHeld = true;
+            }
+
+            if (movementOnlyControls)
+            {
+                AttackPressed = false;
+                ParryPressed = false;
+                HealHeld = false;
+                ChargeJumpHeld = false;
             }
 
             MoveInput = new Vector2(RawHorizontal, RawVertical);

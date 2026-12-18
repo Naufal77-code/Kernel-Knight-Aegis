@@ -50,6 +50,7 @@ namespace KernelKnight.Combat
         protected Color activeTint = Color.white;
         protected Vector3 initialScale = Vector3.one;
         protected float knockbackLockTimer;
+        private string persistentEnemyId;
 
         private Coroutine hitFlashRoutine;
         private Coroutine pogoSquishRoutine;
@@ -82,6 +83,13 @@ namespace KernelKnight.Combat
 
             initialScale = transform.localScale;
             currentHealth = maxHealth;
+
+            persistentEnemyId = $"{gameObject.scene.name}/{gameObject.name}";
+            if (ProfileSaveSystem.IsEnemyDefeated(persistentEnemyId))
+            {
+                IsDead = true;
+                gameObject.SetActive(false);
+            }
         }
 
         protected virtual void Start()
@@ -231,7 +239,7 @@ namespace KernelKnight.Combat
             {
                 if (ProfileSaveSystem.ActiveSlot > 0 && ProfileSaveSystem.Exists(ProfileSaveSystem.ActiveSlot))
                 {
-                    ProfileSaveSystem.RecordEnemyDefeated();
+                    ProfileSaveSystem.RecordEnemyDefeated(persistentEnemyId);
                 }
             }
             catch (Exception ex)
