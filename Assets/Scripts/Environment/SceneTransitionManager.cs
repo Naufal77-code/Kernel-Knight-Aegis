@@ -136,6 +136,10 @@ namespace KernelKnight.Environment
                         if (playerCtrl != null)
                         {
                             playerCtrl.SetFacingDirection(sp.FacingDirection);
+                            if (!string.Equals(sp.SpawnId, "FromTop", System.StringComparison.OrdinalIgnoreCase))
+                            {
+                                playerCtrl.SetSafeGroundPosition(sp.transform.position);
+                            }
                         }
                         else
                         {

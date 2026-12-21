@@ -281,6 +281,7 @@ namespace KernelKnight.Player
             }
 
             activeAttackRoutine = StartCoroutine(PerformAttackHitboxRoutine(attackDamage, false));
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.slashSfx, 0.50f, 0.08f);
         }
 
         private void ExecutePogoSlash()
@@ -304,6 +305,7 @@ namespace KernelKnight.Player
             }
 
             activeAttackRoutine = StartCoroutine(PerformPogoHitboxRoutine());
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.slashSfx, 0.50f, 0.06f);
         }
 
         private void ExecuteCounterattack()
@@ -351,6 +353,7 @@ namespace KernelKnight.Player
             counterVisualRoutine = StartCoroutine(CounterattackVisualPunchRoutine());
 
             activeAttackRoutine = StartCoroutine(PerformAttackHitboxRoutine(counterattackDamage, true));
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.counterattackSfx, 0.80f);
         }
 
         private IEnumerator PerformAttackHitboxRoutine(float damage, bool isCounter)
@@ -497,6 +500,7 @@ namespace KernelKnight.Player
                                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, pogoBounceForce);
                                 airBasicAttacksUsed = 0;
                                 playerController.OnPogoSuccessful();
+                                AudioManager.Instance?.PlaySfx(AudioManager.Instance.pogoHitSfx, 0.75f, 0.05f);
 
                                 hitAnyForStop = true;
                                 Debug.Log($"<color=cyan><b>[POGO SUCCESS]</b> Bounced off {hit.name} with force {pogoBounceForce}!</color>");
@@ -671,6 +675,7 @@ namespace KernelKnight.Player
 
             // Hit stop & feedback
             TriggerHitStop(0.12f);
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.parryClangSfx, 0.95f);
 
             if (autoCounterattackOnParry)
             {
@@ -843,9 +848,10 @@ namespace KernelKnight.Player
                 alignment = TextAnchor.UpperLeft
             };
 
-            GUILayout.BeginArea(new Rect(10, 10, 360, 220), boxStyle);
+            GUILayout.BeginArea(new Rect(10, 10, 380, 245), boxStyle);
             GUILayout.Label("<b>=== BIT CORE COMBAT & INPUT HUD ===</b>");
             GUILayout.Label($"Device: <b>{inputHandler.CurrentDevice}</b>");
+            GUILayout.Label($"Controllers: <b>{inputHandler.DetectedControllerInfo}</b>");
             GUILayout.Label($"MoveInput: ({inputHandler.MoveInput.x:F2}, {inputHandler.MoveInput.y:F2})");
             GUILayout.Label($"Grounded: <b>{playerController.IsGrounded}</b> | Dashing: <b>{playerController.IsDashing}</b>");
 

@@ -83,6 +83,11 @@ public static class ProfileSaveSystem
         if (data == null || data.slotId != slotId)
             throw new InvalidDataException($"Profile slot {slotId} contains invalid profile data.");
 
+        if (string.Equals(data.lastSceneName, "SampleScene", StringComparison.OrdinalIgnoreCase))
+        {
+            data.lastSceneName = "Room1_AethelCitadel";
+        }
+
         string resolvedLocation = !string.IsNullOrWhiteSpace(data.lastSceneName)
             ? GetLocationForScene(data.lastSceneName)
             : null;
@@ -122,7 +127,7 @@ public static class ProfileSaveSystem
             lastLocation = "UNKNOWN",
             isCompleted = false,
             hasGameplayState = false,
-            lastSceneName = "SampleScene",
+            lastSceneName = "Room1_AethelCitadel",
             playerPosition = Vector3.zero,
             currentIntegrity = 5,
             currentBuffer = 0f
@@ -302,6 +307,7 @@ public static class ProfileSaveSystem
 
         return normalizedName switch
         {
+            "room1aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
             "samplescene" => GetLocationName(AegisLocation.AethelCitadel),
             "aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
             "room2" => GetLocationName(AegisLocation.FirewallSpire),

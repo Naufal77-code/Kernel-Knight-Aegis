@@ -8,6 +8,9 @@ namespace KernelKnight.Environment
         [Tooltip("Posisi aman tempat Bit kembali jika jatuh ke jurang")]
         [SerializeField] private Vector3 safeRespawnPosition = new Vector3(33.8f, -5.25f, 0f);
 
+        [Tooltip("Prioritaskan posisi pijak aman terakhir sebelum jatuh ke jurang")]
+        [SerializeField] private bool preferLastSafeGroundPosition = true;
+
         public void Configure(Vector3 respawnPos)
         {
             safeRespawnPosition = respawnPos;
@@ -29,28 +32,33 @@ namespace KernelKnight.Environment
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (!other.CompareTag("Player")) return;
-
             var health = other.GetComponentInParent<KernelKnight.Player.PlayerHealthController>();
-            if (health != null && health.IsDead) return;
+            if (!other.CompareTag("Player") && health == null) return;
+            if (health == null || health.IsDead) return;
 
+            Transform playerRoot = health.transform;
             var playerCtrl = other.GetComponentInParent<KernelKnight.Player.PlayerController>();
             var combat = other.GetComponentInParent<KernelKnight.Player.PlayerCombatController>();
+            var rb = playerRoot.GetComponent<Rigidbody2D>();
 
             playerCtrl?.CancelDash();
             playerCtrl?.CancelSuperJump();
-            health?.CancelHealing();
+            health.CancelHealing();
             combat?.CancelActiveCombatForDash();
 
-            other.transform.position = safeRespawnPosition;
-            var rb = other.GetComponent<Rigidbody2D>();
+            Vector3 targetPos = (preferLastSafeGroundPosition && playerCtrl != null && playerCtrl.HasSafeGroundPosition)
+                ? (playerCtrl.LastSafeGroundPosition + Vector3.up * 0.15f)
+                : safeRespawnPosition;
+
+            playerRoot.position = targetPos;
             if (rb != null)
             {
-                rb.position = safeRespawnPosition;
+                rb.position = targetPos;
                 rb.linearVelocity = Vector2.zero;
             }
 
-            health?.TakeHazardDamage(1);
+            FindFirstObjectByType<CameraFollow2D>()?.SnapToTarget();
+            health.TakeHazardDamage(1);
         }
 
         private void OnDrawGizmos()

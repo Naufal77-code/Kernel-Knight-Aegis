@@ -2572,7 +2572,7 @@ MonoBehaviour:
   confirmCancelButton: {fileID: 2106954826}
   statusText: {fileID: 2080765825}
   mainMenuScene: MainMenu
-  gameplayScene: SampleScene
+  gameplayScene: Room1_AethelCitadel
 --- !u!1 &757525290
 GameObject:
   m_ObjectHideFlags: 0

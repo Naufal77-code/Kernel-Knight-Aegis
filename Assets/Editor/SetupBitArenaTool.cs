@@ -652,7 +652,7 @@ namespace KernelKnight.Editor
             var activeScene = EditorSceneManager.GetActiveScene();
             if (!activeScene.IsValid() || string.IsNullOrEmpty(activeScene.path))
             {
-                activeScene = EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity", OpenSceneMode.Single);
+                activeScene = EditorSceneManager.OpenScene("Assets/Scenes/Room1_AethelCitadel.unity", OpenSceneMode.Single);
             }
 
             string landPath = "Assets/Animation/land/platform.psd";
