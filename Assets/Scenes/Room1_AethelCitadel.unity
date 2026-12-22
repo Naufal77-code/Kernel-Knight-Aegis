@@ -199,20 +199,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &396125183
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 396125180}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 77dbfec45041663479e872af24cde07f, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Environment.RoomTransitionTrigger
-  targetSceneName: IntroDialogue
-  targetSpawnId: FromSampleScene
 --- !u!4 &396125181
 Transform:
   m_ObjectHideFlags: 0
@@ -274,6 +260,20 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.6, y: 16}
   m_EdgeRadius: 0
+--- !u!114 &396125183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 396125180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77dbfec45041663479e872af24cde07f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Environment.RoomTransitionTrigger
+  targetSceneName: IntroDialogue
+  targetSpawnId: FromRoom1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1014,6 +1014,7 @@ MonoBehaviour:
   healCost: 33
   healChannelDuration: 0.85
   autoSaveInterval: 10
+  restoreSavedPositionFromProfile: 1
   showDebugHUD: 1
 --- !u!114 &909874067
 MonoBehaviour:
@@ -1050,6 +1051,7 @@ MonoBehaviour:
   superJumpDuration: 0.72
   superJumpExitVelocityY: 6.5
   superJumpAfterimageInterval: 0.045
+  useSuperJumpColorTint: 0
   superJumpChargeColor: {r: 0.55, g: 0.92, b: 1, a: 1}
   superJumpLaunchColor: {r: 0.9, g: 0.48, b: 1, a: 1}
   groundCheckPoint: {fileID: 0}
@@ -1070,6 +1072,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Player.PlayerInputHandler
   analogDeadzone: 0.15
+  movementOnlyControls: 0
 --- !u!61 &909874069
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1978,8 +1981,8 @@ Transform:
   m_GameObject: {fileID: 1723507414}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.97, y: -1.68, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 6.8147, y: -1.2762, z: 0}
+  m_LocalScale: {x: 0.4220993, y: 0.2852, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1634153169}
@@ -2179,7 +2182,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b8e5e7ada0f04e459ddc2c9ee239d91, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Environment.RoomSpawnPoint
   spawnId: IntroStart
   facingDirection: 1

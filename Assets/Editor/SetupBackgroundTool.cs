@@ -12,14 +12,14 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_SuperJumpCleanShafts_V30";
+        private const string PrefKey = "KernelKnight_Room1RenameAndChasmRespawn_V31";
         private const string MainMenuScenePath = "Assets/Scenes/MainMenu.unity";
         private const string SelectProfileScenePath = "Assets/Scenes/SelectProfile.unity";
-        private const string Room1ScenePath = "Assets/Scenes/SampleScene.unity";
+        private const string Room1ScenePath = "Assets/Scenes/Room1_AethelCitadel.unity";
         private const string Room2ScenePath = "Assets/Scenes/Room2.unity";
         private const string Room3ScenePath = "Assets/Scenes/Room3_Underground.unity";
         private const string Room4ScenePath = "Assets/Scenes/Room4_DeepUnderground.unity";
-        private const string Room1SceneName = "SampleScene";
+        private const string Room1SceneName = "Room1_AethelCitadel";
         private const string Room2SceneName = "Room2";
         private const string Room3SceneName = "Room3_Underground";
         private const string Room4SceneName = "Room4_DeepUnderground";
@@ -60,7 +60,7 @@ namespace KernelKnight.Editor
             "Assets/Scenes/Room6_CoreSanctum.unity"
         };
 
-        // Room 1 (SampleScene): 1024x512 @ 100 PPU -> 26.52 x 13.26
+        // Room 1 (Room1_AethelCitadel): 1024x512 @ 100 PPU -> 26.52 x 13.26
         private const float Room1Scale = 2.5898438f;
         private const float Room1HalfWidth = 13.26f;
         private const float Room1HalfHeight = 6.63f;
@@ -269,13 +269,13 @@ namespace KernelKnight.Editor
                 }
             }
 
-            // 1. Restore SampleScene (Room 1) with its original CitadelBackground + 6 platforms + transition to Room2
+            // 1. Restore Room1_AethelCitadel (Room 1) with its original CitadelBackground + 6 platforms + transition to Room2
             var room1Scene = EditorSceneManager.OpenScene(Room1ScenePath, OpenSceneMode.Single);
             ConfigureRoom1Scene(room1Sprite, wideSprite, smallSprite);
             EditorSceneManager.MarkSceneDirty(room1Scene);
             EditorSceneManager.SaveScene(room1Scene);
 
-            // 2. Clean up extra scenes (Room3..Room6) so ONLY SampleScene and Room2 exist
+            // 2. Clean up extra scenes (Room3..Room6) so ONLY Room1_AethelCitadel and Room2 exist
             foreach (string extraScene in ExtraScenesToRemove)
             {
                 if (File.Exists(extraScene))
@@ -284,7 +284,7 @@ namespace KernelKnight.Editor
                 }
             }
 
-            // 3. Clone canonical SampleScene into Room2, Room3_Underground & Room4_DeepUnderground so all gameplay scenes receive the latest upgraded Bit
+            // 3. Clone canonical Room1_AethelCitadel into Room2, Room3_Underground & Room4_DeepUnderground so all gameplay scenes receive the latest upgraded Bit
             EditorSceneManager.SaveScene(room1Scene, Room2ScenePath, saveAsCopy: true);
             EditorSceneManager.SaveScene(room1Scene, Room3ScenePath, saveAsCopy: true);
             EditorSceneManager.SaveScene(room1Scene, Room4ScenePath, saveAsCopy: true);
@@ -367,6 +367,13 @@ namespace KernelKnight.Editor
                 "FromLeft"
             );
             EnsureSpawnPoint(transitions, "Spawn_FromRight", new Vector3(10.8f, -4.85f, 0f), facingDirection: -1);
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3(0f, -8.8f, 0f),
+                new Vector2(36f, 2.2f),
+                new Vector3(0f, -2.22f, 0f)
+            );
 
             GameObject bit = FindPlayerObject();
             if (bit != null)
@@ -584,6 +591,41 @@ namespace KernelKnight.Editor
             Vector3 fromLowerSpawnPos = new Vector3(tengahMinX + (0.44f * AegisPanelWidth), ZoneMapY(0.715f) + 0.15f, 0f);
             EnsureSpawnPoint(transitions, "Spawn_FromLower", fromLowerSpawnPos, facingDirection: 1);
 
+            // Safety nets: full bottom net below Transition_ToLower + left/right quick-respawn nets outside chasmCenterX +- 4.0f
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3((totalMinX + totalMaxX) * 0.5f, -12.5f, 0f),
+                new Vector2((totalMaxX - totalMinX) + 12f, 2.5f),
+                startSpawnPos
+            );
+
+            float leftNetMinX = totalMinX - 6f;
+            float leftNetMaxX = chasmCenterX - 4.0f;
+            if (leftNetMaxX > leftNetMinX)
+            {
+                EnsureChasmRespawnTrigger(
+                    transitions,
+                    "ChasmRespawn_Left",
+                    new Vector3((leftNetMinX + leftNetMaxX) * 0.5f, -9.5f, 0f),
+                    new Vector2(leftNetMaxX - leftNetMinX, 2.0f),
+                    startSpawnPos
+                );
+            }
+
+            float rightNetMinX = chasmCenterX + 4.0f;
+            float rightNetMaxX = totalMaxX + 6f;
+            if (rightNetMaxX > rightNetMinX)
+            {
+                EnsureChasmRespawnTrigger(
+                    transitions,
+                    "ChasmRespawn_Right",
+                    new Vector3((rightNetMinX + rightNetMaxX) * 0.5f, -9.5f, 0f),
+                    new Vector2(rightNetMaxX - rightNetMinX, 2.0f),
+                    startSpawnPos
+                );
+            }
+
             GameObject bit = FindPlayerObject();
             if (bit != null)
             {
@@ -756,6 +798,14 @@ namespace KernelKnight.Editor
 
             // Safe landing spot beside Panel 6's trench when climbing back up from Room4_DeepUnderground
             EnsureSpawnPoint(transitions, "Spawn_FromDeep", new Vector3(trenchMinX - 1.65f, floorTopY + 0.15f, 0f), facingDirection: -1);
+
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3((lowerMinX + lowerMaxX) * 0.5f, -12.5f, 0f),
+                new Vector2((lowerMaxX - lowerMinX) + 12f, 2.5f),
+                new Vector3(skylightCenterX, floorTopY + 0.15f, 0f)
+            );
 
             GameObject bit = FindPlayerObject();
             if (bit != null)
@@ -941,6 +991,14 @@ namespace KernelKnight.Editor
             // Drop-in spawn point dead-center in Poros Masuk's shaft (falls cleanly onto the floor facing left!)
             Vector3 fromTopSpawnPos = new Vector3(shaftCenterX, 5.20f, 0f);
             EnsureSpawnPoint(transitions, "Spawn_FromTop", fromTopSpawnPos, facingDirection: -1);
+
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3((p0MinX + totalMaxX) * 0.5f, -18.5f, 0f),
+                new Vector2((totalMaxX - p0MinX) + 12f, 2.5f),
+                new Vector3(shaftCenterX, corrFloorTopY + 0.15f, 0f)
+            );
 
             GameObject bit = FindPlayerObject();
             if (bit != null)

@@ -11,7 +11,7 @@ public class IntroDialogueController : MonoBehaviour
     private const float HeadCenterNormalizedX = 0.13f;
     private const float OldAdminTextHorizontalOffset = 12f;
     private const int CompactDialogueLineLength = 100;
-    private const string GameplayReturnSpawnId = "FromSampleScene";
+    private const string GameplayReturnSpawnId = "FromRoom1";
 
     private enum Speaker
     {
@@ -126,7 +126,7 @@ public class IntroDialogueController : MonoBehaviour
         }
 
         if (gameplayExit == null)
-            Debug.LogError("Intro dialogue scene is missing its SampleScene exit trigger.", this);
+            Debug.LogError("Intro dialogue scene is missing its Room1_AethelCitadel exit trigger.", this);
 
         if (dialogueCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
         {
@@ -185,7 +185,7 @@ public class IntroDialogueController : MonoBehaviour
         {
             if (gameplayExit == null)
             {
-                Debug.LogError("Cannot unlock the SampleScene exit because its transition trigger is missing.", this);
+                Debug.LogError("Cannot unlock the Room1_AethelCitadel exit because its transition trigger is missing.", this);
                 return;
             }
 

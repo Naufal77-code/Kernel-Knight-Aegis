@@ -70,6 +70,12 @@ namespace KernelKnight.Environment
             // Freeze player momentum gently during fade out
             FreezePlayer(true);
 
+            // Persist health and energy before the destination room starts.
+            // Otherwise its PlayerHealthController can load an older autosave.
+            GameObject.FindWithTag("Player")
+                ?.GetComponent<KernelKnight.Player.PlayerHealthController>()
+                ?.SaveProgress();
+
             // 1. Fade to black (Hollow Knight style room transition)
             yield return FadeRoutine(0f, 1f, fadeOutDuration);
 
@@ -139,6 +145,10 @@ namespace KernelKnight.Environment
                         if (playerCtrl != null)
                         {
                             playerCtrl.SetFacingDirection(sp.FacingDirection);
+                            if (!string.Equals(sp.SpawnId, "FromTop", System.StringComparison.OrdinalIgnoreCase))
+                            {
+                                playerCtrl.SetSafeGroundPosition(sp.transform.position);
+                            }
                         }
                         else
                         {

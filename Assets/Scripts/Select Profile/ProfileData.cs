@@ -15,6 +15,8 @@ public enum AegisLocation
 public class ProfileData
 {
     public int slotId;
+    public long createdUtcTicks;
+    public long lastPlayedUtcTicks;
     public int progress;
     public int totalSkull;
     public int crystals;
@@ -23,7 +25,7 @@ public class ProfileData
     public bool isCompleted;
 
     public bool hasGameplayState;
-    public string lastSceneName = "SampleScene";
+    public string lastSceneName = "Room1_AethelCitadel";
     public Vector3 playerPosition;
     public int currentIntegrity = 5;
     public float currentBuffer;

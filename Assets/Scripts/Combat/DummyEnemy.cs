@@ -165,6 +165,7 @@ namespace KernelKnight.Combat
             Debug.Log($"<color=yellow><b>[DAMAGE]</b> {gameObject.name} took {damage} dmg (HP: {currentHealth}/{maxHealth})</color>");
 
             StartCoroutine(DamageFlashRoutine());
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.enemyHitSfx, 1.0f, 0.08f);
 
             if (rb != null && knockbackForce > 0f)
             {

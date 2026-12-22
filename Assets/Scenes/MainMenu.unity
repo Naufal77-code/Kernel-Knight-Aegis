@@ -1299,7 +1299,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 448387597}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 472675503}
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
@@ -1334,21 +1334,135 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!115 &472675503
-MonoScript:
+--- !u!1 &515217051
+GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 515217053}
+  - component: {fileID: 515217052}
+  m_Layer: 0
+  m_Name: LoopSFXSource
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: UniversalAdditionalCameraData
-  m_Namespace: UnityEngine.Rendering.Universal
-  m_AssemblyName: Unity.RenderPipelines.Universal.Runtime
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &515217052
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 515217051}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &515217053
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 515217051}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1207266579}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &570644512
 GameObject:
   m_ObjectHideFlags: 0
@@ -2600,6 +2714,7 @@ Transform:
   m_Children:
   - {fileID: 1876241924}
   - {fileID: 33196465}
+  - {fileID: 515217053}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1207266580
@@ -2616,8 +2731,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   musicSource: {fileID: 1876241923}
   sfxSource: {fileID: 33196464}
+  loopSfxSource: {fileID: 515217052}
   backgroundMusic: {fileID: 8300000, guid: 9df4502a93bc44a98aa50f8586224697, type: 3}
   buttonClick: {fileID: 8300000, guid: e7e7fc709228443a99fd68447272cd7f, type: 3}
+  citadelMusic: {fileID: 8300000, guid: 6f815abdfddabb3458c6a8a59497629d, type: 3}
+  undergroundMusic: {fileID: 8300000, guid: 4db9385bb0ba07843afd7a2ee9724982, type: 3}
+  bossMusic: {fileID: 8300000, guid: 45783bcb294ca8f458b3f1f052476781, type: 3}
+  slashSfx: {fileID: 8300000, guid: a6a6e5ca9541429498710215fb9cb49b, type: 3}
+  pogoHitSfx: {fileID: 8300000, guid: d81e640a87fc8ad488b26c3fff9581ea, type: 3}
+  parryClangSfx: {fileID: 8300000, guid: 9b68c8076c9d7de4bac95c9d059b9b6d, type: 3}
+  counterattackSfx: {fileID: 8300000, guid: 4d6147870c969cf4f98bde497b95f53b, type: 3}
+  jumpSfx: {fileID: 8300000, guid: 3e8b6bc9f4d3c5d40a849f9d97d34a87, type: 3}
+  landSfx: {fileID: 8300000, guid: c971c2bf5f836314383365070d10730f, type: 3}
+  dashSfx: {fileID: 8300000, guid: 1368c3b9d1219694899b2cec584902bd, type: 3}
+  superJumpChargeSfx: {fileID: 8300000, guid: 0900c772ce6064743908d6fa9fa43888, type: 3}
+  superJumpLaunchSfx: {fileID: 8300000, guid: 4820855450fd6574eb990fe931f30da5, type: 3}
+  healChannelSfx: {fileID: 8300000, guid: f02dd2cf54384334b9c6f23c08cb58ad, type: 3}
+  healCompleteSfx: {fileID: 8300000, guid: 932c066e12195a6429d0a5e5c96c1822, type: 3}
+  bitHurtSfx: {fileID: 8300000, guid: abe64b496688d374fafd05c1d61bb499, type: 3}
+  bitDeathSfx: {fileID: 8300000, guid: fd46cdffcdc7f4a4f983649d8a8a8bd4, type: 3}
+  enemyHitSfx: {fileID: 8300000, guid: e9dbbb258943a9349a2e56d7e09934b1, type: 3}
+  enemyDeathSfx: {fileID: 8300000, guid: a962bb92eb36e1b4b98306bb015d8d6a, type: 3}
+  enemyTelegraphSfx: {fileID: 8300000, guid: b97b5e2cca4fb6d40aa4ecf455cd6021, type: 3}
+  bossSlamSfx: {fileID: 8300000, guid: 51983ccc5194af94dac5983880242048, type: 3}
+  bossEnergySfx: {fileID: 8300000, guid: 6cadd30412db408419bf689ed6ed7de6, type: 3}
+  bossGuardSfx: {fileID: 8300000, guid: a13893a883a7f8e4e97460a9a66e17e7, type: 3}
 --- !u!1 &1285655646
 GameObject:
   m_ObjectHideFlags: 0
@@ -3920,7 +4058,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 9df4502a93bc44a98aa50f8586224697, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 0.8
   m_Pitch: 1
   Loop: 0

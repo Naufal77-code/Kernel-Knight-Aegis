@@ -45,6 +45,12 @@ public static class SelectProfileHierarchyBuilder
             return false;
         }
 
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name.EndsWith(" Selected Glow"))
+                DeleteObject(child.gameObject, recordUndo);
+        }
+
         if (controller.slots == null || controller.slots.Length == 0)
         {
             SelectProfileUIBuilder.Build(controller);
@@ -76,7 +82,6 @@ public static class SelectProfileHierarchyBuilder
                     continue;
 
                 Undo.RegisterCreatedObjectUndo(newSlot.button.gameObject, "Add Select Profile slot");
-                Undo.RegisterCreatedObjectUndo(newSlot.selectedGlow.gameObject, "Add Select Profile slot");
                 Undo.RegisterCreatedObjectUndo(newSlot.clearButton.gameObject, "Add Select Profile slot");
             }
 
@@ -89,7 +94,6 @@ public static class SelectProfileHierarchyBuilder
             if (
                 slot == null ||
                 slot.button == null ||
-                slot.selectedGlow == null ||
                 slot.clearButton == null
             )
             {
@@ -107,10 +111,6 @@ public static class SelectProfileHierarchyBuilder
                     continue;
 
                 DeleteObject(extraSlot.button == null ? null : extraSlot.button.gameObject, recordUndo);
-                DeleteObject(
-                    extraSlot.selectedGlow == null ? null : extraSlot.selectedGlow.gameObject,
-                    recordUndo
-                );
                 DeleteObject(
                     extraSlot.clearButton == null ? null : extraSlot.clearButton.gameObject,
                     recordUndo
@@ -135,14 +135,6 @@ public static class SelectProfileHierarchyBuilder
                 new Vector2(SelectProfileUIBuilder.ProfileSlotWidth, SelectProfileUIBuilder.ProfileSlotHeight),
                 recordUndo
             );
-            Resize(
-                slot.selectedGlow.rectTransform,
-                new Vector2(
-                    SelectProfileUIBuilder.ProfileSlotWidth + 10f,
-                    SelectProfileUIBuilder.ProfileSlotHeight + 10f
-                ),
-                recordUndo
-            );
             MoveToStack(
                 root,
                 slot.button.GetComponent<RectTransform>(),
@@ -150,7 +142,6 @@ public static class SelectProfileHierarchyBuilder
                 Vector2.zero,
                 recordUndo
             );
-            MoveToStack(root, slot.selectedGlow.rectTransform, i, Vector2.zero, recordUndo);
             MoveToStack(
                 root,
                 slot.clearButton.GetComponent<RectTransform>(),
@@ -165,7 +156,6 @@ public static class SelectProfileHierarchyBuilder
             slot.button.gameObject.SetActive(i == 0);
             slot.clearButton.gameObject.SetActive(false);
             slot.dataContent.SetActive(false);
-            slot.selectedGlow.gameObject.SetActive(false);
         }
 
         MoveToStack(

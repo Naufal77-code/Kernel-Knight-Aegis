@@ -120,18 +120,6 @@ public static class SelectProfileUIBuilder
         int slotNumber = index + 1;
         Vector2 size = new Vector2(ProfileSlotWidth, ProfileSlotHeight);
 
-        Image glow = CreateImage(
-            $"Profile Slot {slotNumber} Selected Glow",
-            root,
-            controller.profileSlotArtwork,
-            size + new Vector2(10f, 10f),
-            Vector2.zero,
-            false
-        );
-        SetProfileStackPosition(glow.rectTransform, index, Vector2.zero);
-        glow.color = new Color(0.16f, 0.72f, 1f, 0.48f);
-        glow.gameObject.SetActive(false);
-
         Button slotButton = CreateArtworkButton(
             $"Profile Slot {slotNumber}",
             root,
@@ -176,7 +164,7 @@ public static class SelectProfileUIBuilder
         completionText.gameObject.SetActive(false);
         Image skullIcon = CreateIcon(
             dataContent.transform,
-            "Skull Icon",
+            "Bit Lives Icon",
             controller.skullIcon,
             new Vector2(85f, 20f),
             new Vector2(28f, 28f)
@@ -202,7 +190,7 @@ public static class SelectProfileUIBuilder
         );
         TMP_Text crystalText = CreateText(
             dataContent.transform,
-            "Crystals",
+            "Energy",
             string.Empty,
             20f,
             TextAlignmentOptions.MidlineLeft,
@@ -267,7 +255,6 @@ public static class SelectProfileUIBuilder
             button = slotButton,
             clearButton = clearButton,
             frame = frame,
-            selectedGlow = glow,
             skullIcon = skullIcon,
             crystalIcon = crystalIcon,
             clockIcon = clockIcon,

@@ -9,7 +9,6 @@ public sealed class ProfileSlotUI
     public Button button;
     public Button clearButton;
     public Image frame;
-    public Image selectedGlow;
     public Image skullIcon;
     public Image crystalIcon;
     public Image clockIcon;

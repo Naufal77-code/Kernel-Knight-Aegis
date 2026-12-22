@@ -13,11 +13,11 @@ using UnityEngine.UI;
 public static class IntroDialogueSceneBuilder
 {
     private const string ScenePath = "Assets/Scenes/IntroDialogue.unity";
-    private const string GameplayScenePath = "Assets/Scenes/SampleScene.unity";
+    private const string GameplayScenePath = "Assets/Scenes/Room1_AethelCitadel.unity";
     private const string ArtFolder = "Assets/Art/DialogueIntro/";
     private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
     private const string SpawnId = "IntroStart";
-    private const string ReturnSpawnId = "FromSampleScene";
+    private const string ReturnSpawnId = "FromRoom1";
     private const float IntroBitWorldScale = 0.62f;
     private const float OldAdminWorldScale = 0.26f;
     private const float OldAdminVerticalOffset = -0.1f;
@@ -55,7 +55,7 @@ public static class IntroDialogueSceneBuilder
         AssetDatabase.Refresh();
         EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
-        Debug.Log("Intro dialogue scene created and connected to SampleScene.");
+        Debug.Log("Intro dialogue scene created and connected to Room1_AethelCitadel.");
     }
 
     [MenuItem("Tools/Kernel Knight/Align Scene View to Game Camera")]
@@ -177,7 +177,7 @@ public static class IntroDialogueSceneBuilder
 
         SpriteRenderer playerRenderer = player.GetComponent<SpriteRenderer>();
         if (playerRenderer == null)
-            throw new InvalidOperationException("The SampleScene Player has no SpriteRenderer.");
+            throw new InvalidOperationException("The Room1_AethelCitadel Player has no SpriteRenderer.");
 
         GameObject oldAdminObject = new GameObject("Old Admin", typeof(SpriteRenderer));
         SpriteRenderer oldAdminRenderer = oldAdminObject.GetComponent<SpriteRenderer>();
@@ -282,7 +282,7 @@ public static class IntroDialogueSceneBuilder
                 .FirstOrDefault(gameObject => gameObject.CompareTag("Player"));
             if (sourcePlayer == null)
             {
-                throw new InvalidOperationException("SampleScene has no root GameObject tagged Player.");
+                throw new InvalidOperationException("Room1_AethelCitadel has no root GameObject tagged Player.");
             }
 
             GameObject player = UnityEngine.Object.Instantiate(sourcePlayer);
@@ -305,7 +305,7 @@ public static class IntroDialogueSceneBuilder
         ground.transform.position = new Vector3(0f, floorY - 0.25f, 0f);
         ground.GetComponent<BoxCollider2D>().size = new Vector2(halfWidth * 2f, 0.5f);
 
-        GameObject returnSpawnObject = new GameObject("Spawn_FromSampleScene");
+        GameObject returnSpawnObject = new GameObject("Spawn_FromRoom1");
         returnSpawnObject.transform.position = new Vector3(halfWidth - 1.5f, floorY, 0f);
         returnSpawnObject.AddComponent<RoomSpawnPoint>().Configure(ReturnSpawnId, -1);
 
@@ -313,7 +313,7 @@ public static class IntroDialogueSceneBuilder
         {
             bool isRightExit = direction > 0;
             GameObject boundary = new GameObject(
-                isRightExit ? "Transition_ToSampleScene" : $"Intro Boundary {direction}",
+                isRightExit ? "Transition_ToRoom1" : $"Intro Boundary {direction}",
                 typeof(BoxCollider2D));
             boundary.transform.position = new Vector3(direction * halfWidth, floorY + 4f, 0f);
 
@@ -323,7 +323,7 @@ public static class IntroDialogueSceneBuilder
             if (isRightExit)
             {
                 gameplayExit = boundary.AddComponent<RoomTransitionTrigger>();
-                gameplayExit.Configure("SampleScene", SpawnId);
+                gameplayExit.Configure("Room1_AethelCitadel", SpawnId);
                 gameplayExit.SetTransitionActive(false);
             }
         }
