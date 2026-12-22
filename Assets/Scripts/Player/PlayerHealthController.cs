@@ -30,6 +30,10 @@ namespace KernelKnight.Player
         [SerializeField, Min(1f)] private float autoSaveInterval = 10f;
         [SerializeField] private bool restoreSavedPositionFromProfile = true;
 
+        [Header("Death Respawn")]
+        [SerializeField] private bool autoRespawnAtCheckpoint = true;
+        [SerializeField, Min(0.3f)] private float autoRespawnDelay = 1.5f;
+
         [Header("Debug")]
         [SerializeField] private bool showDebugHUD = true;
 
@@ -65,6 +69,7 @@ namespace KernelKnight.Player
         private Coroutine iFrameRoutine;
         private Coroutine tempInvulnRoutine;
         private Coroutine hurtAnimRoutine;
+        private Coroutine deathRespawnRoutine;
 
         private static readonly int IsHealingHash = Animator.StringToHash("IsHealing");
         private static readonly int HealStateHash = Animator.StringToHash("Heal");
@@ -185,16 +190,7 @@ namespace KernelKnight.Player
 
                 if (respawnPressed)
                 {
-                    Time.timeScale = 1f;
-                    transform.position = initialSceneSpawnPosition;
-                    if (playerRigidbody != null)
-                    {
-                        playerRigidbody.position = initialSceneSpawnPosition;
-                        playerRigidbody.linearVelocity = Vector2.zero;
-                    }
-                    RestoreFullHealth();
-                    SaveProgress();
-                    UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                    TriggerCheckpointRespawn();
                     return;
                 }
 
@@ -469,6 +465,46 @@ namespace KernelKnight.Player
 
             OnPlayerDied?.Invoke();
             Debug.Log("<color=red><b>[BIT DEFEATED]</b> Integrity reached 0!</color>");
+
+            if (autoRespawnAtCheckpoint)
+            {
+                if (deathRespawnRoutine != null) StopCoroutine(deathRespawnRoutine);
+                deathRespawnRoutine = StartCoroutine(AutoRespawnAfterDeathRoutine());
+            }
+        }
+
+        private IEnumerator AutoRespawnAfterDeathRoutine()
+        {
+            yield return new WaitForSecondsRealtime(autoRespawnDelay);
+            deathRespawnRoutine = null;
+            if (IsDead && !KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
+            {
+                TriggerCheckpointRespawn();
+            }
+        }
+
+        public void TriggerCheckpointRespawn()
+        {
+            if (KernelKnight.Environment.SceneTransitionManager.IsTransitioning) return;
+
+            if (deathRespawnRoutine != null)
+            {
+                StopCoroutine(deathRespawnRoutine);
+                deathRespawnRoutine = null;
+            }
+
+            Time.timeScale = 1f;
+            string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            string targetScene = activeScene;
+            Vector3 targetPos = initialSceneSpawnPosition;
+
+            if (ProfileSaveSystem.TryGetCheckpoint(out string cpScene, out Vector3 cpPos) && IsSceneInBuildSettings(cpScene))
+            {
+                targetScene = cpScene;
+                targetPos = cpPos;
+            }
+
+            KernelKnight.Environment.SceneTransitionManager.RespawnAtCheckpoint(targetScene, targetPos);
         }
 
         private void TriggerHurtAnimation()
@@ -696,7 +732,7 @@ namespace KernelKnight.Player
             }
             else if (IsDead)
             {
-                GUILayout.Label("<color=red><b>[DEFEATED]</b></color> <color=#FFEE88>[R] Respawn | [Esc] Main Menu</color>");
+                GUILayout.Label("<color=red><b>[DEFEATED]</b></color> <color=#55EEFF>Returning to Checkpoint... [R] Now</color>");
             }
             else
             {

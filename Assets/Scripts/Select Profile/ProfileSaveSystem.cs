@@ -10,6 +10,18 @@ public static class ProfileSaveSystem
     private const string ActiveSlotKey = "ActiveProfileSlot";
     private const string LegacySaveKey = "KernelKnightAegis.Save.v1";
 
+    private static bool runtimeHasCheckpoint;
+    private static string runtimeCheckpointScene = string.Empty;
+    private static Vector3 runtimeCheckpointPosition;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRuntimeCheckpoint()
+    {
+        runtimeHasCheckpoint = false;
+        runtimeCheckpointScene = string.Empty;
+        runtimeCheckpointPosition = Vector3.zero;
+    }
+
     [Serializable]
     private sealed class LegacySaveData
     {
@@ -163,6 +175,61 @@ public static class ProfileSaveSystem
         if (currentLocation != null)
             data.lastLocation = currentLocation;
         Save(data);
+    }
+
+    public static void SaveCheckpoint(string sceneName, Vector3 position)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return;
+
+        runtimeHasCheckpoint = true;
+        runtimeCheckpointScene = sceneName;
+        runtimeCheckpointPosition = position;
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return;
+
+        ProfileData data = Load(slotId);
+        if (data == null)
+            return;
+
+        data.hasCheckpoint = true;
+        data.checkpointSceneName = sceneName;
+        data.checkpointPosition = position;
+        data.hasGameplayState = true;
+        data.lastSceneName = sceneName;
+        data.playerPosition = position;
+        string currentLocation = GetLocationForScene(sceneName);
+        if (currentLocation != null)
+            data.lastLocation = currentLocation;
+        Save(data);
+    }
+
+    public static bool TryGetCheckpoint(out string sceneName, out Vector3 position)
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData data = Load(slotId);
+            if (data != null && data.hasCheckpoint && !string.IsNullOrWhiteSpace(data.checkpointSceneName))
+            {
+                sceneName = data.checkpointSceneName;
+                position = data.checkpointPosition;
+                return true;
+            }
+        }
+
+        if (runtimeHasCheckpoint && !string.IsNullOrWhiteSpace(runtimeCheckpointScene))
+        {
+            sceneName = runtimeCheckpointScene;
+            position = runtimeCheckpointPosition;
+            return true;
+        }
+
+        sceneName = string.Empty;
+        position = Vector3.zero;
+        return false;
     }
 
     public static bool IsEnemyDefeated(string enemyId)
@@ -330,6 +397,10 @@ public static class ProfileSaveSystem
         {
             "samplescene" => GetLocationName(AegisLocation.AethelCitadel),
             "aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
+            "cavern1ethereal" => "ETHEREAL CAVERN",
+            "etherealcavern" => "ETHEREAL CAVERN",
+            "cavern2gothicarena" => "GOTHIC CRYSTAL ARENA",
+            "gothiccrystalarena" => "GOTHIC CRYSTAL ARENA",
             "room2" => GetLocationName(AegisLocation.FirewallSpire),
             "firewallspire" => GetLocationName(AegisLocation.FirewallSpire),
             "room3underground" => GetLocationName(AegisLocation.DeepCacheCatacombs),

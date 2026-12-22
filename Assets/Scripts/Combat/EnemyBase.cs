@@ -27,6 +27,7 @@ namespace KernelKnight.Combat
         [SerializeField] protected float contactCheckPadding = -0.12f;
         [SerializeField] protected float parryCheckPadding = 0.35f;
         [SerializeField] protected bool autoDestroyOnDeath = true;
+        [SerializeField] protected bool stayDefeatedPermanently = false;
         [SerializeField] protected Color hitFlashColor = new Color(1f, 0.55f, 0.55f, 1f);
 
         public float MaxHealth => maxHealth;
@@ -85,7 +86,7 @@ namespace KernelKnight.Combat
             currentHealth = maxHealth;
 
             persistentEnemyId = $"{gameObject.scene.name}/{gameObject.name}";
-            if (ProfileSaveSystem.IsEnemyDefeated(persistentEnemyId))
+            if (stayDefeatedPermanently && ProfileSaveSystem.IsEnemyDefeated(persistentEnemyId))
             {
                 IsDead = true;
                 gameObject.SetActive(false);

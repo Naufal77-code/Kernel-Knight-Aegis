@@ -28,6 +28,7 @@ namespace KernelKnight.Combat
         [Header("Environment Checks")]
         [SerializeField] private LayerMask groundLayer = 1;
         [SerializeField] private float wallCheckDistance = 0.45f;
+        [SerializeField] private float crawlerCheckDistance = 0.28f;
         [SerializeField] private float ledgeCheckAhead = 0.55f;
         [SerializeField] private float ledgeCheckDepth = 1.1f;
         [SerializeField] private Color staggerTint = new Color(0.45f, 0.92f, 1f, 1f);
@@ -38,6 +39,7 @@ namespace KernelKnight.Combat
         private float flipCooldownTimer;
         private Coroutine stateRoutine;
         private readonly RaycastHit2D[] envHitBuffer = new RaycastHit2D[8];
+        private readonly Collider2D[] crawlerOverlapBuffer = new Collider2D[8];
 
         private void Reset()
         {
@@ -98,10 +100,20 @@ namespace KernelKnight.Combat
             {
                 if (knockbackLockTimer <= 0f)
                 {
-                    if (flipCooldownTimer <= 0f && (HitWallAhead() || !HasGroundAhead()))
+                    if (flipCooldownTimer <= 0f)
                     {
-                        Flip();
-                        flipCooldownTimer = 0.18f;
+                        AdCrawlerEnemy otherCrawler = FindCrawlerAhead();
+                        if (otherCrawler != null)
+                        {
+                            float myX = transform.position.x;
+                            TurnAwayFrom(otherCrawler.transform.position.x);
+                            otherCrawler.TurnAwayFrom(myX);
+                        }
+                        else if (HitWallAhead() || !HasGroundAhead())
+                        {
+                            Flip();
+                            flipCooldownTimer = 0.18f;
+                        }
                     }
 
                     rb.linearVelocity = new Vector2(FacingDirection * patrolSpeed, rb.linearVelocity.y);
@@ -204,11 +216,76 @@ namespace KernelKnight.Combat
             return false;
         }
 
+        private AdCrawlerEnemy FindCrawlerAhead()
+        {
+            if (bodyCollider == null) return null;
+
+            Bounds b = bodyCollider.bounds;
+            float castHeight = Mathf.Max(0.2f, b.size.y - 0.16f);
+            float checkDist = Mathf.Max(0.1f, crawlerCheckDistance);
+            Vector2 boxSize = new Vector2(checkDist + 0.16f, castHeight);
+            Vector2 center = new Vector2(
+                b.center.x + FacingDirection * (b.extents.x + (checkDist * 0.5f) - 0.04f),
+                b.center.y
+            );
+
+            var filter = new ContactFilter2D
+            {
+                useLayerMask = false,
+                useTriggers = false
+            };
+
+            int hitCount = Physics2D.OverlapBox(center, boxSize, 0f, filter, crawlerOverlapBuffer);
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider2D col = crawlerOverlapBuffer[i];
+                if (col == null || col == bodyCollider) continue;
+
+                AdCrawlerEnemy other = col.GetComponentInParent<AdCrawlerEnemy>();
+                if (other == null || other == this || other.IsDead) continue;
+
+                float dx = other.transform.position.x - transform.position.x;
+                if (Mathf.Abs(dx) < 0.02f || Mathf.Sign(dx) == FacingDirection)
+                {
+                    return other;
+                }
+            }
+
+            return null;
+        }
+
+        public void TurnAwayFrom(float otherX)
+        {
+            if (IsDead || CurrentState != CrawlerState.Patrol || flipCooldownTimer > 0f || knockbackLockTimer > 0f) return;
+
+            int desiredFacing = (otherX >= transform.position.x) ? -1 : 1;
+            if (FacingDirection != desiredFacing)
+            {
+                SetFacing(desiredFacing);
+                flipCooldownTimer = 0.25f;
+                if (rb != null)
+                {
+                    rb.linearVelocity = new Vector2(FacingDirection * patrolSpeed, rb.linearVelocity.y);
+                }
+            }
+        }
+
         private void OnCollisionStay2D(Collision2D collision)
         {
             if (IsDead || CurrentState != CrawlerState.Patrol || flipCooldownTimer > 0f || knockbackLockTimer > 0f) return;
             if (collision == null || collision.collider == null) return;
-            if (collision.collider.CompareTag("Player") || collision.collider.CompareTag("Enemy")) return;
+            if (collision.collider.CompareTag("Player")) return;
+
+            AdCrawlerEnemy otherCrawler = collision.collider.GetComponentInParent<AdCrawlerEnemy>();
+            if (otherCrawler != null && otherCrawler != this && !otherCrawler.IsDead)
+            {
+                float myX = transform.position.x;
+                TurnAwayFrom(otherCrawler.transform.position.x);
+                otherCrawler.TurnAwayFrom(myX);
+                return;
+            }
+
+            if (collision.collider.CompareTag("Enemy")) return;
             if (collision.collider.usedByEffector && collision.collider.GetComponent<PlatformEffector2D>() != null) return;
 
             for (int i = 0; i < collision.contactCount; i++)
@@ -257,6 +334,15 @@ namespace KernelKnight.Combat
 
             while (elapsed < chargeDuration && !IsDead && CurrentState == CrawlerState.Charging)
             {
+                AdCrawlerEnemy blockerCrawler = FindCrawlerAhead();
+                if (blockerCrawler != null)
+                {
+                    blockerCrawler.TurnAwayFrom(transform.position.x);
+                    SetFacing(blockerCrawler.transform.position.x >= transform.position.x ? -1 : 1);
+                    flipCooldownTimer = 0.25f;
+                    break;
+                }
+
                 if (HitWallAhead() || !HasGroundAhead())
                 {
                     break;

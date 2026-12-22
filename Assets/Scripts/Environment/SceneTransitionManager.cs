@@ -10,6 +10,14 @@ namespace KernelKnight.Environment
         private static string pendingSpawnId;
         private static bool isTransitioning;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            instance = null;
+            pendingSpawnId = null;
+            isTransitioning = false;
+        }
+
         [SerializeField] private float fadeOutDuration = 0.22f;
         [SerializeField] private float fadeInDuration = 0.25f;
         [SerializeField] private float postTransitionCooldown = 0.25f;
@@ -60,6 +68,78 @@ namespace KernelKnight.Environment
 
             var mgr = EnsureInstance();
             mgr.StartCoroutine(mgr.TransitionRoutine(sceneName, spawnId));
+        }
+
+        public static void RespawnAtCheckpoint(string sceneName, Vector3 checkpointPosition)
+        {
+            if (isTransitioning || string.IsNullOrEmpty(sceneName)) return;
+
+            var mgr = EnsureInstance();
+            mgr.StartCoroutine(mgr.CheckpointRespawnRoutine(sceneName, checkpointPosition));
+        }
+
+        private IEnumerator CheckpointRespawnRoutine(string sceneName, Vector3 checkpointPosition)
+        {
+            isTransitioning = true;
+            pendingSpawnId = null;
+
+            FreezePlayer(true);
+            Time.timeScale = 1f;
+
+            yield return FadeRoutine(0f, 1f, Mathf.Max(fadeOutDuration, 0.35f));
+
+            GameObject.FindWithTag("Player")?.GetComponent<KernelKnight.Player.PlayerCombatController>()?.CancelActiveCombatForDash();
+            Time.timeScale = 1f;
+
+            AsyncOperation loadOp = SceneManager.LoadSceneAsync(sceneName);
+            if (loadOp == null)
+            {
+                Debug.LogError($"[Kernel Knight] Gagal memuat scene checkpoint '{sceneName}'. Pastikan scene terdaftar di Build Settings!");
+                yield return FadeRoutine(1f, 0f, fadeInDuration);
+                FreezePlayer(false);
+                isTransitioning = false;
+                yield break;
+            }
+
+            while (!loadOp.isDone)
+            {
+                yield return null;
+            }
+
+            yield return null;
+
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                player.transform.position = checkpointPosition;
+                var rb = player.GetComponent<Rigidbody2D>();
+                if (rb != null)
+                {
+                    rb.position = checkpointPosition;
+                    rb.linearVelocity = Vector2.zero;
+                }
+
+                var health = player.GetComponent<KernelKnight.Player.PlayerHealthController>();
+                if (health != null)
+                {
+                    health.RestoreFullHealth();
+                    health.SetRespawnPosition(checkpointPosition);
+                    health.SaveProgress();
+                }
+            }
+
+            var camFollow = FindFirstObjectByType<CameraFollow2D>();
+            if (camFollow != null)
+            {
+                camFollow.SnapToTarget();
+            }
+
+            FreezePlayer(true);
+            yield return FadeRoutine(1f, 0f, Mathf.Max(fadeInDuration, 0.35f));
+            FreezePlayer(false);
+
+            yield return new WaitForSeconds(postTransitionCooldown);
+            isTransitioning = false;
         }
 
         private IEnumerator TransitionRoutine(string sceneName, string spawnId)

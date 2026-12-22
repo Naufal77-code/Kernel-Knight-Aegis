@@ -27,5 +27,8 @@ public class ProfileData
     public Vector3 playerPosition;
     public int currentIntegrity = 5;
     public float currentBuffer;
+    public bool hasCheckpoint;
+    public string checkpointSceneName = string.Empty;
+    public Vector3 checkpointPosition;
     public List<string> defeatedEnemyIds = new List<string>();
 }
