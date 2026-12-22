@@ -168,6 +168,7 @@ namespace KernelKnight.Combat
             currentHealth = Mathf.Max(0f, currentHealth - damage);
 
             TriggerHitFlash();
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.enemyHitSfx, 1.0f, 0.08f);
 
             float effectiveForce = knockbackForce * (1f - Mathf.Clamp01(knockbackResistance));
             if (rb != null && effectiveForce > 0.01f)
@@ -223,6 +224,7 @@ namespace KernelKnight.Combat
 
             transform.localScale = initialScale;
             PlayAnimState("Death", true);
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.enemyDeathSfx, 0.85f, 0.05f);
 
             PlayerHealthController rewardHealth = playerHealth != null
                 ? playerHealth
@@ -238,10 +240,7 @@ namespace KernelKnight.Combat
 
             try
             {
-                if (ProfileSaveSystem.ActiveSlot > 0 && ProfileSaveSystem.Exists(ProfileSaveSystem.ActiveSlot))
-                {
-                    ProfileSaveSystem.RecordEnemyDefeated(persistentEnemyId);
-                }
+                ProfileSaveSystem.RecordEnemyDefeated(persistentEnemyId);
             }
             catch (Exception ex)
             {

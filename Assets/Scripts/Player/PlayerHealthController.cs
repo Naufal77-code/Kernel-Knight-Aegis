@@ -47,6 +47,7 @@ namespace KernelKnight.Player
         public bool IsHealing => isHealing;
         public bool IsDead { get; private set; }
         public float HealProgress => (healChannelDuration > 0f) ? Mathf.Clamp01(healTimer / healChannelDuration) : 0f;
+        public float PlayTimeSeconds => savedPlayTimeSeconds + playSessionSeconds;
 
         // Events for HUD / Audio / VFX
         public event Action<int, int> OnHealthChanged;
@@ -62,14 +63,17 @@ namespace KernelKnight.Player
         private Rigidbody2D playerRigidbody;
 
         private bool isHealing;
+        private bool isRespawning;
         private float healTimer;
         private float autoSaveTimer;
+        private float savedPlayTimeSeconds;
         private float playSessionSeconds;
         private Vector3 initialSceneSpawnPosition;
         private Coroutine iFrameRoutine;
         private Coroutine tempInvulnRoutine;
         private Coroutine hurtAnimRoutine;
         private Coroutine deathRespawnRoutine;
+        private IntegrityHud integrityHud;
 
         private static readonly int IsHealingHash = Animator.StringToHash("IsHealing");
         private static readonly int HealStateHash = Animator.StringToHash("Heal");
@@ -107,6 +111,9 @@ namespace KernelKnight.Player
             if (activeSlot > 0 && ProfileSaveSystem.Exists(activeSlot))
             {
                 ProfileData profile = ProfileSaveSystem.Load(activeSlot);
+                if (profile != null)
+                    savedPlayTimeSeconds = Mathf.Max(0f, profile.playTimeSeconds);
+
                 if (profile != null && profile.hasGameplayState)
                 {
                     string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
@@ -142,6 +149,9 @@ namespace KernelKnight.Player
             {
                 SaveProgress();
             }
+
+            integrityHud = gameObject.AddComponent<IntegrityHud>();
+            integrityHud.Initialize(this);
         }
 
         private void OnEnable()
@@ -151,7 +161,7 @@ namespace KernelKnight.Player
 
         private void OnDisable()
         {
-            if (!IsDead && Application.isPlaying && !KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
+            if (!IsDead && !isRespawning && Application.isPlaying && !KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
             {
                 SaveProgress();
             }
@@ -177,18 +187,26 @@ namespace KernelKnight.Player
             {
                 bool respawnPressed = false;
                 bool mainMenuPressed = false;
-#if ENABLE_INPUT_SYSTEM
-                if (UnityEngine.InputSystem.Keyboard.current != null)
+                if (inputHandler != null)
                 {
-                    respawnPressed = IsDead && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame;
-                    mainMenuPressed = UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+                    respawnPressed = IsDead && inputHandler.RespawnPressed;
+                    mainMenuPressed = inputHandler.MenuPressed;
                 }
+                else
+                {
+#if ENABLE_INPUT_SYSTEM
+                    if (UnityEngine.InputSystem.Keyboard.current != null)
+                    {
+                        respawnPressed = IsDead && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame;
+                        mainMenuPressed = UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+                    }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-                respawnPressed = IsDead && Input.GetKeyDown(KeyCode.R);
-                mainMenuPressed = Input.GetKeyDown(KeyCode.Escape);
+                    respawnPressed = IsDead && Input.GetKeyDown(KeyCode.R);
+                    mainMenuPressed = Input.GetKeyDown(KeyCode.Escape);
 #endif
+                }
 
-                if (respawnPressed)
+                if (respawnPressed && !isRespawning)
                 {
                     TriggerCheckpointRespawn();
                     return;
@@ -224,7 +242,7 @@ namespace KernelKnight.Player
             if (IsDead || inputHandler == null || playerController == null) return;
 
 #if ENABLE_INPUT_SYSTEM
-            // Debug shortcut [K]: test damage (down to 0 / Death) + buffer gain quickly in SampleScene
+            // Debug shortcut [K]: test damage (down to 0 / Death) + buffer gain quickly in Room1_AethelCitadel
             if (showDebugHUD && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.kKey.wasPressedThisFrame)
             {
                 if (iFrameRoutine != null)
@@ -271,6 +289,7 @@ namespace KernelKnight.Player
             );
             PlayerPrefs.SetString(LastScenePrefPrefix + activeSlot, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             PlayerPrefs.Save();
+            savedPlayTimeSeconds += playSessionSeconds;
             playSessionSeconds = 0f;
         }
 
@@ -321,6 +340,7 @@ namespace KernelKnight.Player
                             animator.Play(HealStateHash, 0, 0f);
                         }
                     }
+                    AudioManager.Instance?.PlayLoopSfx(AudioManager.Instance.healChannelSfx, 0.40f);
                 }
 
                 healTimer += Time.deltaTime;
@@ -343,6 +363,7 @@ namespace KernelKnight.Player
 
             OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
             OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.healCompleteSfx, 0.75f);
 
             Debug.Log($"<color=green><b>[PATCHING COMPLETE]</b> Integrity: {currentIntegrity}/{maxIntegrity} | Buffer: {currentBuffer:F0}/{maxBuffer:F0}</color>");
 
@@ -360,6 +381,7 @@ namespace KernelKnight.Player
 
             isHealing = false;
             healTimer = 0f;
+            AudioManager.Instance?.StopLoopSfx(AudioManager.Instance.healChannelSfx);
             if (playerController != null) playerController.SetMovementHalted(false);
             if (animator != null) animator.SetBool(IsHealingHash, false);
         }
@@ -386,6 +408,7 @@ namespace KernelKnight.Player
                 return;
             }
 
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitHurtSfx, 1.05f);
             TriggerHurtAnimation();
 
             if (combatController != null)
@@ -463,6 +486,8 @@ namespace KernelKnight.Player
                 }
             }
 
+            AudioManager.Instance?.StopLoopSfx();
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitDeathSfx, 1.0f);
             OnPlayerDied?.Invoke();
             Debug.Log("<color=red><b>[BIT DEFEATED]</b> Integrity reached 0!</color>");
 
@@ -485,7 +510,8 @@ namespace KernelKnight.Player
 
         public void TriggerCheckpointRespawn()
         {
-            if (KernelKnight.Environment.SceneTransitionManager.IsTransitioning) return;
+            if (isRespawning || KernelKnight.Environment.SceneTransitionManager.IsTransitioning) return;
+            isRespawning = true;
 
             if (deathRespawnRoutine != null)
             {
@@ -640,6 +666,7 @@ namespace KernelKnight.Player
                 return true;
             }
 
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitHurtSfx, 1.05f);
             TriggerHurtAnimation();
             if (combatController != null) combatController.TriggerHitStop(hitStopDuration);
 
@@ -700,7 +727,7 @@ namespace KernelKnight.Player
 
         private void OnGUI()
         {
-            if (!showDebugHUD) return;
+            if (!showDebugHUD || integrityHud != null) return;
 
             GUIStyle boxStyle = new GUIStyle(GUI.skin.box)
             {
@@ -732,7 +759,7 @@ namespace KernelKnight.Player
             }
             else if (IsDead)
             {
-                GUILayout.Label("<color=red><b>[DEFEATED]</b></color> <color=#55EEFF>Returning to Checkpoint... [R] Now</color>");
+                GUILayout.Label("<color=red><b>[DEFEATED]</b></color> <color=#55EEFF>Returning to Checkpoint... [R / A / Start] Now | [Esc / Select] Main Menu</color>");
             }
             else
             {

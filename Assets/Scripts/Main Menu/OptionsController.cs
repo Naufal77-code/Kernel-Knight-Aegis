@@ -125,10 +125,10 @@ public class OptionsController : MonoBehaviour
 
         CreateSectionLabel(
             "KeyboardControls",
-            "KEYBOARD / MOUSE\nMOVE  A/D or Arrows\nJUMP  Space\nATTACK  J/X/Z or Click\nDASH  Shift\nPARRY  F\nHEAL  E/Q",
-            new Vector2(0f, -196f),
-            17f,
-            new Vector2(460f, 150f));
+            "MOVE  W/A/S/D or Arrows\nJUMP  Space\nATTACK  J/X/Z/Enter or Click\nDASH  Shift\nPARRY  F\nHEAL  E/Q\nSUPER JUMP  C / Down + Space\nRESPAWN  R (after defeat)\nMAIN MENU  Esc",
+            new Vector2(0f, -205f),
+            15f,
+            new Vector2(470f, 180f));
     }
 
     private void SetMusicVolume(float volume)

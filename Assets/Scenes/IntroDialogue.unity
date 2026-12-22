@@ -2350,7 +2350,7 @@ GameObject:
   - component: {fileID: 2034576001}
   - component: {fileID: 2007796877}
   m_Layer: 0
-  m_Name: Transition_ToSampleScene
+  m_Name: Transition_ToRoom1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2368,7 +2368,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77dbfec45041663479e872af24cde07f, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Environment.RoomTransitionTrigger
-  targetSceneName: SampleScene
+  targetSceneName: Room1_AethelCitadel
   targetSpawnId: IntroStart
 --- !u!61 &2007796877
 BoxCollider2D:
@@ -2782,7 +2782,7 @@ GameObject:
   - component: {fileID: 2034576011}
   - component: {fileID: 2034576012}
   m_Layer: 0
-  m_Name: Spawn_FromSampleScene
+  m_Name: Spawn_FromRoom1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2815,7 +2815,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b8e5e7ada0f04e459ddc2c9ee239d91, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Environment.RoomSpawnPoint
-  spawnId: FromSampleScene
+  spawnId: FromRoom1
   facingDirection: -1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

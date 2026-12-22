@@ -12,7 +12,7 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_HilmiCavernSampleScene_V44";
+        private const string PrefKey = "KernelKnight_HilmiCavernDevelopMerge_V45";
         private const string ShowPlatformColorsPrefKey = "KernelKnight_ShowPlatformColors";
         private const string PlatformOverlayAssetPath = "Assets/Art/VFX/PlatformOverlayBox.png";
         private static Sprite cachedPlatformOverlaySprite;
@@ -20,13 +20,13 @@ namespace KernelKnight.Editor
         private const string MainMenuScenePath = "Assets/Scenes/MainMenu.unity";
         private const string SelectProfileScenePath = "Assets/Scenes/SelectProfile.unity";
         private const string IntroDialogueScenePath = "Assets/Scenes/IntroDialogue.unity";
-        private const string Room1ScenePath = "Assets/Scenes/SampleScene.unity";
+        private const string Room1ScenePath = "Assets/Scenes/Room1_AethelCitadel.unity";
         private const string Cavern1ScenePath = "Assets/Scenes/Cavern1_Ethereal.unity";
         private const string Cavern2ScenePath = "Assets/Scenes/Cavern2_GothicArena.unity";
         private const string Room2ScenePath = "Assets/Scenes/Room2.unity";
         private const string Room3ScenePath = "Assets/Scenes/Room3_Underground.unity";
         private const string Room4ScenePath = "Assets/Scenes/Room4_DeepUnderground.unity";
-        private const string Room1SceneName = "SampleScene";
+        private const string Room1SceneName = "Room1_AethelCitadel";
         private const string Cavern1SceneName = "Cavern1_Ethereal";
         private const string Cavern2SceneName = "Cavern2_GothicArena";
         private const string Room2SceneName = "Room2";
@@ -78,7 +78,7 @@ namespace KernelKnight.Editor
             "Assets/Scenes/Room6_CoreSanctum.unity"
         };
 
-        // Room 1 (SampleScene): 1024x512 @ 100 PPU -> 26.52 x 13.26
+        // Room 1 (Room1_AethelCitadel): 1024x512 @ 100 PPU -> 26.52 x 13.26
         private const float Room1Scale = 2.5898438f;
         private const float Room1HalfWidth = 13.26f;
         private const float Room1HalfHeight = 6.63f;
@@ -343,7 +343,7 @@ namespace KernelKnight.Editor
             ObstacleSpritePack obstacleSprites = EnsureObstacleSprites();
             cachedPlatformOverlaySprite = LoadObstacleArtSprite(PlatformOverlayAssetPath);
 
-            // 1. Build SampleScene (Room 1) using Hilmi's 4-panel MapBolong (right -> Room2, drop hole -> Cavern1_Ethereal)
+            // 1. Build Room1_AethelCitadel (Room 1) using Hilmi's 4-panel MapBolong (right -> Room2, drop hole -> Cavern1_Ethereal)
             var room1Scene = EditorSceneManager.OpenScene(Room1ScenePath, OpenSceneMode.Single);
             ConfigureRoom1Scene(mapBolongSprites);
             EditorSceneManager.MarkSceneDirty(room1Scene);
@@ -358,7 +358,7 @@ namespace KernelKnight.Editor
                 }
             }
 
-            // 3. Clone canonical SampleScene into all connected gameplay scenes so Bit & Camera stay consistent everywhere
+            // 3. Clone canonical Room1_AethelCitadel into all connected gameplay scenes so Bit & Camera stay consistent everywhere
             EditorSceneManager.SaveScene(room1Scene, Cavern1ScenePath, saveAsCopy: true);
             EditorSceneManager.SaveScene(room1Scene, Cavern2ScenePath, saveAsCopy: true);
             EditorSceneManager.SaveScene(room1Scene, Room2ScenePath, saveAsCopy: true);
@@ -396,7 +396,7 @@ namespace KernelKnight.Editor
             EditorSceneManager.MarkSceneDirty(room4Scene);
             EditorSceneManager.SaveScene(room4Scene);
 
-            // 7. Register all 9 scenes in Build Settings and return to SampleScene so Hilmi's new Room 1 is immediately visible!
+            // 7. Register all 9 scenes in Build Settings and return to Room1_AethelCitadel so Hilmi's Room 1 is immediately visible!
             RegisterScenesInBuildSettings(new[]
             {
                 MainMenuScenePath,
@@ -412,7 +412,7 @@ namespace KernelKnight.Editor
             EditorSceneManager.OpenScene(Room1ScenePath, OpenSceneMode.Single);
             AssetDatabase.SaveAssets();
 
-            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES V44! SampleScene sekarang memakai MapBolong (Hilmi) + Cavern1_Ethereal + Cavern2_GothicArena terhubung penuh ke Room2..Room4!</color>");
+            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES V45! Room1_AethelCitadel memakai MapBolong (Hilmi) + Cavern1_Ethereal + Cavern2_GothicArena + sinkron penuh dengan update develop (Audio, HUD, Room2..Room4)!</color>");
             return true;
         }
 
@@ -475,6 +475,18 @@ namespace KernelKnight.Editor
                 Room2SceneName,
                 "FromLeft"
             );
+            // Left entrance from IntroDialogue + optional walk-back trigger
+            Vector3 room1IntroSpawnPos = new Vector3(MapBolongTotalWidth * 0.12f, floorTopY + 0.15f, 0f);
+            EnsureSpawnPoint(transitions, "Spawn_IntroStart", room1IntroSpawnPos, facingDirection: 1);
+            EnsureTransitionTrigger(
+                transitions,
+                "Transition_ToIntroDialogue",
+                new Vector3(0.35f, 0f, 0f),
+                new Vector2(0.9f, ZoneHeight + 1f),
+                "IntroDialogue",
+                "FromRoom1"
+            );
+
             EnsureSpawnPoint(transitions, "Spawn_FromRight", new Vector3(MapBolongTotalWidth - 2.6f, floorTopY + 0.15f, 0f), facingDirection: -1);
 
             // Dropping down the cracked floor hole -> Cavern1_Ethereal
@@ -488,6 +500,15 @@ namespace KernelKnight.Editor
                 "FromTop"
             );
             EnsureSpawnPoint(transitions, "Spawn_FromCavern", new Vector3(MapBolongTotalWidth * 0.25f, floorTopY + 0.15f, 0f), facingDirection: 1);
+
+            // Deep safety net well below Transition_ToCavern1 so Bit can never fall into infinite void
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3(MapBolongTotalWidth * 0.5f, -12.5f, 0f),
+                new Vector2(MapBolongTotalWidth + 12f, 2.5f),
+                room1IntroSpawnPos
+            );
 
             GameObject bit = FindPlayerObject();
             if (bit != null)
@@ -575,7 +596,7 @@ namespace KernelKnight.Editor
             Transform transitions = GetOrCreateChild(arena.transform, "RoomTransitions");
             EnsureInvisibleCollider(transitions, "Cavern1_WallLeft", new Vector3(-0.3f, 0f, 0f), new Vector2(0.6f, ZoneHeight + 2f));
 
-            // Ceiling split around the waterfall / entry opening (x: 16.60 .. 22.80) so Super Charge Jump launches back to SampleScene!
+            // Ceiling split around the waterfall / entry opening (x: 16.60 .. 22.80) so Super Charge Jump launches back to Room1_AethelCitadel!
             float shaftCenterX = 19.70f;
             float leftCeilEnd = 16.60f;
             float rightCeilStart = 22.80f;
@@ -938,6 +959,41 @@ namespace KernelKnight.Editor
             Vector3 fromLowerSpawnPos = new Vector3(p3MinX + (0.44f * AegisPanelWidth), ZoneMapY(0.715f) + 0.15f, 0f);
             EnsureSpawnPoint(transitions, "Spawn_FromLower", fromLowerSpawnPos, facingDirection: 1);
 
+            // Safety nets: full bottom net below Transition_ToLower + left/right quick-respawn nets outside chasmCenterX +- 4.0f
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3((totalMinX + totalMaxX) * 0.5f, -12.5f, 0f),
+                new Vector2((totalMaxX - totalMinX) + 12f, 2.5f),
+                startSpawnPos
+            );
+
+            float leftNetMinX = totalMinX - 6f;
+            float leftNetMaxX = chasmCenterX - 4.0f;
+            if (leftNetMaxX > leftNetMinX)
+            {
+                EnsureChasmRespawnTrigger(
+                    transitions,
+                    "ChasmRespawn_Left",
+                    new Vector3((leftNetMinX + leftNetMaxX) * 0.5f, -9.5f, 0f),
+                    new Vector2(leftNetMaxX - leftNetMinX, 2.0f),
+                    startSpawnPos
+                );
+            }
+
+            float rightNetMinX = chasmCenterX + 4.0f;
+            float rightNetMaxX = totalMaxX + 6f;
+            if (rightNetMaxX > rightNetMinX)
+            {
+                EnsureChasmRespawnTrigger(
+                    transitions,
+                    "ChasmRespawn_Right",
+                    new Vector3((rightNetMinX + rightNetMaxX) * 0.5f, -9.5f, 0f),
+                    new Vector2(rightNetMaxX - rightNetMinX, 2.0f),
+                    startSpawnPos
+                );
+            }
+
             GameObject bit = FindPlayerObject();
             if (bit != null)
             {
@@ -1188,6 +1244,13 @@ namespace KernelKnight.Editor
 
             EditorUtility.SetDirty(uObstacles);
 
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3((lowerMinX + lowerMaxX) * 0.5f, -12.5f, 0f),
+                new Vector2((lowerMaxX - lowerMinX) + 12f, 2.5f),
+                new Vector3(skylightCenterX, floorTopY + 0.15f, 0f)
+            );
             GameObject bit = FindPlayerObject();
             if (bit != null)
             {
@@ -1435,6 +1498,13 @@ namespace KernelKnight.Editor
 
             EditorUtility.SetDirty(dObstacles);
 
+            EnsureChasmRespawnTrigger(
+                transitions,
+                "ChasmRespawn_Bottom",
+                new Vector3((p0MinX + totalMaxX) * 0.5f, -18.5f, 0f),
+                new Vector2((totalMaxX - p0MinX) + 12f, 2.5f),
+                new Vector3(shaftCenterX, corrFloorTopY + 0.15f, 0f)
+            );
             GameObject bit = FindPlayerObject();
             if (bit != null)
             {

@@ -321,6 +321,7 @@ namespace KernelKnight.Combat
             }
 
             PlayAnimState("Telegraph", true);
+            AudioManager.Instance?.PlaySfxAtWorldPosition(AudioManager.Instance.enemyTelegraphSfx, transform.position, 14f, 0.45f, 0.06f);
             yield return new WaitForSeconds(telegraphDuration);
 
             if (IsDead) yield break;

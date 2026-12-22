@@ -66,12 +66,16 @@ namespace KernelKnight.Player
         public bool IsInvulnerableDuringDash => isInvulnerableDuringDash;
         public bool IsMovementLocked => knockbackTimer > 0f || isMovementHalted || IsChargingSuperJump;
         public int FacingDirection { get; private set; } = 1; // 1 = right, -1 = left
+        public Vector3 LastSafeGroundPosition { get; private set; }
+        public bool HasSafeGroundPosition { get; private set; }
 
         private bool canDash = true;
         private bool hasAirDashed = false;
         private float coyoteCounter;
         private float jumpBufferCounter;
         private bool isHoldingJump;
+        private bool hasInitializedGroundState;
+        private float airborneTime;
         private float jumpHoldCounter;
         private bool jumpStartedThisFrame;
         private float knockbackTimer;
@@ -82,6 +86,7 @@ namespace KernelKnight.Player
         private Coroutine dashCooldownRoutine;
         private Coroutine activeSuperJumpRoutine;
         private readonly RaycastHit2D[] ceilingHitBuffer = new RaycastHit2D[6];
+        private readonly RaycastHit2D[] safeGroundHitBuffer = new RaycastHit2D[4];
 
         // Animator Hashes
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
@@ -92,6 +97,10 @@ namespace KernelKnight.Player
 
         private void Awake()
         {
+            // A room can be opened directly in the editor without passing
+            // through MainMenu, so initialize audio before the first player SFX.
+            AudioManager.EnsureInstanceAndLoadClips();
+
             rb = GetComponent<Rigidbody2D>();
             spriteRenderer = GetComponent<SpriteRenderer>();
             animator = GetComponent<Animator>();
@@ -100,6 +109,8 @@ namespace KernelKnight.Player
             combatController = GetComponent<PlayerCombatController>();
             bodyCollider = GetComponent<Collider2D>();
             baseLocalScale = transform.localScale;
+            LastSafeGroundPosition = transform.position;
+            HasSafeGroundPosition = false;
 
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -175,7 +186,30 @@ namespace KernelKnight.Player
 
             if (IsDashing) return;
 
+            bool prevGrounded = IsGrounded;
             CheckGround();
+            if (!hasInitializedGroundState)
+            {
+                hasInitializedGroundState = true;
+                airborneTime = 0f;
+            }
+            else if (!IsGrounded)
+            {
+                airborneTime += Time.deltaTime;
+            }
+            else
+            {
+                if (!prevGrounded && airborneTime >= 0.12f)
+                {
+                    AudioManager.Instance?.PlaySfx(AudioManager.Instance.landSfx, 0.35f, 0.06f);
+                }
+                airborneTime = 0f;
+            }
+
+            if (IsGrounded && !IsDashing && !IsChargingSuperJump && !IsSuperJumping && (healthController == null || !healthController.IsDead))
+            {
+                TryRecordSafeGroundPosition();
+            }
 
             // Super Charge Jump active launch (can cancel early into Air Dash!)
             if (IsSuperJumping)
@@ -217,6 +251,7 @@ namespace KernelKnight.Player
                     jumpBufferCounter = 0f;
                     combatController?.CancelActiveCombatForDash();
                     healthController?.CancelHealing();
+                    AudioManager.Instance?.PlayLoopSfx(AudioManager.Instance.superJumpChargeSfx, 0.35f);
                 }
 
                 superJumpChargeTimer += Time.deltaTime;
@@ -239,6 +274,7 @@ namespace KernelKnight.Player
                 {
                     IsChargingSuperJump = false;
                     superJumpChargeTimer = 0f;
+                    AudioManager.Instance?.StopLoopSfx(AudioManager.Instance.superJumpChargeSfx);
                     if (activeSuperJumpRoutine != null) StopCoroutine(activeSuperJumpRoutine);
                     activeSuperJumpRoutine = StartCoroutine(PerformSuperJumpRoutine());
                     return;
@@ -396,6 +432,7 @@ namespace KernelKnight.Player
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.jumpSfx, 0.45f, 0.05f);
         }
 
         private void ApplyHorizontalMovement()
@@ -455,6 +492,41 @@ namespace KernelKnight.Player
             rb.linearVelocity = velocity;
         }
 
+        public void SetSafeGroundPosition(Vector3 pos)
+        {
+            LastSafeGroundPosition = pos;
+            HasSafeGroundPosition = true;
+        }
+
+        private void TryRecordSafeGroundPosition()
+        {
+            if (bodyCollider == null) return;
+
+            Bounds b = bodyCollider.bounds;
+            LayerMask mask = (groundLayer.value != 0) ? groundLayer : (LayerMask)~0;
+            mask &= ~LayerMask.GetMask("Ignore Raycast", "Player", "Enemy");
+
+            var filter = new ContactFilter2D
+            {
+                useLayerMask = true,
+                layerMask = mask,
+                useTriggers = false
+            };
+
+            float castDist = b.extents.y + 0.35f;
+            int hitCount = Physics2D.Raycast(b.center, Vector2.down, filter, safeGroundHitBuffer, castDist);
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider2D hitCol = safeGroundHitBuffer[i].collider;
+                if (hitCol == null || hitCol.isTrigger) continue;
+                if (hitCol.gameObject == gameObject || hitCol.transform.IsChildOf(transform)) continue;
+
+                LastSafeGroundPosition = transform.position;
+                HasSafeGroundPosition = true;
+                return;
+            }
+        }
+
         public void SetFacingDirection(int direction)
         {
             FacingDirection = direction >= 0 ? 1 : -1;
@@ -494,6 +566,7 @@ namespace KernelKnight.Player
             }
 
             if (animator != null) animator.SetBool(IsDashingHash, true);
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.dashSfx, 0.60f, 0.05f);
 
             try
             {
@@ -549,6 +622,10 @@ namespace KernelKnight.Player
 
         private void CancelSuperJumpCharge()
         {
+            if (IsChargingSuperJump)
+            {
+                AudioManager.Instance?.StopLoopSfx(AudioManager.Instance.superJumpChargeSfx);
+            }
             IsChargingSuperJump = false;
             superJumpChargeTimer = 0f;
             RestoreSuperJumpVisuals();
@@ -556,6 +633,10 @@ namespace KernelKnight.Player
 
         public void CancelSuperJump()
         {
+            if (IsChargingSuperJump)
+            {
+                AudioManager.Instance?.StopLoopSfx(AudioManager.Instance.superJumpChargeSfx);
+            }
             IsChargingSuperJump = false;
             superJumpChargeTimer = 0f;
 
@@ -611,6 +692,8 @@ namespace KernelKnight.Player
                 rb.gravityScale = 0f;
                 rb.linearVelocity = new Vector2(0f, superJumpLaunchSpeed);
             }
+
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.superJumpLaunchSfx, 0.65f);
 
             float elapsed = 0f;
             float afterimageTimer = 0f;

@@ -6,9 +6,12 @@ using UnityEngine.SceneManagement;
 
 public static class ProfileSaveSystem
 {
+    public static event Action<int> DefeatedEnemyCountChanged;
+
     public const int SlotCount = 3;
     private const string ActiveSlotKey = "ActiveProfileSlot";
     private const string LegacySaveKey = "KernelKnightAegis.Save.v1";
+    private const string UnprofiledEnemyKeyPrefix = "KernelKnightAegis.DefeatedEnemy.Unprofiled.";
 
     private static bool runtimeHasCheckpoint;
     private static string runtimeCheckpointScene = string.Empty;
@@ -99,6 +102,11 @@ public static class ProfileSaveSystem
         if (data.defeatedEnemyIds == null)
             data.defeatedEnemyIds = new List<string>();
 
+        if (string.Equals(data.lastSceneName, "SampleScene", StringComparison.OrdinalIgnoreCase))
+        {
+            data.lastSceneName = "Room1_AethelCitadel";
+        }
+
         string resolvedLocation = !string.IsNullOrWhiteSpace(data.lastSceneName)
             ? GetLocationForScene(data.lastSceneName)
             : null;
@@ -131,6 +139,8 @@ public static class ProfileSaveSystem
         ProfileData data = new ProfileData
         {
             slotId = slotId,
+            createdUtcTicks = DateTime.UtcNow.Ticks,
+            lastPlayedUtcTicks = DateTime.UtcNow.Ticks,
             progress = 0,
             totalSkull = 0,
             crystals = 0,
@@ -138,7 +148,7 @@ public static class ProfileSaveSystem
             lastLocation = "UNKNOWN",
             isCompleted = false,
             hasGameplayState = false,
-            lastSceneName = "SampleScene",
+            lastSceneName = "Room1_AethelCitadel",
             playerPosition = Vector3.zero,
             currentIntegrity = 5,
             currentBuffer = 0f,
@@ -171,6 +181,7 @@ public static class ProfileSaveSystem
         data.currentIntegrity = currentIntegrity;
         data.currentBuffer = currentBuffer;
         data.playTimeSeconds += Mathf.Max(0f, elapsedSeconds);
+        data.lastPlayedUtcTicks = DateTime.UtcNow.Ticks;
         string currentLocation = GetLocationForScene(activeSceneName);
         if (currentLocation != null)
             data.lastLocation = currentLocation;
@@ -239,7 +250,7 @@ public static class ProfileSaveSystem
 
         int slotId = ActiveSlot;
         if (slotId == 0 || !Exists(slotId))
-            return false;
+            return PlayerPrefs.GetInt(GetUnprofiledEnemyKey(enemyId), 0) == 1;
 
         ProfileData profile = Load(slotId);
         return profile != null && profile.defeatedEnemyIds.Contains(enemyId);
@@ -250,6 +261,18 @@ public static class ProfileSaveSystem
         if (string.IsNullOrWhiteSpace(enemyId))
             throw new ArgumentException("Enemy ID cannot be null or whitespace.", nameof(enemyId));
 
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+        {
+            string key = GetUnprofiledEnemyKey(enemyId);
+            if (PlayerPrefs.GetInt(key, 0) == 1)
+                return false;
+
+            PlayerPrefs.SetInt(key, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
         ProfileData profile = LoadActiveProfile();
         if (profile.defeatedEnemyIds.Contains(enemyId))
             return false;
@@ -257,7 +280,23 @@ public static class ProfileSaveSystem
         profile.defeatedEnemyIds.Add(enemyId);
         profile.progress++;
         Save(profile);
+        DefeatedEnemyCountChanged?.Invoke(profile.progress);
         return true;
+    }
+
+    private static string GetUnprofiledEnemyKey(string enemyId)
+    {
+        return UnprofiledEnemyKeyPrefix + enemyId;
+    }
+
+    public static int GetDefeatedEnemyCount()
+    {
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return 0;
+
+        ProfileData profile = Load(slotId);
+        return profile != null ? profile.progress : 0;
     }
 
     public static void SetProgressTarget(int target)
@@ -267,6 +306,19 @@ public static class ProfileSaveSystem
 
         ProfileData profile = LoadActiveProfile();
         profile.totalSkull = target;
+        Save(profile);
+    }
+
+    public static void MarkPlayed(int slotId)
+    {
+        ProfileData profile = Load(slotId);
+        if (profile == null)
+            throw new InvalidOperationException($"Cannot mark profile as played: profile slot {slotId} is empty.");
+
+        long now = DateTime.UtcNow.Ticks;
+        if (profile.createdUtcTicks <= 0L)
+            profile.createdUtcTicks = now;
+        profile.lastPlayedUtcTicks = now;
         Save(profile);
     }
 
@@ -395,6 +447,7 @@ public static class ProfileSaveSystem
 
         return normalizedName switch
         {
+            "room1aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
             "samplescene" => GetLocationName(AegisLocation.AethelCitadel),
             "aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
             "cavern1ethereal" => "ETHEREAL CAVERN",

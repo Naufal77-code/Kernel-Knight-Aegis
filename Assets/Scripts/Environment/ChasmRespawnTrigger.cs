@@ -14,6 +14,9 @@ namespace KernelKnight.Environment
         [Tooltip("Posisi aman default (atau sisi kiri) tempat Bit kembali jika jatuh ke jurang")]
         [SerializeField] private Vector3 safeRespawnPosition = new Vector3(33.8f, -5.25f, 0f);
 
+        [Tooltip("Prioritaskan posisi pijak aman terakhir sebelum jatuh ke jurang (saat tidak memakai side-aware respawn)")]
+        [SerializeField] private bool preferLastSafeGroundPosition = true;
+
         [Tooltip("Opsional: posisi aman sisi kanan untuk jembatan putus dua arah")]
         [SerializeField] private bool useSideAwareRespawn = false;
         [SerializeField] private Vector3 rightSafeRespawnPosition;
@@ -81,27 +84,38 @@ namespace KernelKnight.Environment
         {
             if (Time.time < nextAllowedTriggerTime) return;
             if (SceneTransitionManager.IsTransitioning) return;
-            if (other == null || !other.CompareTag("Player")) return;
+            if (other == null) return;
 
             var health = other.GetComponentInParent<PlayerHealthController>();
-            if (health != null && health.IsDead) return;
+            if (!other.CompareTag("Player") && health == null) return;
+            if (health == null || health.IsDead) return;
 
             nextAllowedTriggerTime = Time.time + retriggerCooldown;
 
+            Transform playerRoot = health.transform;
             var playerCtrl = other.GetComponentInParent<PlayerController>();
             var combat = other.GetComponentInParent<PlayerCombatController>();
-            Transform playerRoot = (health != null) ? health.transform : other.transform;
             var rb = playerRoot.GetComponent<Rigidbody2D>();
             if (rb == null) rb = other.GetComponentInParent<Rigidbody2D>();
 
             playerCtrl?.CancelDash();
             playerCtrl?.CancelSuperJump();
-            health?.CancelHealing();
+            health.CancelHealing();
             combat?.CancelActiveCombatForDash();
 
-            Vector3 targetPos = (useSideAwareRespawn && lastGroundedOnRight)
-                ? rightSafeRespawnPosition
-                : safeRespawnPosition;
+            Vector3 targetPos;
+            if (useSideAwareRespawn)
+            {
+                targetPos = lastGroundedOnRight ? rightSafeRespawnPosition : safeRespawnPosition;
+            }
+            else if (preferLastSafeGroundPosition && playerCtrl != null && playerCtrl.HasSafeGroundPosition)
+            {
+                targetPos = playerCtrl.LastSafeGroundPosition + Vector3.up * 0.15f;
+            }
+            else
+            {
+                targetPos = safeRespawnPosition;
+            }
 
             playerRoot.position = targetPos;
             if (rb != null)
@@ -110,7 +124,12 @@ namespace KernelKnight.Environment
                 rb.linearVelocity = Vector2.zero;
             }
 
-            health?.TakeHazardDamage(hazardDamage);
+            var camFollow = FindFirstObjectByType<CameraFollow2D>();
+            if (camFollow != null)
+            {
+                camFollow.SnapToTarget();
+            }
+            health.TakeHazardDamage(hazardDamage);
         }
 
         private void OnDrawGizmos()

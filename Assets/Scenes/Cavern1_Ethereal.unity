@@ -2215,7 +2215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77dbfec45041663479e872af24cde07f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Environment.RoomTransitionTrigger
-  targetSceneName: SampleScene
+  targetSceneName: Room1_AethelCitadel
   targetSpawnId: FromCavern
 --- !u!61 &1209769557
 BoxCollider2D:
