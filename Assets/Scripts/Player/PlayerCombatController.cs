@@ -791,7 +791,7 @@ namespace KernelKnight.Player
             }
             finally
             {
-                Time.timeScale = 1f;
+                Time.timeScale = KernelKnight.UI.PauseMenuController.IsPaused ? 0f : 1f;
                 activeHitStopRoutine = null;
             }
         }

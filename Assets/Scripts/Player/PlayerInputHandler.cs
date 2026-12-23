@@ -300,6 +300,13 @@ namespace KernelKnight.Player
             RawHorizontal = 0f;
             RawVertical = 0f;
 
+            // Block gameplay inputs while the Pause/Settings overlay is open (and on the release frame of unpausing)
+            if (KernelKnight.UI.PauseMenuController.IsPaused || KernelKnight.UI.PauseMenuController.WasUnpausedThisFrame)
+            {
+                MoveInput = Vector2.zero;
+                return;
+            }
+
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -374,8 +381,10 @@ namespace KernelKnight.Player
 
             if (mouse != null)
             {
-                // Attack: Left Mouse Button
-                if (mouse.leftButton.wasPressedThisFrame)
+                // Attack: Left Mouse Button (ignore clicks on UI overlays such as Pause button or Dialogue panels)
+                bool pointerOverUi = UnityEngine.EventSystems.EventSystem.current != null &&
+                                     UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+                if (!pointerOverUi && mouse.leftButton.wasPressedThisFrame)
                 {
                     AttackPressed = true;
                     kbmActive = true;

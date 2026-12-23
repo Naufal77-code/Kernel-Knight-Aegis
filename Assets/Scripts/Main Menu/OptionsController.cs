@@ -125,7 +125,7 @@ public class OptionsController : MonoBehaviour
 
         CreateSectionLabel(
             "KeyboardControls",
-            "MOVE  W/A/S/D or Arrows\nJUMP  Space\nATTACK  J/X/Z/Enter or Click\nDASH  Shift\nPARRY  F\nHEAL  E/Q\nSUPER JUMP  C / Down + Space\nRESPAWN  R (after defeat)\nMAIN MENU  Esc",
+            "MOVE  W/A/S/D or Arrows\nJUMP  Space\nATTACK  J/X/Z/Enter or Click\nDASH  Shift\nPARRY  F\nHEAL  E/Q\nSUPER JUMP  C / Down + Space\nRESPAWN  R (after defeat)\nPAUSE / SETTINGS  Esc",
             new Vector2(0f, -205f),
             15f,
             new Vector2(470f, 180f));

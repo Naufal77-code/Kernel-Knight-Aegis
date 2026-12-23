@@ -12,7 +12,7 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_HilmiPrologueToNpcFlow_V46";
+        private const string PrefKey = "KernelKnight_VerticalHolePopSpawns_V47";
         private const string ShowPlatformColorsPrefKey = "KernelKnight_ShowPlatformColors";
         private const string PlatformOverlayAssetPath = "Assets/Art/VFX/PlatformOverlayBox.png";
         private static Sprite cachedPlatformOverlaySprite;
@@ -485,7 +485,7 @@ namespace KernelKnight.Editor
                 Cavern1SceneName,
                 "FromTop"
             );
-            EnsureSpawnPoint(transitions, "Spawn_FromCavern", new Vector3(MapBolongTotalWidth * 0.25f, floorTopY + 0.15f, 0f), facingDirection: 1);
+            EnsureSpawnPoint(transitions, "Spawn_FromCavern", new Vector3(holeCenterX, floorTopY + 0.50f, 0f), facingDirection: 1, launchVelocityY: 16.5f);
 
             // Deep safety net well below Transition_ToCavern1 so Bit can never fall into infinite void
             EnsureChasmRespawnTrigger(
@@ -951,9 +951,9 @@ namespace KernelKnight.Editor
             Vector3 startSpawnPos = new Vector3(totalMinX + 3.0f, ZoneMapY(0.768f) + 0.05f, 0f);
             EnsureSpawnPoint(transitions, "Spawn_FromLeft", startSpawnPos, facingDirection: 1);
 
-            // Safe landing spot beside the chasm lip when climbing back up from Room3_Underground
-            Vector3 fromLowerSpawnPos = new Vector3(p3MinX + (0.44f * AegisPanelWidth), ZoneMapY(0.715f) + 0.15f, 0f);
-            EnsureSpawnPoint(transitions, "Spawn_FromLower", fromLowerSpawnPos, facingDirection: 1);
+            // Emerge directly above the chasm hole when Super Charge Jumping back up from Room3_Underground (pops through one-way bridge!)
+            Vector3 fromLowerSpawnPos = new Vector3(chasmCenterX, ZoneMapY(0.715f) + 0.25f, 0f);
+            EnsureSpawnPoint(transitions, "Spawn_FromLower", fromLowerSpawnPos, facingDirection: 1, launchVelocityY: 14.0f);
 
             // Safety nets: full bottom net below Transition_ToLower + left/right quick-respawn nets outside chasmCenterX +- 4.0f
             EnsureChasmRespawnTrigger(
@@ -1178,8 +1178,8 @@ namespace KernelKnight.Editor
                 "FromTop"
             );
 
-            // Safe landing spot beside Panel 6's trench when climbing back up from Room4_DeepUnderground
-            EnsureSpawnPoint(transitions, "Spawn_FromDeep", new Vector3(trenchMinX - 1.65f, floorTopY + 0.15f, 0f), facingDirection: -1);
+            // Emerge directly above Panel 6's vertical trench when Super Charge Jumping back up from Room4_DeepUnderground
+            EnsureSpawnPoint(transitions, "Spawn_FromDeep", new Vector3(trenchCenterX, floorTopY + 0.25f, 0f), facingDirection: -1, launchVelocityY: 12.0f);
 
             // === LANTAI 2 (UNDERGROUND) ARCHITECTURAL HAZARDS & CHECKPOINT (100% matched to baked map art!) ===
             GameObject uObstacles = new GameObject("Underground_Obstacles");
@@ -1550,8 +1550,8 @@ namespace KernelKnight.Editor
             // Panel 2: Kiri (x: 66.23..83.51, floor topY = -4.68)
             SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_L1_Kiri", new Vector3(75.5f, -4.63f, 0f));
 
-            // Panel 3: Tengah (x: 83.51..100.79, chasm center 95.22; keep Spawn_FromLower at x=91.11 safe)
-            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_L1_ChasmGuard", new Vector3(95.22f, 1.50f, 0f));
+            // Panel 3: Tengah (x: 83.51..100.79, chasm center 95.22; keep SpyMoth high enough above vertical climb-up pop!)
+            SpawnEnemyInstance(root.transform, mothPrefab, "SpyMoth_L1_ChasmGuard", new Vector3(95.22f, 3.10f, 0f));
 
             // Panel 4: Kanan (x: 100.79..118.07; wide crystal pit 0.21..0.78 — AdCrawler patrols NEW floating platform above!)
             SpawnEnemyInstance(root.transform, crawlerPrefab, "AdCrawler_L1_KananFloat", new Vector3(109.4f, ZoneMapY(0.548f) + 0.06f, 0f));
@@ -2852,7 +2852,7 @@ namespace KernelKnight.Editor
             EditorUtility.SetDirty(go);
         }
 
-        private static void EnsureSpawnPoint(Transform parent, string name, Vector3 localPosition, int facingDirection)
+        private static void EnsureSpawnPoint(Transform parent, string name, Vector3 localPosition, int facingDirection, float launchVelocityY = 0f)
         {
             Transform existing = parent.Find(name);
             GameObject go = existing != null ? existing.gameObject : new GameObject(name);
@@ -2862,7 +2862,7 @@ namespace KernelKnight.Editor
             go.transform.localScale = Vector3.one;
 
             var sp = GetOrAddComponent<RoomSpawnPoint>(go);
-            sp.Configure(name.Replace("Spawn_", ""), facingDirection);
+            sp.Configure(name.Replace("Spawn_", ""), facingDirection, launchVelocityY);
 
             EditorUtility.SetDirty(go);
         }

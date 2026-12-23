@@ -184,12 +184,28 @@ namespace KernelKnight.Environment
             yield return null;
 
             // 3. Position Bit at matching RoomSpawnPoint & snap camera
-            PlacePlayerAtPendingSpawn();
+            float launchVelocityY = PlacePlayerAtPendingSpawn();
             FreezePlayer(true);
 
             // 4. Fade back in
             yield return FadeRoutine(1f, 0f, fadeInDuration);
             FreezePlayer(false);
+
+            // Apply upward launch pop when emerging from a vertical hole/shaft below
+            if (launchVelocityY > 0.01f)
+            {
+                GameObject emergedPlayer = GameObject.FindWithTag("Player");
+                if (emergedPlayer != null)
+                {
+                    var emergedRb = emergedPlayer.GetComponent<Rigidbody2D>();
+                    if (emergedRb != null)
+                    {
+                        emergedRb.linearVelocity = new Vector2(0f, launchVelocityY);
+                    }
+                    AudioManager.Instance?.PlaySfx(AudioManager.Instance.superJumpLaunchSfx, 0.50f, 0.04f);
+                }
+            }
+
             pendingSpawnId = null;
 
             // Brief cooldown to prevent instant bounce-back
@@ -197,10 +213,11 @@ namespace KernelKnight.Environment
             isTransitioning = false;
         }
 
-        private void PlacePlayerAtPendingSpawn()
+        private float PlacePlayerAtPendingSpawn()
         {
+            float launchVelocityY = 0f;
             GameObject player = GameObject.FindWithTag("Player");
-            if (player == null) return;
+            if (player == null) return 0f;
 
             if (!string.IsNullOrEmpty(pendingSpawnId))
             {
@@ -209,6 +226,7 @@ namespace KernelKnight.Environment
                 {
                     if (sp != null && sp.SpawnId == pendingSpawnId)
                     {
+                        launchVelocityY = sp.LaunchVelocityY;
                         player.transform.position = sp.transform.position;
 
                         var rb = player.GetComponent<Rigidbody2D>();
@@ -219,13 +237,17 @@ namespace KernelKnight.Environment
                         }
 
                         var spawnHealth = player.GetComponent<KernelKnight.Player.PlayerHealthController>();
-                        spawnHealth?.SetRespawnPosition(sp.transform.position);
+                        if (launchVelocityY <= 0.01f)
+                        {
+                            spawnHealth?.SetRespawnPosition(sp.transform.position);
+                        }
 
                         var playerCtrl = player.GetComponent<KernelKnight.Player.PlayerController>();
                         if (playerCtrl != null)
                         {
                             playerCtrl.SetFacingDirection(sp.FacingDirection);
-                            if (!string.Equals(sp.SpawnId, "FromTop", System.StringComparison.OrdinalIgnoreCase))
+                            if (!string.Equals(sp.SpawnId, "FromTop", System.StringComparison.OrdinalIgnoreCase) &&
+                                launchVelocityY <= 0.01f)
                             {
                                 playerCtrl.SetSafeGroundPosition(sp.transform.position);
                             }
@@ -254,6 +276,8 @@ namespace KernelKnight.Environment
             {
                 health.SaveProgress();
             }
+
+            return launchVelocityY;
         }
 
         private void FreezePlayer(bool freeze)

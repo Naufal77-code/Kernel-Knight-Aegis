@@ -183,14 +183,15 @@ namespace KernelKnight.Player
 
         private void Update()
         {
+            if (KernelKnight.UI.PauseMenuController.IsPaused)
+                return;
+
             if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
             {
                 bool respawnPressed = false;
-                bool mainMenuPressed = false;
                 if (inputHandler != null)
                 {
                     respawnPressed = IsDead && inputHandler.RespawnPressed;
-                    mainMenuPressed = inputHandler.MenuPressed;
                 }
                 else
                 {
@@ -198,11 +199,9 @@ namespace KernelKnight.Player
                     if (UnityEngine.InputSystem.Keyboard.current != null)
                     {
                         respawnPressed = IsDead && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame;
-                        mainMenuPressed = UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
                     }
 #elif ENABLE_LEGACY_INPUT_MANAGER
                     respawnPressed = IsDead && Input.GetKeyDown(KeyCode.R);
-                    mainMenuPressed = Input.GetKeyDown(KeyCode.Escape);
 #endif
                 }
 
@@ -210,20 +209,6 @@ namespace KernelKnight.Player
                 {
                     TriggerCheckpointRespawn();
                     return;
-                }
-
-                if (mainMenuPressed)
-                {
-                    if (!IsDead)
-                    {
-                        SaveProgress();
-                    }
-                    Time.timeScale = 1f;
-                    if (IsSceneInBuildSettings("MainMenu"))
-                    {
-                        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
-                        return;
-                    }
                 }
             }
 
