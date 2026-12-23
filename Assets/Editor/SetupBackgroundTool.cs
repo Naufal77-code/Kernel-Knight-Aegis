@@ -12,7 +12,7 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_HilmiCavernDevelopMerge_V45";
+        private const string PrefKey = "KernelKnight_HilmiPrologueToNpcFlow_V46";
         private const string ShowPlatformColorsPrefKey = "KernelKnight_ShowPlatformColors";
         private const string PlatformOverlayAssetPath = "Assets/Art/VFX/PlatformOverlayBox.png";
         private static Sprite cachedPlatformOverlaySprite;
@@ -26,6 +26,7 @@ namespace KernelKnight.Editor
         private const string Room2ScenePath = "Assets/Scenes/Room2.unity";
         private const string Room3ScenePath = "Assets/Scenes/Room3_Underground.unity";
         private const string Room4ScenePath = "Assets/Scenes/Room4_DeepUnderground.unity";
+        private const string IntroDialogueSceneName = "IntroDialogue";
         private const string Room1SceneName = "Room1_AethelCitadel";
         private const string Cavern1SceneName = "Cavern1_Ethereal";
         private const string Cavern2SceneName = "Cavern2_GothicArena";
@@ -343,7 +344,7 @@ namespace KernelKnight.Editor
             ObstacleSpritePack obstacleSprites = EnsureObstacleSprites();
             cachedPlatformOverlaySprite = LoadObstacleArtSprite(PlatformOverlayAssetPath);
 
-            // 1. Build Room1_AethelCitadel (Room 1) using Hilmi's 4-panel MapBolong (right -> Room2, drop hole -> Cavern1_Ethereal)
+            // 1. Build Room1_AethelCitadel (Prologue Start) using Hilmi's 4-panel MapBolong (closed right wall -> must drop down hole to Cavern1_Ethereal!)
             var room1Scene = EditorSceneManager.OpenScene(Room1ScenePath, OpenSceneMode.Single);
             ConfigureRoom1Scene(mapBolongSprites);
             EditorSceneManager.MarkSceneDirty(room1Scene);
@@ -372,11 +373,14 @@ namespace KernelKnight.Editor
             EditorSceneManager.MarkSceneDirty(cavern1Scene);
             EditorSceneManager.SaveScene(cavern1Scene);
 
-            // 3c. Open Cavern2_GothicArena.unity (Hilmi's GothicCrystalArena)
+            // 3c. Open Cavern2_GothicArena.unity (Hilmi's GothicCrystalArena -> right exit enters IntroDialogue NPC room!)
             var cavern2Scene = EditorSceneManager.OpenScene(Cavern2ScenePath, OpenSceneMode.Single);
             ConfigureCavern2GothicArenaScene(gothicArenaSprites);
             EditorSceneManager.MarkSceneDirty(cavern2Scene);
             EditorSceneManager.SaveScene(cavern2Scene);
+
+            // 3d. Rebuild IntroDialogue.unity (Cathedral Old Admin NPC bridging Cavern2_GothicArena <-> Room2)
+            global::IntroDialogueSceneBuilder.BuildIntroDialogueSceneAsset();
 
             // 4. Open Room2.unity and assemble the 7-panel 100% seamless Upper Citadel panorama + obstacles & checkpoints
             var room2Scene = EditorSceneManager.OpenScene(Room2ScenePath, OpenSceneMode.Single);
@@ -396,15 +400,15 @@ namespace KernelKnight.Editor
             EditorSceneManager.MarkSceneDirty(room4Scene);
             EditorSceneManager.SaveScene(room4Scene);
 
-            // 7. Register all 9 scenes in Build Settings and return to Room1_AethelCitadel so Hilmi's Room 1 is immediately visible!
+            // 7. Register all 9 scenes in chronological progression order and return to Room1_AethelCitadel!
             RegisterScenesInBuildSettings(new[]
             {
                 MainMenuScenePath,
                 SelectProfileScenePath,
-                IntroDialogueScenePath,
                 Room1ScenePath,
                 Cavern1ScenePath,
                 Cavern2ScenePath,
+                IntroDialogueScenePath,
                 Room2ScenePath,
                 Room3ScenePath,
                 Room4ScenePath
@@ -412,7 +416,7 @@ namespace KernelKnight.Editor
             EditorSceneManager.OpenScene(Room1ScenePath, OpenSceneMode.Single);
             AssetDatabase.SaveAssets();
 
-            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES V45! Room1_AethelCitadel memakai MapBolong (Hilmi) + Cavern1_Ethereal + Cavern2_GothicArena + sinkron penuh dengan update develop (Audio, HUD, Room2..Room4)!</color>");
+            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES V46! Alur prolog aktif: New Game -> MapBolong -> Cavern1 -> Cavern2 -> NPC Old Admin (IntroDialogue) -> Room2..Room4!</color>");
             return true;
         }
 
@@ -464,30 +468,12 @@ namespace KernelKnight.Editor
 
             Transform transitions = GetOrCreateChild(arena.transform, "RoomTransitions");
             EnsureInvisibleCollider(transitions, "Room1_WallLeft", new Vector3(-0.3f, 0f, 0f), new Vector2(0.6f, ZoneHeight + 2f));
+            EnsureInvisibleCollider(transitions, "Room1_WallRight", new Vector3(MapBolongTotalWidth + 0.3f, 0f, 0f), new Vector2(0.6f, ZoneHeight + 2f));
             EnsureInvisibleCollider(transitions, "Room1_Ceiling", new Vector3(MapBolongTotalWidth * 0.5f, ZoneHalfHeight + 0.3f, 0f), new Vector2(MapBolongTotalWidth + 2f, 0.6f));
 
-            // Far right exit -> Room2
-            EnsureTransitionTrigger(
-                transitions,
-                "Transition_ToRoom2",
-                new Vector3(MapBolongTotalWidth - 0.35f, 0f, 0f),
-                new Vector2(0.9f, ZoneHeight + 1f),
-                Room2SceneName,
-                "FromLeft"
-            );
-            // Left entrance from IntroDialogue + optional walk-back trigger
+            // Starting spawn on the left colonnade (New Game spawns right here; right wall closed so player drops down hole -> Cavern1 -> Cavern2 -> NPC -> Room2!)
             Vector3 room1IntroSpawnPos = new Vector3(MapBolongTotalWidth * 0.12f, floorTopY + 0.15f, 0f);
             EnsureSpawnPoint(transitions, "Spawn_IntroStart", room1IntroSpawnPos, facingDirection: 1);
-            EnsureTransitionTrigger(
-                transitions,
-                "Transition_ToIntroDialogue",
-                new Vector3(0.35f, 0f, 0f),
-                new Vector2(0.9f, ZoneHeight + 1f),
-                "IntroDialogue",
-                "FromRoom1"
-            );
-
-            EnsureSpawnPoint(transitions, "Spawn_FromRight", new Vector3(MapBolongTotalWidth - 2.6f, floorTopY + 0.15f, 0f), facingDirection: -1);
 
             // Dropping down the cracked floor hole -> Cavern1_Ethereal
             float holeCenterX = MapBolongTotalWidth * 0.375f; // ~19.62
@@ -705,8 +691,18 @@ namespace KernelKnight.Editor
             EditorUtility.SetDirty(platRoot);
 
             Transform transitions = GetOrCreateChild(arena.transform, "RoomTransitions");
-            EnsureInvisibleCollider(transitions, "Gothic_WallRight", new Vector3(CavernTotalWidth + 0.3f, 0f, 0f), new Vector2(0.6f, ZoneHeight + 2f));
             EnsureInvisibleCollider(transitions, "Gothic_Ceiling", new Vector3(CavernTotalWidth * 0.5f, ZoneHalfHeight + 0.3f, 0f), new Vector2(CavernTotalWidth + 2f, 0.6f));
+
+            // Far right exit -> IntroDialogue (Old Admin NPC Cathedral) + return spawn when backtracking from IntroDialogue
+            EnsureTransitionTrigger(
+                transitions,
+                "Transition_ToIntroDialogue",
+                new Vector3(CavernTotalWidth - 0.35f, 0f, 0f),
+                new Vector2(0.9f, ZoneHeight + 1f),
+                IntroDialogueSceneName,
+                "FromCavern2"
+            );
+            EnsureSpawnPoint(transitions, "Spawn_FromIntro", new Vector3(CavernTotalWidth - 2.6f, arenaFloorTopY + 0.15f, 0f), facingDirection: -1);
 
             // Abyss safety respawn if Bit misses the floating island jump
             EnsureChasmRespawnTrigger(
@@ -926,7 +922,7 @@ namespace KernelKnight.Editor
 
             EditorUtility.SetDirty(panoArena);
 
-            // World boundaries (right wall aligned to the closing citadel tower at 91.5% of Panel 5), exit back to Room 1 on far-left, and chasm drop to Room3_Underground!
+            // World boundaries (right wall aligned to the closing citadel tower at 91.5% of Panel 5), exit back to IntroDialogue NPC room on far-left, and chasm drop to Room3_Underground!
             Transform transitions = GetOrCreateChild(arena.transform, "RoomTransitions");
             float rightTowerWallX = p5MinX + (0.915f * AegisSidePanelWidth); // ~94.12
             EnsureInvisibleCollider(transitions, "Room2_WallRight", new Vector3(rightTowerWallX, 0f, 0f), new Vector2(0.8f, ZoneHeight + 2f));
@@ -934,11 +930,11 @@ namespace KernelKnight.Editor
 
             EnsureTransitionTrigger(
                 transitions,
-                "Transition_ToRoom1",
+                "Transition_ToIntroDialogue",
                 new Vector3(totalMinX + 0.25f, 0f, 0f),
                 new Vector2(0.9f, ZoneHeight + 1f),
-                Room1SceneName,
-                "FromRight"
+                IntroDialogueSceneName,
+                "FromRoom2"
             );
 
             // Falling down the open chasm in Lantai1_03_Tengah transitions cleanly to Room3_Underground!

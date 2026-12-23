@@ -16,6 +16,7 @@ public static class ProfileSaveSystem
     private static bool runtimeHasCheckpoint;
     private static string runtimeCheckpointScene = string.Empty;
     private static Vector3 runtimeCheckpointPosition;
+    private static bool runtimeIntroDialogueCompleted;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetRuntimeCheckpoint()
@@ -23,6 +24,7 @@ public static class ProfileSaveSystem
         runtimeHasCheckpoint = false;
         runtimeCheckpointScene = string.Empty;
         runtimeCheckpointPosition = Vector3.zero;
+        runtimeIntroDialogueCompleted = false;
     }
 
     [Serializable]
@@ -145,13 +147,14 @@ public static class ProfileSaveSystem
             totalSkull = 0,
             crystals = 0,
             playTimeSeconds = 0f,
-            lastLocation = "UNKNOWN",
+            lastLocation = GetLocationName(AegisLocation.AethelCitadel),
             isCompleted = false,
             hasGameplayState = false,
             lastSceneName = "Room1_AethelCitadel",
             playerPosition = Vector3.zero,
             currentIntegrity = 5,
             currentBuffer = 0f,
+            hasCompletedIntroDialogue = false,
             defeatedEnemyIds = new List<string>()
         };
 
@@ -241,6 +244,35 @@ public static class ProfileSaveSystem
         sceneName = string.Empty;
         position = Vector3.zero;
         return false;
+    }
+
+    public static bool IsIntroDialogueCompleted()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData data = Load(slotId);
+            if (data != null && data.hasCompletedIntroDialogue)
+                return true;
+        }
+
+        return runtimeIntroDialogueCompleted;
+    }
+
+    public static void MarkIntroDialogueCompleted()
+    {
+        runtimeIntroDialogueCompleted = true;
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return;
+
+        ProfileData data = Load(slotId);
+        if (data == null || data.hasCompletedIntroDialogue)
+            return;
+
+        data.hasCompletedIntroDialogue = true;
+        Save(data);
     }
 
     public static bool IsEnemyDefeated(string enemyId)
@@ -454,6 +486,7 @@ public static class ProfileSaveSystem
             "etherealcavern" => "ETHEREAL CAVERN",
             "cavern2gothicarena" => "GOTHIC CRYSTAL ARENA",
             "gothiccrystalarena" => "GOTHIC CRYSTAL ARENA",
+            "introdialogue" => "CATHEDRAL GATE",
             "room2" => GetLocationName(AegisLocation.FirewallSpire),
             "firewallspire" => GetLocationName(AegisLocation.FirewallSpire),
             "room3underground" => GetLocationName(AegisLocation.DeepCacheCatacombs),

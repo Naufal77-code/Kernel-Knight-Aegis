@@ -13,11 +13,16 @@ using UnityEngine.UI;
 public static class IntroDialogueSceneBuilder
 {
     private const string ScenePath = "Assets/Scenes/IntroDialogue.unity";
-    private const string GameplayScenePath = "Assets/Scenes/Room1_AethelCitadel.unity";
+    private const string PlayerSourceScenePath = "Assets/Scenes/Room1_AethelCitadel.unity";
+    private const string NextGameplayScenePath = "Assets/Scenes/Room2.unity";
+    private const string NextGameplaySceneName = "Room2";
+    private const string PreviousSceneName = "Cavern2_GothicArena";
     private const string ArtFolder = "Assets/Art/DialogueIntro/";
     private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
-    private const string SpawnId = "IntroStart";
-    private const string ReturnSpawnId = "FromRoom1";
+    private const string NextGameplaySpawnId = "FromLeft";
+    private const string PreviousReturnSpawnId = "FromIntro";
+    private const string FromCavern2SpawnId = "FromCavern2";
+    private const string ReturnSpawnId = "FromRoom2";
     private const float IntroBitWorldScale = 0.62f;
     private const float OldAdminWorldScale = 0.26f;
     private const float OldAdminVerticalOffset = -0.1f;
@@ -32,6 +37,20 @@ public static class IntroDialogueSceneBuilder
     [MenuItem("Tools/Kernel Knight/Build Intro Dialogue Scene")]
     public static void BuildAndWireIntroDialogue()
     {
+        if (!BuildIntroDialogueSceneAsset())
+            return;
+
+        EnsureGameplaySpawnPoint();
+        AddSceneToBuildSettings();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+        Debug.Log("Intro dialogue scene created and connected: Cavern2_GothicArena <-> IntroDialogue <-> Room2.");
+    }
+
+    public static bool BuildIntroDialogueSceneAsset()
+    {
         ImportDialogueArt();
 
         Sprite background = LoadSprite("CathedralDialogueBackground.png");
@@ -45,17 +64,11 @@ public static class IntroDialogueSceneBuilder
             questionBubble == null || oldAdminIdle == null || font == null)
         {
             Debug.LogError("Intro dialogue assets or the TMP font could not be loaded.");
-            return;
+            return false;
         }
 
         BuildDialogueScene(background, bitFrame, oldAdminFrame, questionBubble, oldAdminIdle, font);
-        EnsureGameplaySpawnPoint();
-        AddSceneToBuildSettings();
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
-        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-
-        Debug.Log("Intro dialogue scene created and connected to Room1_AethelCitadel.");
+        return true;
     }
 
     [MenuItem("Tools/Kernel Knight/Align Scene View to Game Camera")]
@@ -275,7 +288,7 @@ public static class IntroDialogueSceneBuilder
 
     private static GameObject CreateIntroPlayer(Scene introScene)
     {
-        Scene gameplayScene = EditorSceneManager.OpenScene(GameplayScenePath, OpenSceneMode.Additive);
+        Scene gameplayScene = EditorSceneManager.OpenScene(PlayerSourceScenePath, OpenSceneMode.Additive);
         try
         {
             GameObject sourcePlayer = gameplayScene.GetRootGameObjects()
@@ -303,28 +316,40 @@ public static class IntroDialogueSceneBuilder
 
         GameObject ground = new GameObject("Intro Ground", typeof(BoxCollider2D));
         ground.transform.position = new Vector3(0f, floorY - 0.25f, 0f);
-        ground.GetComponent<BoxCollider2D>().size = new Vector2(halfWidth * 2f, 0.5f);
+        ground.GetComponent<BoxCollider2D>().size = new Vector2((halfWidth + 2f) * 2f, 0.5f);
 
-        GameObject returnSpawnObject = new GameObject("Spawn_FromRoom1");
-        returnSpawnObject.transform.position = new Vector3(halfWidth - 1.5f, floorY, 0f);
+        // Arrival spawn from Cavern2_GothicArena (left entry, facing Old Admin on the right)
+        GameObject cavernSpawnObject = new GameObject("Spawn_FromCavern2");
+        cavernSpawnObject.transform.position = new Vector3(-backgroundSprite.bounds.extents.x * 0.62f, floorY + 0.02f, 0f);
+        cavernSpawnObject.AddComponent<RoomSpawnPoint>().Configure(FromCavern2SpawnId, 1);
+
+        // Return spawn when backtracking from Room2 (right side, facing left)
+        GameObject returnSpawnObject = new GameObject("Spawn_FromRoom2");
+        returnSpawnObject.transform.position = new Vector3(halfWidth - 1.5f, floorY + 0.02f, 0f);
         returnSpawnObject.AddComponent<RoomSpawnPoint>().Configure(ReturnSpawnId, -1);
 
         for (int direction = -1; direction <= 1; direction += 2)
         {
             bool isRightExit = direction > 0;
             GameObject boundary = new GameObject(
-                isRightExit ? "Transition_ToRoom1" : $"Intro Boundary {direction}",
+                isRightExit ? "Transition_ToRoom2" : "Transition_ToCavern2",
                 typeof(BoxCollider2D));
             boundary.transform.position = new Vector3(direction * halfWidth, floorY + 4f, 0f);
 
             BoxCollider2D boundaryCollider = boundary.GetComponent<BoxCollider2D>();
-            boundaryCollider.size = new Vector2(isRightExit ? 0.9f : 0.5f, 8f);
+            boundaryCollider.size = new Vector2(0.9f, 8f);
 
             if (isRightExit)
             {
                 gameplayExit = boundary.AddComponent<RoomTransitionTrigger>();
-                gameplayExit.Configure("Room1_AethelCitadel", SpawnId);
+                gameplayExit.Configure(NextGameplaySceneName, NextGameplaySpawnId);
                 gameplayExit.SetTransitionActive(false);
+            }
+            else
+            {
+                RoomTransitionTrigger backToCavern = boundary.AddComponent<RoomTransitionTrigger>();
+                backToCavern.Configure(PreviousSceneName, PreviousReturnSpawnId);
+                backToCavern.SetTransitionActive(true);
             }
         }
 
@@ -448,14 +473,15 @@ public static class IntroDialogueSceneBuilder
 
     private static void EnsureGameplaySpawnPoint()
     {
-        Scene scene = EditorSceneManager.OpenScene(GameplayScenePath, OpenSceneMode.Single);
+        Scene scene = EditorSceneManager.OpenScene(NextGameplayScenePath, OpenSceneMode.Single);
         RoomSpawnPoint spawn = UnityEngine.Object.FindObjectsByType<RoomSpawnPoint>()
-            .FirstOrDefault(point => point.SpawnId == SpawnId);
-        if (spawn == null)
-            spawn = new GameObject("Spawn_IntroStart").AddComponent<RoomSpawnPoint>();
+            .FirstOrDefault(point => point.SpawnId == NextGameplaySpawnId);
+        if (spawn != null)
+            return;
 
-        spawn.transform.position = new Vector3(-12.3f, -0.93f, 0f);
-        spawn.Configure(SpawnId, 1);
+        spawn = new GameObject("Spawn_FromLeft").AddComponent<RoomSpawnPoint>();
+        spawn.transform.position = new Vector3(3.0f, -4.58f, 0f);
+        spawn.Configure(NextGameplaySpawnId, 1);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
@@ -467,7 +493,7 @@ public static class IntroDialogueSceneBuilder
             return;
 
         EditorBuildSettingsScene introScene = new EditorBuildSettingsScene(ScenePath, true);
-        int insertionIndex = Array.FindIndex(scenes, scene => scene.path == "Assets/Scenes/SelectProfile.unity") + 1;
+        int insertionIndex = Array.FindIndex(scenes, scene => scene.path == "Assets/Scenes/Cavern2_GothicArena.unity") + 1;
         if (insertionIndex <= 0 || insertionIndex > scenes.Length)
             insertionIndex = scenes.Length;
 

@@ -11,7 +11,7 @@ public class IntroDialogueController : MonoBehaviour
     private const float HeadCenterNormalizedX = 0.13f;
     private const float OldAdminTextHorizontalOffset = 12f;
     private const int CompactDialogueLineLength = 100;
-    private const string GameplayReturnSpawnId = "FromRoom1";
+    private const string GameplayReturnSpawnId = "FromRoom2";
 
     private enum Speaker
     {
@@ -108,7 +108,16 @@ public class IntroDialogueController : MonoBehaviour
         Canvas dialogueCanvas = questionBubble != null ? questionBubble.GetComponentInParent<Canvas>() : null;
         Camera mainCamera = Camera.main;
         if (gameplayExit == null)
-            gameplayExit = FindAnyObjectByType<RoomTransitionTrigger>();
+        {
+            foreach (RoomTransitionTrigger trigger in FindObjectsByType<RoomTransitionTrigger>(FindObjectsSortMode.None))
+            {
+                if (trigger != null && (trigger.name == "Transition_ToRoom2" || trigger.transform.position.x > 0f))
+                {
+                    gameplayExit = trigger;
+                    break;
+                }
+            }
+        }
 
         if (oldAdminIdleRenderer == null ||
             oldAdminIdleRenderer.sprite == null ||
@@ -126,7 +135,7 @@ public class IntroDialogueController : MonoBehaviour
         }
 
         if (gameplayExit == null)
-            Debug.LogError("Intro dialogue scene is missing its Room1_AethelCitadel exit trigger.", this);
+            Debug.LogError("Intro dialogue scene is missing its Room2 exit trigger.", this);
 
         if (dialogueCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
         {
@@ -135,7 +144,11 @@ public class IntroDialogueController : MonoBehaviour
             return;
         }
 
-        if (SceneTransitionManager.PendingSpawnId == GameplayReturnSpawnId)
+        bool returningFromRoom2 = SceneTransitionManager.PendingSpawnId == GameplayReturnSpawnId;
+        if (returningFromRoom2)
+            ProfileSaveSystem.MarkIntroDialogueCompleted();
+
+        if (returningFromRoom2 || ProfileSaveSystem.IsIntroDialogueCompleted())
         {
             dialogueStarted = true;
             gameplayExit?.SetTransitionActive(true);
@@ -185,10 +198,11 @@ public class IntroDialogueController : MonoBehaviour
         {
             if (gameplayExit == null)
             {
-                Debug.LogError("Cannot unlock the Room1_AethelCitadel exit because its transition trigger is missing.", this);
+                Debug.LogError("Cannot unlock the Room2 exit because its transition trigger is missing.", this);
                 return;
             }
 
+            ProfileSaveSystem.MarkIntroDialogueCompleted();
             continueButton.interactable = false;
             bitDialogueButton.interactable = false;
             oldAdminDialogueButton.interactable = false;

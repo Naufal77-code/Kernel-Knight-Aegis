@@ -620,7 +620,7 @@ public class SelectProfileController : MonoBehaviour
 
             ProfileSaveSystem.Create(slotId);
             ProfileSaveSystem.SetActiveSlot(slotId);
-            QueueSceneLoad(introDialogueScene);
+            QueueSceneLoad(gameplayScene);
             return;
         }
 
