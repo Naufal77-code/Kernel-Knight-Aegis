@@ -22,6 +22,7 @@ namespace KernelKnight.UI
     {
         private const string MainMenuSceneName = "MainMenu";
         private const string SelectProfileSceneName = "SelectProfile";
+        private const string TutorialIntroSceneName = "TutorialIntro";
 
         // MainMenu-matched UI artwork in Assets/Resources/UI/
         private const string PausePanelResourcePath = "UI/PausePanelFrame";
@@ -204,8 +205,9 @@ namespace KernelKnight.UI
                               !string.Equals(sceneName, MainMenuSceneName, System.StringComparison.OrdinalIgnoreCase) &&
                               !string.Equals(sceneName, SelectProfileSceneName, System.StringComparison.OrdinalIgnoreCase);
 
+            bool isTutorialIntro = string.Equals(sceneName, TutorialIntroSceneName, System.StringComparison.OrdinalIgnoreCase);
             if (quickPauseButtonObject != null)
-                quickPauseButtonObject.SetActive(isGameplayScene);
+                quickPauseButtonObject.SetActive(isGameplayScene && !isTutorialIntro);
 
             if (isGameplayScene)
             {
@@ -341,8 +343,9 @@ namespace KernelKnight.UI
             AudioManager.Instance?.PlayButtonClick();
             ForceResumeImmediate(recordUnpauseFrame: true);
 
+            bool isTutorialIntro = string.Equals(SceneManager.GetActiveScene().name, TutorialIntroSceneName, System.StringComparison.OrdinalIgnoreCase);
             if (quickPauseButtonObject != null)
-                quickPauseButtonObject.SetActive(isGameplayScene);
+                quickPauseButtonObject.SetActive(isGameplayScene && !isTutorialIntro);
         }
 
         private void ForceResumeImmediate(bool recordUnpauseFrame)

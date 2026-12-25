@@ -48,6 +48,7 @@ public class SelectProfileController : MonoBehaviour
 
     [Header("Scene")]
     public string mainMenuScene = "MainMenu";
+    public string tutorialIntroScene = "TutorialIntro";
     public string gameplayScene = "Room1_AethelCitadel";
     public string introDialogueScene = "IntroDialogue";
 
@@ -493,7 +494,9 @@ public class SelectProfileController : MonoBehaviour
                               !string.IsNullOrWhiteSpace(profile.lastSceneName) &&
                               IsSceneInBuildSettings(profile.lastSceneName))
             ? profile.lastSceneName
-            : gameplayScene;
+            : (!profile.hasCompletedTutorial && IsSceneInBuildSettings(tutorialIntroScene)
+                ? tutorialIntroScene
+                : gameplayScene);
         QueueSceneLoad(targetScene);
     }
 
@@ -620,7 +623,8 @@ public class SelectProfileController : MonoBehaviour
 
             ProfileSaveSystem.Create(slotId);
             ProfileSaveSystem.SetActiveSlot(slotId);
-            QueueSceneLoad(gameplayScene);
+            string startScene = IsSceneInBuildSettings(tutorialIntroScene) ? tutorialIntroScene : gameplayScene;
+            QueueSceneLoad(startScene);
             return;
         }
 

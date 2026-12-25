@@ -17,6 +17,7 @@ public static class ProfileSaveSystem
     private static string runtimeCheckpointScene = string.Empty;
     private static Vector3 runtimeCheckpointPosition;
     private static bool runtimeIntroDialogueCompleted;
+    private static bool runtimeTutorialCompleted;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetRuntimeCheckpoint()
@@ -25,6 +26,7 @@ public static class ProfileSaveSystem
         runtimeCheckpointScene = string.Empty;
         runtimeCheckpointPosition = Vector3.zero;
         runtimeIntroDialogueCompleted = false;
+        runtimeTutorialCompleted = false;
     }
 
     [Serializable]
@@ -155,6 +157,7 @@ public static class ProfileSaveSystem
             currentIntegrity = 5,
             currentBuffer = 0f,
             hasCompletedIntroDialogue = false,
+            hasCompletedTutorial = false,
             defeatedEnemyIds = new List<string>()
         };
 
@@ -272,6 +275,35 @@ public static class ProfileSaveSystem
             return;
 
         data.hasCompletedIntroDialogue = true;
+        Save(data);
+    }
+
+    public static bool IsTutorialCompleted()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData data = Load(slotId);
+            if (data != null && data.hasCompletedTutorial)
+                return true;
+        }
+
+        return runtimeTutorialCompleted;
+    }
+
+    public static void MarkTutorialCompleted()
+    {
+        runtimeTutorialCompleted = true;
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return;
+
+        ProfileData data = Load(slotId);
+        if (data == null || data.hasCompletedTutorial)
+            return;
+
+        data.hasCompletedTutorial = true;
         Save(data);
     }
 

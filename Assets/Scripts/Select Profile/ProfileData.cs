@@ -33,5 +33,6 @@ public class ProfileData
     public string checkpointSceneName = string.Empty;
     public Vector3 checkpointPosition;
     public bool hasCompletedIntroDialogue;
+    public bool hasCompletedTutorial;
     public List<string> defeatedEnemyIds = new List<string>();
 }

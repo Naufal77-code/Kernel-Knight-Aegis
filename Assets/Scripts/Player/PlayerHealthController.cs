@@ -29,6 +29,7 @@ namespace KernelKnight.Player
         [Header("Save System")]
         [SerializeField, Min(1f)] private float autoSaveInterval = 10f;
         [SerializeField] private bool restoreSavedPositionFromProfile = true;
+        [SerializeField] private bool allowAutoSave = true;
 
         [Header("Death Respawn")]
         [SerializeField] private bool autoRespawnAtCheckpoint = true;
@@ -36,6 +37,7 @@ namespace KernelKnight.Player
 
         [Header("Debug")]
         [SerializeField] private bool showDebugHUD = true;
+        [SerializeField] private bool showIntegrityHud = true;
 
         // Public Properties
         public int MaxIntegrity => maxIntegrity;
@@ -150,8 +152,11 @@ namespace KernelKnight.Player
                 SaveProgress();
             }
 
-            integrityHud = gameObject.AddComponent<IntegrityHud>();
-            integrityHud.Initialize(this);
+            if (showIntegrityHud)
+            {
+                integrityHud = gameObject.AddComponent<IntegrityHud>();
+                integrityHud.Initialize(this);
+            }
         }
 
         private void OnEnable()
@@ -261,6 +266,9 @@ namespace KernelKnight.Player
 
         public void SaveProgress()
         {
+            if (!allowAutoSave)
+                return;
+
             int activeSlot = ProfileSaveSystem.ActiveSlot;
             if (IsDead || activeSlot == 0 || !ProfileSaveSystem.Exists(activeSlot))
                 return;

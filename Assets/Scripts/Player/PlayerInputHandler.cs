@@ -34,6 +34,14 @@ namespace KernelKnight.Player
         public bool IsLookingUp => RawVertical > 0.5f;
         public bool IsHoldingDown => RawVertical < -0.5f;
 
+        // Optional runtime gates used by tutorials/cutscenes (all enabled by default)
+        public bool AllowJump { get; set; } = true;
+        public bool AllowSuperJump { get; set; } = true;
+        public bool AllowDash { get; set; } = true;
+        public bool AllowAttack { get; set; } = true;
+        public bool AllowParry { get; set; } = true;
+        public bool AllowHeal { get; set; } = true;
+
         public enum ActiveDeviceType { KeyboardAndMouse, Gamepad }
         public ActiveDeviceType CurrentDevice { get; private set; } = ActiveDeviceType.KeyboardAndMouse;
         public string DetectedControllerInfo { get; private set; } = "None (Plug XInput/USB)";
@@ -566,6 +574,17 @@ namespace KernelKnight.Player
                 HealHeld = false;
                 ChargeJumpHeld = false;
             }
+
+            if (!AllowJump)
+            {
+                JumpPressed = false;
+                JumpHeld = false;
+            }
+            if (!AllowSuperJump) ChargeJumpHeld = false;
+            if (!AllowDash) DashPressed = false;
+            if (!AllowAttack) AttackPressed = false;
+            if (!AllowParry) ParryPressed = false;
+            if (!AllowHeal) HealHeld = false;
 
             MoveInput = new Vector2(RawHorizontal, RawVertical);
         }

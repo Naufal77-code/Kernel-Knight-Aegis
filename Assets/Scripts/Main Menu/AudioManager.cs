@@ -236,6 +236,8 @@ public class AudioManager : MonoBehaviour
             case "MainMenu":
             case "SelectProfile":
                 return backgroundMusic;
+            case "TutorialIntro":
+                return null;
             case "Room1_AethelCitadel":
             case "Room2":
             case "SampleScene":
@@ -256,7 +258,55 @@ public class AudioManager : MonoBehaviour
             return;
 
         AudioClip targetClip = GetMusicClipForScene(sceneName);
+        if (targetClip == null)
+        {
+            FadeOutAndStopMusic(crossfade ? DefaultCrossfadeDuration : 0f);
+            return;
+        }
         PlayMusicClip(targetClip, crossfade ? DefaultCrossfadeDuration : 0f);
+    }
+
+    public void FadeOutAndStopMusic(float duration = DefaultCrossfadeDuration)
+    {
+        EnsureAudioSources();
+        if (musicSource == null)
+            return;
+
+        if (crossfadeRoutine != null)
+        {
+            StopCoroutine(crossfadeRoutine);
+            crossfadeRoutine = null;
+        }
+
+        if (duration <= 0f || !musicSource.isPlaying)
+        {
+            musicSource.Stop();
+            musicSource.clip = null;
+            musicFadeMultiplier = 1f;
+            ApplyMusicVolume();
+            return;
+        }
+
+        crossfadeRoutine = StartCoroutine(FadeOutMusicRoutine(duration));
+    }
+
+    private IEnumerator FadeOutMusicRoutine(float duration)
+    {
+        float startFade = musicFadeMultiplier;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            musicFadeMultiplier = Mathf.Lerp(startFade, 0f, Mathf.Clamp01(elapsed / duration));
+            ApplyMusicVolume();
+            yield return null;
+        }
+
+        musicSource.Stop();
+        musicSource.clip = null;
+        musicFadeMultiplier = 1f;
+        ApplyMusicVolume();
+        crossfadeRoutine = null;
     }
 
     public void PlayBossMusic()

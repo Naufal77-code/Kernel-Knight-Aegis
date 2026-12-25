@@ -2417,6 +2417,7 @@ MonoBehaviour:
   statusText: {fileID: 2080765825}
   mainMenuScene: MainMenu
   gameplayScene: Room1_AethelCitadel
+  introDialogueScene: IntroDialogue
 --- !u!1 &757525290
 GameObject:
   m_ObjectHideFlags: 0
@@ -3126,6 +3127,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   musicSource: {fileID: 993001003}
   sfxSource: {fileID: 993001004}
+  loopSfxSource: {fileID: 0}
   backgroundMusic: {fileID: 8300000, guid: 9df4502a93bc44a98aa50f8586224697, type: 3}
   buttonClick: {fileID: 8300000, guid: e7e7fc709228443a99fd68447272cd7f, type: 3}
   citadelMusic: {fileID: 8300000, guid: 6f815abdfddabb3458c6a8a59497629d, type: 3}

@@ -28,6 +28,7 @@ namespace KernelKnight.Combat
         [SerializeField] protected float parryCheckPadding = 0.35f;
         [SerializeField] protected bool autoDestroyOnDeath = true;
         [SerializeField] protected bool stayDefeatedPermanently = false;
+        [SerializeField] protected bool countTowardProfileProgress = true;
         [SerializeField] protected Color hitFlashColor = new Color(1f, 0.55f, 0.55f, 1f);
 
         public float MaxHealth => maxHealth;
@@ -161,6 +162,16 @@ namespace KernelKnight.Combat
             }
         }
 
+        public void SetCountTowardProfileProgress(bool enabled)
+        {
+            countTowardProfileProgress = enabled;
+        }
+
+        public void SetInitialFacing(int direction)
+        {
+            SetFacing(direction);
+        }
+
         public virtual void TakeDamage(float damage, Vector2 knockbackDirection, float knockbackForce)
         {
             if (IsDead || damage <= 0f) return;
@@ -238,13 +249,16 @@ namespace KernelKnight.Combat
                 rewardHealth.AddBuffer(bufferRewardOnKill);
             }
 
-            try
+            if (countTowardProfileProgress)
             {
-                ProfileSaveSystem.RecordEnemyDefeated(persistentEnemyId);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"[EnemyBase] RecordEnemyDefeated skipped: {ex.Message}");
+                try
+                {
+                    ProfileSaveSystem.RecordEnemyDefeated(persistentEnemyId);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[EnemyBase] RecordEnemyDefeated skipped: {ex.Message}");
+                }
             }
 
             OnEnemyDied?.Invoke();
