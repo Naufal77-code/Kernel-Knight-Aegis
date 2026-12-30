@@ -38,6 +38,7 @@ namespace KernelKnight.Player
         [Header("Debug")]
         [SerializeField] private bool showDebugHUD = true;
         [SerializeField] private bool showIntegrityHud = true;
+        [SerializeField] private bool enableDebugShortcuts = false;
 
         // Public Properties
         public int MaxIntegrity => maxIntegrity;
@@ -136,7 +137,7 @@ namespace KernelKnight.Player
                             playerRigidbody.linearVelocity = Vector2.zero;
                         }
 
-                        var camFollow = FindFirstObjectByType<KernelKnight.Environment.CameraFollow2D>();
+                        var camFollow = FindAnyObjectByType<KernelKnight.Environment.CameraFollow2D>();
                         if (camFollow != null)
                         {
                             camFollow.SnapToTarget();
@@ -231,9 +232,9 @@ namespace KernelKnight.Player
 
             if (IsDead || inputHandler == null || playerController == null) return;
 
-#if ENABLE_INPUT_SYSTEM
-            // Debug shortcut [K]: test damage (down to 0 / Death) + buffer gain quickly in Room1_AethelCitadel
-            if (showDebugHUD && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.kKey.wasPressedThisFrame)
+#if UNITY_EDITOR && ENABLE_INPUT_SYSTEM
+            // Debug shortcut [K]: test damage (down to 0 / Death) + buffer gain quickly in Editor when explicitly enabled
+            if (enableDebugShortcuts && showDebugHUD && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.kKey.wasPressedThisFrame)
             {
                 if (iFrameRoutine != null)
                 {
@@ -358,8 +359,6 @@ namespace KernelKnight.Player
             OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.healCompleteSfx, 0.75f);
 
-            Debug.Log($"<color=green><b>[PATCHING COMPLETE]</b> Integrity: {currentIntegrity}/{maxIntegrity} | Buffer: {currentBuffer:F0}/{maxBuffer:F0}</color>");
-
             if (currentIntegrity >= maxIntegrity || currentBuffer < healCost || !inputHandler.HealHeld)
             {
                 StopHealing();
@@ -392,8 +391,6 @@ namespace KernelKnight.Player
             // Each enemy hit deducts 1 Integrity node (Hollow Knight Mask style)
             currentIntegrity = Mathf.Max(0, currentIntegrity - 1);
             OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
-
-            Debug.Log($"<color=red><b>[BIT DAMAGED]</b> Integrity: {currentIntegrity}/{maxIntegrity}</color>");
 
             if (currentIntegrity <= 0)
             {
@@ -482,7 +479,6 @@ namespace KernelKnight.Player
             AudioManager.Instance?.StopLoopSfx();
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitDeathSfx, 1.0f);
             OnPlayerDied?.Invoke();
-            Debug.Log("<color=red><b>[BIT DEFEATED]</b> Integrity reached 0!</color>");
 
             if (autoRespawnAtCheckpoint)
             {

@@ -110,7 +110,7 @@ public static class SetupAudioTool
         if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
         {
             Scene menuScene = EditorSceneManager.OpenScene(MainMenuScenePath, OpenSceneMode.Single);
-            AudioManager menuAudio = Object.FindFirstObjectByType<AudioManager>(FindObjectsInactive.Include);
+            AudioManager menuAudio = Object.FindAnyObjectByType<AudioManager>(FindObjectsInactive.Include);
             if (menuAudio != null)
             {
                 EnsureLoopSfxSourceOnObject(menuAudio);

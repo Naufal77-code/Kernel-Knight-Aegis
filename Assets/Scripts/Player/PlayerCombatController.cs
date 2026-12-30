@@ -310,7 +310,6 @@ namespace KernelKnight.Player
 
         private void ExecuteCounterattack()
         {
-            Debug.Log("<color=yellow><b>[COUNTERATTACK]</b> Executing powerful Counterattack following parry!</color>");
             CloseCounterattackWindow();
 
             if (activeAttackRoutine != null)
@@ -370,22 +369,10 @@ namespace KernelKnight.Player
 
                 if (isCounter)
                 {
-                    bool loggedDiag = false;
                     while (elapsed < counterWindup && !IsMovementBlockingCombat())
                     {
                         yield return null;
                         elapsed += Time.deltaTime;
-                        if (!loggedDiag)
-                        {
-                            loggedDiag = true;
-                            if (showDebugHUD)
-                            {
-                                var clips = animator != null ? animator.GetCurrentAnimatorClipInfo(0) : null;
-                                string clipName = (clips != null && clips.Length > 0 && clips[0].clip != null) ? clips[0].clip.name : "NONE";
-                                string spriteName = (spriteRenderer != null && spriteRenderer.sprite != null) ? spriteRenderer.sprite.name : "NONE";
-                                Debug.Log($"<color=cyan><b>[COUNTERATTACK DIAG]</b> Active Clip: {clipName} | Sprite: {spriteName}</color>");
-                            }
-                        }
                     }
                 }
 
@@ -503,7 +490,6 @@ namespace KernelKnight.Player
                                 AudioManager.Instance?.PlaySfx(AudioManager.Instance.pogoHitSfx, 0.75f, 0.05f);
 
                                 hitAnyForStop = true;
-                                Debug.Log($"<color=cyan><b>[POGO SUCCESS]</b> Bounced off {hit.name} with force {pogoBounceForce}!</color>");
                                 break;
                             }
                         }
@@ -640,8 +626,6 @@ namespace KernelKnight.Player
 
         private void OnParrySuccess(GameObject attacker)
         {
-            Debug.Log("<color=cyan><b>[PARRY SUCCESS]</b> Bit parried attack from " + attacker.name + "!</color>");
-
             // Cancel parry recovery & allow immediate counterattack
             if (activeParryRoutine != null) StopCoroutine(activeParryRoutine);
             if (activeAttackRoutine != null)
@@ -753,7 +737,6 @@ namespace KernelKnight.Player
         {
             IsCounterattackWindowOpen = true;
             CounterattackTimeRemaining = counterattackWindowDuration;
-            Debug.Log($"<color=gold><b>[COUNTERATTACK WINDOW OPEN]</b> Window open for {counterattackWindowDuration}s. Press Attack to strike!</color>");
         }
 
         private void CloseCounterattackWindow()

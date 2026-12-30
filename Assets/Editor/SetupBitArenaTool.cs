@@ -742,7 +742,7 @@ namespace KernelKnight.Editor
             if (bit.GetComponent<PlayerController>() == null) bit.AddComponent<PlayerController>();
             if (bit.GetComponent<PlayerCombatController>() == null) bit.AddComponent<PlayerCombatController>();
 
-            var cam = Camera.main ?? Object.FindFirstObjectByType<Camera>();
+            var cam = Camera.main ?? Object.FindAnyObjectByType<Camera>();
             if (cam != null)
             {
                 cam.transform.position = new Vector3(0, 0f, -10f);

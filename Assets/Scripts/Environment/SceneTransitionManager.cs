@@ -128,7 +128,7 @@ namespace KernelKnight.Environment
                 }
             }
 
-            var camFollow = FindFirstObjectByType<CameraFollow2D>();
+            var camFollow = FindAnyObjectByType<CameraFollow2D>();
             if (camFollow != null)
             {
                 camFollow.SnapToTarget();
@@ -265,7 +265,7 @@ namespace KernelKnight.Environment
                 }
             }
 
-            var camFollow = FindFirstObjectByType<CameraFollow2D>();
+            var camFollow = FindAnyObjectByType<CameraFollow2D>();
             if (camFollow != null)
             {
                 camFollow.SnapToTarget();

@@ -124,7 +124,7 @@ namespace KernelKnight.Environment
                 rb.linearVelocity = Vector2.zero;
             }
 
-            var camFollow = FindFirstObjectByType<CameraFollow2D>();
+            var camFollow = FindAnyObjectByType<CameraFollow2D>();
             if (camFollow != null)
             {
                 camFollow.SnapToTarget();

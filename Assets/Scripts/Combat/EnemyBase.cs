@@ -118,7 +118,7 @@ namespace KernelKnight.Combat
         {
             if (playerCombat == null)
             {
-                playerCombat = FindFirstObjectByType<PlayerCombatController>();
+                playerCombat = FindAnyObjectByType<PlayerCombatController>();
             }
 
             if (playerCombat != null)
@@ -242,7 +242,7 @@ namespace KernelKnight.Combat
                 : (playerTransform != null ? playerTransform.GetComponentInParent<PlayerHealthController>() : null);
             if (rewardHealth == null)
             {
-                rewardHealth = FindFirstObjectByType<PlayerHealthController>();
+                rewardHealth = FindAnyObjectByType<PlayerHealthController>();
             }
             if (rewardHealth != null && bufferRewardOnKill > 0f)
             {

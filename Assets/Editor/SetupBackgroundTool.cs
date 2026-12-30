@@ -1890,20 +1890,6 @@ namespace KernelKnight.Editor
             EditorUtility.SetDirty(bgPanel);
         }
 
-        private static void CreateCameraZoneRect(Transform parent, string name, Vector2 minBounds, Vector2 maxBounds)
-        {
-            GameObject camZoneGo = new GameObject(name);
-            camZoneGo.transform.SetParent(parent, false);
-            camZoneGo.transform.localPosition = new Vector3(
-                (minBounds.x + maxBounds.x) * 0.5f,
-                (minBounds.y + maxBounds.y) * 0.5f,
-                0f
-            );
-            var camZone = camZoneGo.AddComponent<RoomCameraZone>();
-            camZone.Configure(minBounds, maxBounds);
-            EditorUtility.SetDirty(camZoneGo);
-        }
-
         private static float ZoneMapY(float normYFromTop, float zoneCenterY = 0f) => (zoneCenterY + ZoneHalfHeight) - (normYFromTop * ZoneHeight);
 
         private static void AddVisiblePlatform(Transform parent, float zoneMinX, float zoneCenterY, PlatformSpec plat, Sprite sprite)
@@ -2717,7 +2703,7 @@ namespace KernelKnight.Editor
             float chasmDropMaxX = 109.5f)
         {
             Camera cam = Camera.main;
-            if (cam == null) cam = Object.FindFirstObjectByType<Camera>();
+            if (cam == null) cam = Object.FindAnyObjectByType<Camera>();
             if (cam == null) return;
 
             cam.orthographic = true;
@@ -2748,7 +2734,7 @@ namespace KernelKnight.Editor
             float rightCorridorMinY)
         {
             Camera cam = Camera.main;
-            if (cam == null) cam = Object.FindFirstObjectByType<Camera>();
+            if (cam == null) cam = Object.FindAnyObjectByType<Camera>();
             if (cam == null) return;
 
             cam.orthographic = true;

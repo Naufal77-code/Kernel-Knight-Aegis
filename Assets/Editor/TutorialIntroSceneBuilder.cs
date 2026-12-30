@@ -64,7 +64,7 @@ namespace KernelKnight.Editor
 
         private static bool RepairOpenTutorialIntroScene()
         {
-            TutorialIntroController controller = UnityEngine.Object.FindFirstObjectByType<TutorialIntroController>();
+            TutorialIntroController controller = UnityEngine.Object.FindAnyObjectByType<TutorialIntroController>();
             GameObject enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath);
             if (controller == null || enemyPrefab == null)
                 return false;
