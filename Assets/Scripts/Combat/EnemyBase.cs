@@ -27,6 +27,8 @@ namespace KernelKnight.Combat
         [SerializeField] protected float contactCheckPadding = -0.12f;
         [SerializeField] protected float parryCheckPadding = 0.35f;
         [SerializeField] protected bool autoDestroyOnDeath = true;
+        [SerializeField] protected bool stayDefeatedPermanently = false;
+        [SerializeField] protected bool countTowardProfileProgress = true;
         [SerializeField] protected Color hitFlashColor = new Color(1f, 0.55f, 0.55f, 1f);
 
         public float MaxHealth => maxHealth;
@@ -50,6 +52,7 @@ namespace KernelKnight.Combat
         protected Color activeTint = Color.white;
         protected Vector3 initialScale = Vector3.one;
         protected float knockbackLockTimer;
+        private string persistentEnemyId;
 
         private Coroutine hitFlashRoutine;
         private Coroutine pogoSquishRoutine;
@@ -82,6 +85,13 @@ namespace KernelKnight.Combat
 
             initialScale = transform.localScale;
             currentHealth = maxHealth;
+
+            persistentEnemyId = $"{gameObject.scene.name}/{gameObject.name}";
+            if (stayDefeatedPermanently && ProfileSaveSystem.IsEnemyDefeated(persistentEnemyId))
+            {
+                IsDead = true;
+                gameObject.SetActive(false);
+            }
         }
 
         protected virtual void Start()
@@ -150,6 +160,16 @@ namespace KernelKnight.Combat
                     Physics2D.IgnoreCollision(bodyCollider, pCol, true);
                 }
             }
+        }
+
+        public void SetCountTowardProfileProgress(bool enabled)
+        {
+            countTowardProfileProgress = enabled;
+        }
+
+        public void SetInitialFacing(int direction)
+        {
+            SetFacing(direction);
         }
 
         public virtual void TakeDamage(float damage, Vector2 knockbackDirection, float knockbackForce)
@@ -229,16 +249,16 @@ namespace KernelKnight.Combat
                 rewardHealth.AddBuffer(bufferRewardOnKill);
             }
 
-            try
+            if (countTowardProfileProgress)
             {
-                if (ProfileSaveSystem.ActiveSlot > 0 && ProfileSaveSystem.Exists(ProfileSaveSystem.ActiveSlot))
+                try
                 {
-                    ProfileSaveSystem.RecordEnemyDefeated();
+                    ProfileSaveSystem.RecordEnemyDefeated(persistentEnemyId);
                 }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"[EnemyBase] RecordEnemyDefeated skipped: {ex.Message}");
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[EnemyBase] RecordEnemyDefeated skipped: {ex.Message}");
+                }
             }
 
             OnEnemyDied?.Invoke();

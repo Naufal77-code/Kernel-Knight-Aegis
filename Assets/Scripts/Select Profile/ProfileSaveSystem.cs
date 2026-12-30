@@ -1,13 +1,33 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public static class ProfileSaveSystem
 {
+    public static event Action<int> DefeatedEnemyCountChanged;
+
     public const int SlotCount = 3;
     private const string ActiveSlotKey = "ActiveProfileSlot";
     private const string LegacySaveKey = "KernelKnightAegis.Save.v1";
+    private const string UnprofiledEnemyKeyPrefix = "KernelKnightAegis.DefeatedEnemy.Unprofiled.";
+
+    private static bool runtimeHasCheckpoint;
+    private static string runtimeCheckpointScene = string.Empty;
+    private static Vector3 runtimeCheckpointPosition;
+    private static bool runtimeIntroDialogueCompleted;
+    private static bool runtimeTutorialCompleted;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRuntimeCheckpoint()
+    {
+        runtimeHasCheckpoint = false;
+        runtimeCheckpointScene = string.Empty;
+        runtimeCheckpointPosition = Vector3.zero;
+        runtimeIntroDialogueCompleted = false;
+        runtimeTutorialCompleted = false;
+    }
 
     [Serializable]
     private sealed class LegacySaveData
@@ -83,6 +103,9 @@ public static class ProfileSaveSystem
         if (data == null || data.slotId != slotId)
             throw new InvalidDataException($"Profile slot {slotId} contains invalid profile data.");
 
+        if (data.defeatedEnemyIds == null)
+            data.defeatedEnemyIds = new List<string>();
+
         if (string.Equals(data.lastSceneName, "SampleScene", StringComparison.OrdinalIgnoreCase))
         {
             data.lastSceneName = "Room1_AethelCitadel";
@@ -120,17 +143,22 @@ public static class ProfileSaveSystem
         ProfileData data = new ProfileData
         {
             slotId = slotId,
+            createdUtcTicks = DateTime.UtcNow.Ticks,
+            lastPlayedUtcTicks = DateTime.UtcNow.Ticks,
             progress = 0,
             totalSkull = 0,
             crystals = 0,
             playTimeSeconds = 0f,
-            lastLocation = "UNKNOWN",
+            lastLocation = GetLocationName(AegisLocation.AethelCitadel),
             isCompleted = false,
             hasGameplayState = false,
             lastSceneName = "Room1_AethelCitadel",
             playerPosition = Vector3.zero,
             currentIntegrity = 5,
-            currentBuffer = 0f
+            currentBuffer = 0f,
+            hasCompletedIntroDialogue = false,
+            hasCompletedTutorial = false,
+            defeatedEnemyIds = new List<string>()
         };
 
         Save(data);
@@ -159,17 +187,180 @@ public static class ProfileSaveSystem
         data.currentIntegrity = currentIntegrity;
         data.currentBuffer = currentBuffer;
         data.playTimeSeconds += Mathf.Max(0f, elapsedSeconds);
+        data.lastPlayedUtcTicks = DateTime.UtcNow.Ticks;
         string currentLocation = GetLocationForScene(activeSceneName);
         if (currentLocation != null)
             data.lastLocation = currentLocation;
         Save(data);
     }
 
-    public static void RecordEnemyDefeated()
+    public static void SaveCheckpoint(string sceneName, Vector3 position)
     {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return;
+
+        runtimeHasCheckpoint = true;
+        runtimeCheckpointScene = sceneName;
+        runtimeCheckpointPosition = position;
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return;
+
+        ProfileData data = Load(slotId);
+        if (data == null)
+            return;
+
+        data.hasCheckpoint = true;
+        data.checkpointSceneName = sceneName;
+        data.checkpointPosition = position;
+        data.hasGameplayState = true;
+        data.lastSceneName = sceneName;
+        data.playerPosition = position;
+        string currentLocation = GetLocationForScene(sceneName);
+        if (currentLocation != null)
+            data.lastLocation = currentLocation;
+        Save(data);
+    }
+
+    public static bool TryGetCheckpoint(out string sceneName, out Vector3 position)
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData data = Load(slotId);
+            if (data != null && data.hasCheckpoint && !string.IsNullOrWhiteSpace(data.checkpointSceneName))
+            {
+                sceneName = data.checkpointSceneName;
+                position = data.checkpointPosition;
+                return true;
+            }
+        }
+
+        if (runtimeHasCheckpoint && !string.IsNullOrWhiteSpace(runtimeCheckpointScene))
+        {
+            sceneName = runtimeCheckpointScene;
+            position = runtimeCheckpointPosition;
+            return true;
+        }
+
+        sceneName = string.Empty;
+        position = Vector3.zero;
+        return false;
+    }
+
+    public static bool IsIntroDialogueCompleted()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData data = Load(slotId);
+            if (data != null && data.hasCompletedIntroDialogue)
+                return true;
+        }
+
+        return runtimeIntroDialogueCompleted;
+    }
+
+    public static void MarkIntroDialogueCompleted()
+    {
+        runtimeIntroDialogueCompleted = true;
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return;
+
+        ProfileData data = Load(slotId);
+        if (data == null || data.hasCompletedIntroDialogue)
+            return;
+
+        data.hasCompletedIntroDialogue = true;
+        Save(data);
+    }
+
+    public static bool IsTutorialCompleted()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData data = Load(slotId);
+            if (data != null && data.hasCompletedTutorial)
+                return true;
+        }
+
+        return runtimeTutorialCompleted;
+    }
+
+    public static void MarkTutorialCompleted()
+    {
+        runtimeTutorialCompleted = true;
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return;
+
+        ProfileData data = Load(slotId);
+        if (data == null || data.hasCompletedTutorial)
+            return;
+
+        data.hasCompletedTutorial = true;
+        Save(data);
+    }
+
+    public static bool IsEnemyDefeated(string enemyId)
+    {
+        if (string.IsNullOrWhiteSpace(enemyId))
+            throw new ArgumentException("Enemy ID cannot be null or whitespace.", nameof(enemyId));
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return PlayerPrefs.GetInt(GetUnprofiledEnemyKey(enemyId), 0) == 1;
+
+        ProfileData profile = Load(slotId);
+        return profile != null && profile.defeatedEnemyIds.Contains(enemyId);
+    }
+
+    public static bool RecordEnemyDefeated(string enemyId)
+    {
+        if (string.IsNullOrWhiteSpace(enemyId))
+            throw new ArgumentException("Enemy ID cannot be null or whitespace.", nameof(enemyId));
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+        {
+            string key = GetUnprofiledEnemyKey(enemyId);
+            if (PlayerPrefs.GetInt(key, 0) == 1)
+                return false;
+
+            PlayerPrefs.SetInt(key, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
         ProfileData profile = LoadActiveProfile();
+        if (profile.defeatedEnemyIds.Contains(enemyId))
+            return false;
+
+        profile.defeatedEnemyIds.Add(enemyId);
         profile.progress++;
         Save(profile);
+        DefeatedEnemyCountChanged?.Invoke(profile.progress);
+        return true;
+    }
+
+    private static string GetUnprofiledEnemyKey(string enemyId)
+    {
+        return UnprofiledEnemyKeyPrefix + enemyId;
+    }
+
+    public static int GetDefeatedEnemyCount()
+    {
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return 0;
+
+        ProfileData profile = Load(slotId);
+        return profile != null ? profile.progress : 0;
     }
 
     public static void SetProgressTarget(int target)
@@ -179,6 +370,19 @@ public static class ProfileSaveSystem
 
         ProfileData profile = LoadActiveProfile();
         profile.totalSkull = target;
+        Save(profile);
+    }
+
+    public static void MarkPlayed(int slotId)
+    {
+        ProfileData profile = Load(slotId);
+        if (profile == null)
+            throw new InvalidOperationException($"Cannot mark profile as played: profile slot {slotId} is empty.");
+
+        long now = DateTime.UtcNow.Ticks;
+        if (profile.createdUtcTicks <= 0L)
+            profile.createdUtcTicks = now;
+        profile.lastPlayedUtcTicks = now;
         Save(profile);
     }
 
@@ -310,6 +514,11 @@ public static class ProfileSaveSystem
             "room1aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
             "samplescene" => GetLocationName(AegisLocation.AethelCitadel),
             "aethelcitadel" => GetLocationName(AegisLocation.AethelCitadel),
+            "cavern1ethereal" => "ETHEREAL CAVERN",
+            "etherealcavern" => "ETHEREAL CAVERN",
+            "cavern2gothicarena" => "GOTHIC CRYSTAL ARENA",
+            "gothiccrystalarena" => "GOTHIC CRYSTAL ARENA",
+            "introdialogue" => "CATHEDRAL GATE",
             "room2" => GetLocationName(AegisLocation.FirewallSpire),
             "firewallspire" => GetLocationName(AegisLocation.FirewallSpire),
             "room3underground" => GetLocationName(AegisLocation.DeepCacheCatacombs),

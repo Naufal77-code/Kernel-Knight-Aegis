@@ -48,13 +48,16 @@ public class SelectProfileController : MonoBehaviour
 
     [Header("Scene")]
     public string mainMenuScene = "MainMenu";
+    public string tutorialIntroScene = "TutorialIntro";
     public string gameplayScene = "Room1_AethelCitadel";
+    public string introDialogueScene = "IntroDialogue";
 
     private const float JoystickNavCooldown = 0.22f;
     private const float JoystickDeadzone = 0.35f;
 
     private int selectedSlot;
     private int pendingDeleteSlot;
+    private int[] displayedSlotIds;
     private ProfileSelectionMode mode;
     private bool isSceneTransitionPending;
     private float nextJoystickNavTime;
@@ -79,12 +82,17 @@ public class SelectProfileController : MonoBehaviour
             audioManager = AudioManager.Instance;
 
         ConfigureButtonClickSounds();
+        displayedSlotIds = new int[slots.Length];
 
         for (int i = 0; i < slots.Length; i++)
         {
             int index = i;
             slots[i].button.onClick.AddListener(() => SelectSlot(index));
-            slots[i].clearButton.onClick.AddListener(() => OpenDeleteConfirmation(index + 1));
+            slots[i].clearButton.onClick.AddListener(() =>
+            {
+                if (index < displayedSlotIds.Length && displayedSlotIds[index] > 0)
+                    OpenDeleteConfirmation(displayedSlotIds[index]);
+            });
         }
 
         newGameButton.onClick.AddListener(CreateNewGame);
@@ -108,7 +116,7 @@ public class SelectProfileController : MonoBehaviour
             }
 
             SyncSelectedSlotWithEventSystem();
-            AnimateSelectedGlow();
+            UpdateSelectedFrameTint();
 
         if (isSceneTransitionPending)
             return;
@@ -292,12 +300,6 @@ public class SelectProfileController : MonoBehaviour
             return;
 
         selectedSlot = matchedSlot;
-        for (int i = 0; i < slots.Length; i++)
-        {
-            if (slots[i].selectedGlow == null) continue;
-            bool active = (i + 1 == selectedSlot) && slots[i].button != null && slots[i].button.gameObject.activeSelf;
-            slots[i].selectedGlow.gameObject.SetActive(active);
-        }
     }
 
     private bool IsSelectionValid(bool confirmOpen)
@@ -434,23 +436,18 @@ public class SelectProfileController : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(backButton.gameObject);
     }
 
-    private void AnimateSelectedGlow()
+    private void UpdateSelectedFrameTint()
     {
-        if (selectedSlot < 1 || selectedSlot > slots.Length)
-            return;
-
-        Image glow = slots[selectedSlot - 1].selectedGlow;
-        if (glow == null || !glow.gameObject.activeSelf)
-            return;
-
-        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.4f);
-        Color glowColor = Color.Lerp(
-            new Color(0.08f, 0.68f, 1f),
-            new Color(0.62f, 0.36f, 1f),
-            pulse
-        );
-        glowColor.a = 0.25f + pulse * 0.2f;
-        glow.color = glowColor;
+        if (slots == null) return;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i]?.frame == null) continue;
+            bool selected = selectedSlot > 0 && displayedSlotIds != null &&
+                            i < displayedSlotIds.Length && displayedSlotIds[i] == selectedSlot;
+            slots[i].frame.color = selected
+                ? new Color(0.82f, 0.92f, 1f, 1f)
+                : Color.white;
+        }
     }
 
     private void ConfigureButtonClickSounds()
@@ -470,7 +467,10 @@ public class SelectProfileController : MonoBehaviour
         if (isSceneTransitionPending || index < 0 || index >= slots.Length)
             return;
 
-        int slotId = index + 1;
+        if (displayedSlotIds == null || index >= displayedSlotIds.Length || displayedSlotIds[index] <= 0)
+            return;
+
+        int slotId = displayedSlotIds[index];
         ProfileData profile = ProfileSaveSystem.Load(slotId);
         if (profile == null)
         {
@@ -487,13 +487,16 @@ public class SelectProfileController : MonoBehaviour
         }
 
         selectedSlot = slotId;
+        ProfileSaveSystem.MarkPlayed(slotId);
         ProfileSaveSystem.SetActiveSlot(selectedSlot);
 
         string targetScene = (profile.hasGameplayState &&
                               !string.IsNullOrWhiteSpace(profile.lastSceneName) &&
                               IsSceneInBuildSettings(profile.lastSceneName))
             ? profile.lastSceneName
-            : gameplayScene;
+            : (!profile.hasCompletedTutorial && IsSceneInBuildSettings(tutorialIntroScene)
+                ? tutorialIntroScene
+                : gameplayScene);
         QueueSceneLoad(targetScene);
     }
 
@@ -502,32 +505,50 @@ public class SelectProfileController : MonoBehaviour
         bool hasEmptySlot = false;
         bool hasUnfinishedProfile = false;
         ProfileData[] profiles = new ProfileData[slots.Length];
+        var orderedSlotIds = new List<int>(slots.Length);
+        int visibleProfileNumber = 0;
 
         for (int i = 0; i < slots.Length; i++)
         {
             int slotId = i + 1;
-            ProfileSlotUI ui = slots[i];
             ProfileData data = ProfileSaveSystem.Exists(slotId)
                 ? ProfileSaveSystem.Load(slotId)
                 : null;
             profiles[i] = data;
+            if (data == null) hasEmptySlot = true;
+            else orderedSlotIds.Add(slotId);
+        }
 
-            if (data == null)
+        orderedSlotIds.Sort((a, b) =>
+        {
+            long orderA = GetProfileOrderTicks(profiles[a - 1]);
+            long orderB = GetProfileOrderTicks(profiles[b - 1]);
+            int order = orderA.CompareTo(orderB);
+            return order != 0 ? order : a.CompareTo(b);
+        });
+
+        for (int row = 0; row < slots.Length; row++)
+        {
+            ProfileSlotUI ui = slots[row];
+            if (row >= orderedSlotIds.Count)
             {
-                hasEmptySlot = true;
+                displayedSlotIds[row] = 0;
                 ui.button.gameObject.SetActive(false);
                 ui.clearButton.gameObject.SetActive(false);
                 ui.dataContent.SetActive(false);
-                ui.selectedGlow.gameObject.SetActive(false);
                 continue;
             }
 
+            int slotId = orderedSlotIds[row];
+            displayedSlotIds[row] = slotId;
+            ProfileData data = profiles[slotId - 1];
             hasUnfinishedProfile |= !data.isCompleted;
             ui.button.gameObject.SetActive(true);
             ui.button.interactable = !data.isCompleted;
             ui.clearButton.gameObject.SetActive(true);
             ui.dataContent.SetActive(true);
-            ui.profileLabel.text = $"Profile {slotId}";
+            visibleProfileNumber++;
+            ui.profileLabel.text = $"Profile {visibleProfileNumber}";
             ui.skullIcon.gameObject.SetActive(true);
             ui.progressText.gameObject.SetActive(true);
             ui.crystalIcon.gameObject.SetActive(true);
@@ -535,48 +556,35 @@ public class SelectProfileController : MonoBehaviour
             ui.clockIcon.gameObject.SetActive(true);
             ui.playTimeText.gameObject.SetActive(true);
             ui.completionText.gameObject.SetActive(data.isCompleted);
-            ui.progressText.text = data.totalSkull > 0
-                ? $"{data.progress}/{data.totalSkull}"
-                : data.progress.ToString("N0");
-            ui.crystalText.text = data.crystals.ToString("N0");
+            ui.progressText.text = $"{Mathf.Clamp(data.currentIntegrity, 0, 5)}/5";
+            ui.crystalText.text = Mathf.Max(0f, data.currentBuffer).ToString("N0");
 
             TimeSpan playTime = TimeSpan.FromSeconds(data.playTimeSeconds);
             ui.playTimeText.text = $"{(int)playTime.TotalHours}h {playTime.Minutes:D2}m";
             string location = string.IsNullOrWhiteSpace(data.lastLocation)
                 ? "UNKNOWN"
                 : data.lastLocation.ToUpperInvariant();
-            ui.locationText.text = $"{slotId}. {location}";
+            ui.locationText.text = $"{visibleProfileNumber}. {location}";
 
             bool selected = selectedSlot == slotId;
-            ui.frame.color = Color.white;
-            ui.selectedGlow.gameObject.SetActive(selected);
+            ui.frame.color = selected ? new Color(0.82f, 0.92f, 1f, 1f) : Color.white;
         }
 
-        int visibleRow = 0;
-        for (int i = 0; i < profiles.Length; i++)
+        for (int visibleRow = 0; visibleRow < orderedSlotIds.Count; visibleRow++)
         {
-            if (profiles[i] == null)
-                continue;
-
             SetStackPosition(
-                slots[i].button.GetComponent<RectTransform>(),
+                slots[visibleRow].button.GetComponent<RectTransform>(),
                 visibleRow,
                 Vector2.zero
             );
             SetStackPosition(
-                slots[i].selectedGlow.rectTransform,
-                visibleRow,
-                Vector2.zero
-            );
-            SetStackPosition(
-                slots[i].clearButton.GetComponent<RectTransform>(),
+                slots[visibleRow].clearButton.GetComponent<RectTransform>(),
                 visibleRow,
                 new Vector2(
                     SelectProfileUIBuilder.ClearSaveOffsetX,
                     SelectProfileUIBuilder.ClearSaveOffsetY
                 )
             );
-            visibleRow++;
         }
 
         bool showNewGame = hasEmptySlot;
@@ -586,7 +594,7 @@ public class SelectProfileController : MonoBehaviour
         {
             SetStackPosition(
                 newGameButton.GetComponent<RectTransform>(),
-                visibleRow,
+                orderedSlotIds.Count,
                 Vector2.zero
             );
         }
@@ -615,7 +623,8 @@ public class SelectProfileController : MonoBehaviour
 
             ProfileSaveSystem.Create(slotId);
             ProfileSaveSystem.SetActiveSlot(slotId);
-            LoadGameplayScene();
+            string startScene = IsSceneInBuildSettings(tutorialIntroScene) ? tutorialIntroScene : gameplayScene;
+            QueueSceneLoad(startScene);
             return;
         }
 
@@ -625,6 +634,13 @@ public class SelectProfileController : MonoBehaviour
     private static void SetStackPosition(RectTransform rect, int index, Vector2 offset)
     {
         SelectProfileUIBuilder.SetProfileStackPosition(rect, index, offset);
+    }
+
+    private static long GetProfileOrderTicks(ProfileData profile)
+    {
+        if (profile == null) return 0L;
+        if (profile.lastPlayedUtcTicks > 0L) return profile.lastPlayedUtcTicks;
+        return profile.createdUtcTicks;
     }
 
     private void OpenDeleteConfirmation(int slotId)
@@ -665,11 +681,6 @@ public class SelectProfileController : MonoBehaviour
     private void BackToMainMenu()
     {
         QueueSceneLoad(mainMenuScene);
-    }
-
-    private void LoadGameplayScene()
-    {
-        QueueSceneLoad(gameplayScene);
     }
 
     private void QueueSceneLoad(string sceneName)

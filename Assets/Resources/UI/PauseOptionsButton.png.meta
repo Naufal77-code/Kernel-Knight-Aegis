@@ -1,0 +1,574 @@
+fileFormatVersion: 2
+guid: 77eb0fff33a67aa4a8946a31158d951d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4065665005547591944
+    second: PauseOptionsButton_0
+  - first:
+      213: -609104228278958567
+    second: PauseOptionsButton_1
+  - first:
+      213: -2425788233700374354
+    second: PauseOptionsButton_2
+  - first:
+      213: -7253819065439829797
+    second: PauseOptionsButton_3
+  - first:
+      213: -7345501010233340902
+    second: PauseOptionsButton_4
+  - first:
+      213: 4091002406982316776
+    second: PauseOptionsButton_5
+  - first:
+      213: -4849680046405624439
+    second: PauseOptionsButton_6
+  - first:
+      213: 1060025804530335235
+    second: PauseOptionsButton_7
+  - first:
+      213: 1498458890103491313
+    second: PauseOptionsButton_8
+  - first:
+      213: 2063363168299748198
+    second: PauseOptionsButton_9
+  - first:
+      213: 5257480645305564293
+    second: PauseOptionsButton_10
+  - first:
+      213: -8852712609970165602
+    second: PauseOptionsButton_11
+  - first:
+      213: 6160897597573327070
+    second: PauseOptionsButton_12
+  - first:
+      213: -2514992366369933947
+    second: PauseOptionsButton_13
+  - first:
+      213: 3765113746845138170
+    second: PauseOptionsButton_14
+  - first:
+      213: 8838948490636674061
+    second: PauseOptionsButton_15
+  - first:
+      213: 4543864989317321784
+    second: PauseOptionsButton_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PauseOptionsButton_0
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 0
+        width: 2143
+        height: 702
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 809966f18c42c6830800000000000000
+      internalID: 4065665005547591944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_1
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 628
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9168e3a7ee60c87f0800000000000000
+      internalID: -609104228278958567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_2
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 626
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea887fd247ed55ed0800000000000000
+      internalID: -2425788233700374354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_3
+      rect:
+        serializedVersion: 2
+        x: 2073
+        y: 112
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd0c08b0ef1455b90800000000000000
+      internalID: -7253819065439829797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_4
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 73
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1cc4c3dfb98f0a90800000000000000
+      internalID: -7345501010233340902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_5
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e2f27b930926c830800000000000000
+      internalID: 4091002406982316776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_6
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 79
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98d51b741b972bcb0800000000000000
+      internalID: -4849680046405624439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_7
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 83
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30e37cb5ad7f5be00800000000000000
+      internalID: 1060025804530335235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_8
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 83
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fa052fdb689bc410800000000000000
+      internalID: 1498458890103491313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_9
+      rect:
+        serializedVersion: 2
+        x: 1643
+        y: 75
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66b81219ed982ac10800000000000000
+      internalID: 2063363168299748198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_10
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 44
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58cfde4aac256f840800000000000000
+      internalID: 5257480645305564293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_11
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 63
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e986b10f8c8d42580800000000000000
+      internalID: -8852712609970165602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_12
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 63
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed86ae029b7ef7550800000000000000
+      internalID: 6160897597573327070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_13
+      rect:
+        serializedVersion: 2
+        x: 1269
+        y: 55
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58573bd84c3f81dd0800000000000000
+      internalID: -2514992366369933947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_14
+      rect:
+        serializedVersion: 2
+        x: 1359
+        y: 63
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afcf4ab110f504430800000000000000
+      internalID: 3765113746845138170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_15
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 31
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d04cf5c42d04aaa70800000000000000
+      internalID: 8838948490636674061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PauseOptionsButton_16
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 17
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 834d793222d0f0f30800000000000000
+      internalID: 4543864989317321784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PauseOptionsButton_0: 4065665005547591944
+      PauseOptionsButton_1: -609104228278958567
+      PauseOptionsButton_10: 5257480645305564293
+      PauseOptionsButton_11: -8852712609970165602
+      PauseOptionsButton_12: 6160897597573327070
+      PauseOptionsButton_13: -2514992366369933947
+      PauseOptionsButton_14: 3765113746845138170
+      PauseOptionsButton_15: 8838948490636674061
+      PauseOptionsButton_16: 4543864989317321784
+      PauseOptionsButton_2: -2425788233700374354
+      PauseOptionsButton_3: -7253819065439829797
+      PauseOptionsButton_4: -7345501010233340902
+      PauseOptionsButton_5: 4091002406982316776
+      PauseOptionsButton_6: -4849680046405624439
+      PauseOptionsButton_7: 1060025804530335235
+      PauseOptionsButton_8: 1498458890103491313
+      PauseOptionsButton_9: 2063363168299748198
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

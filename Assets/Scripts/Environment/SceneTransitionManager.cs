@@ -10,6 +10,14 @@ namespace KernelKnight.Environment
         private static string pendingSpawnId;
         private static bool isTransitioning;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            instance = null;
+            pendingSpawnId = null;
+            isTransitioning = false;
+        }
+
         [SerializeField] private float fadeOutDuration = 0.22f;
         [SerializeField] private float fadeInDuration = 0.25f;
         [SerializeField] private float postTransitionCooldown = 0.25f;
@@ -18,6 +26,7 @@ namespace KernelKnight.Environment
         private Texture2D fadeTexture;
 
         public static bool IsTransitioning => isTransitioning;
+        public static string PendingSpawnId => pendingSpawnId;
 
         private static SceneTransitionManager EnsureInstance()
         {
@@ -61,6 +70,78 @@ namespace KernelKnight.Environment
             mgr.StartCoroutine(mgr.TransitionRoutine(sceneName, spawnId));
         }
 
+        public static void RespawnAtCheckpoint(string sceneName, Vector3 checkpointPosition)
+        {
+            if (isTransitioning || string.IsNullOrEmpty(sceneName)) return;
+
+            var mgr = EnsureInstance();
+            mgr.StartCoroutine(mgr.CheckpointRespawnRoutine(sceneName, checkpointPosition));
+        }
+
+        private IEnumerator CheckpointRespawnRoutine(string sceneName, Vector3 checkpointPosition)
+        {
+            isTransitioning = true;
+            pendingSpawnId = null;
+
+            FreezePlayer(true);
+            Time.timeScale = 1f;
+
+            yield return FadeRoutine(0f, 1f, Mathf.Max(fadeOutDuration, 0.35f));
+
+            GameObject.FindWithTag("Player")?.GetComponent<KernelKnight.Player.PlayerCombatController>()?.CancelActiveCombatForDash();
+            Time.timeScale = 1f;
+
+            AsyncOperation loadOp = SceneManager.LoadSceneAsync(sceneName);
+            if (loadOp == null)
+            {
+                Debug.LogError($"[Kernel Knight] Gagal memuat scene checkpoint '{sceneName}'. Pastikan scene terdaftar di Build Settings!");
+                yield return FadeRoutine(1f, 0f, fadeInDuration);
+                FreezePlayer(false);
+                isTransitioning = false;
+                yield break;
+            }
+
+            while (!loadOp.isDone)
+            {
+                yield return null;
+            }
+
+            yield return null;
+
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                player.transform.position = checkpointPosition;
+                var rb = player.GetComponent<Rigidbody2D>();
+                if (rb != null)
+                {
+                    rb.position = checkpointPosition;
+                    rb.linearVelocity = Vector2.zero;
+                }
+
+                var health = player.GetComponent<KernelKnight.Player.PlayerHealthController>();
+                if (health != null)
+                {
+                    health.RestoreFullHealth();
+                    health.SetRespawnPosition(checkpointPosition);
+                    health.SaveProgress();
+                }
+            }
+
+            var camFollow = FindFirstObjectByType<CameraFollow2D>();
+            if (camFollow != null)
+            {
+                camFollow.SnapToTarget();
+            }
+
+            FreezePlayer(true);
+            yield return FadeRoutine(1f, 0f, Mathf.Max(fadeInDuration, 0.35f));
+            FreezePlayer(false);
+
+            yield return new WaitForSeconds(postTransitionCooldown);
+            isTransitioning = false;
+        }
+
         private IEnumerator TransitionRoutine(string sceneName, string spawnId)
         {
             isTransitioning = true;
@@ -68,6 +149,12 @@ namespace KernelKnight.Environment
 
             // Freeze player momentum gently during fade out
             FreezePlayer(true);
+
+            // Persist health and energy before the destination room starts.
+            // Otherwise its PlayerHealthController can load an older autosave.
+            GameObject.FindWithTag("Player")
+                ?.GetComponent<KernelKnight.Player.PlayerHealthController>()
+                ?.SaveProgress();
 
             // 1. Fade to black (Hollow Knight style room transition)
             yield return FadeRoutine(0f, 1f, fadeOutDuration);
@@ -83,6 +170,7 @@ namespace KernelKnight.Environment
                 Debug.LogError($"[Kernel Knight] Gagal memuat scene '{sceneName}'. Pastikan scene sudah terdaftar di Build Settings!");
                 yield return FadeRoutine(1f, 0f, fadeInDuration);
                 FreezePlayer(false);
+                pendingSpawnId = null;
                 isTransitioning = false;
                 yield break;
             }
@@ -96,22 +184,40 @@ namespace KernelKnight.Environment
             yield return null;
 
             // 3. Position Bit at matching RoomSpawnPoint & snap camera
-            PlacePlayerAtPendingSpawn();
+            float launchVelocityY = PlacePlayerAtPendingSpawn();
             FreezePlayer(true);
 
             // 4. Fade back in
             yield return FadeRoutine(1f, 0f, fadeInDuration);
             FreezePlayer(false);
 
+            // Apply upward launch pop when emerging from a vertical hole/shaft below
+            if (launchVelocityY > 0.01f)
+            {
+                GameObject emergedPlayer = GameObject.FindWithTag("Player");
+                if (emergedPlayer != null)
+                {
+                    var emergedRb = emergedPlayer.GetComponent<Rigidbody2D>();
+                    if (emergedRb != null)
+                    {
+                        emergedRb.linearVelocity = new Vector2(0f, launchVelocityY);
+                    }
+                    AudioManager.Instance?.PlaySfx(AudioManager.Instance.superJumpLaunchSfx, 0.50f, 0.04f);
+                }
+            }
+
+            pendingSpawnId = null;
+
             // Brief cooldown to prevent instant bounce-back
             yield return new WaitForSeconds(postTransitionCooldown);
             isTransitioning = false;
         }
 
-        private void PlacePlayerAtPendingSpawn()
+        private float PlacePlayerAtPendingSpawn()
         {
+            float launchVelocityY = 0f;
             GameObject player = GameObject.FindWithTag("Player");
-            if (player == null) return;
+            if (player == null) return 0f;
 
             if (!string.IsNullOrEmpty(pendingSpawnId))
             {
@@ -120,6 +226,7 @@ namespace KernelKnight.Environment
                 {
                     if (sp != null && sp.SpawnId == pendingSpawnId)
                     {
+                        launchVelocityY = sp.LaunchVelocityY;
                         player.transform.position = sp.transform.position;
 
                         var rb = player.GetComponent<Rigidbody2D>();
@@ -130,13 +237,17 @@ namespace KernelKnight.Environment
                         }
 
                         var spawnHealth = player.GetComponent<KernelKnight.Player.PlayerHealthController>();
-                        spawnHealth?.SetRespawnPosition(sp.transform.position);
+                        if (launchVelocityY <= 0.01f)
+                        {
+                            spawnHealth?.SetRespawnPosition(sp.transform.position);
+                        }
 
                         var playerCtrl = player.GetComponent<KernelKnight.Player.PlayerController>();
                         if (playerCtrl != null)
                         {
                             playerCtrl.SetFacingDirection(sp.FacingDirection);
-                            if (!string.Equals(sp.SpawnId, "FromTop", System.StringComparison.OrdinalIgnoreCase))
+                            if (!string.Equals(sp.SpawnId, "FromTop", System.StringComparison.OrdinalIgnoreCase) &&
+                                launchVelocityY <= 0.01f)
                             {
                                 playerCtrl.SetSafeGroundPosition(sp.transform.position);
                             }
@@ -154,8 +265,6 @@ namespace KernelKnight.Environment
                 }
             }
 
-            pendingSpawnId = null;
-
             var camFollow = FindFirstObjectByType<CameraFollow2D>();
             if (camFollow != null)
             {
@@ -167,6 +276,8 @@ namespace KernelKnight.Environment
             {
                 health.SaveProgress();
             }
+
+            return launchVelocityY;
         }
 
         private void FreezePlayer(bool freeze)

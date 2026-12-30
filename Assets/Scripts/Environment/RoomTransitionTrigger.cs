@@ -24,6 +24,11 @@ namespace KernelKnight.Environment
             }
         }
 
+        public void SetTransitionActive(bool active)
+        {
+            GetComponent<BoxCollider2D>().isTrigger = active;
+        }
+
         private void Reset()
         {
             var col = GetComponent<BoxCollider2D>();

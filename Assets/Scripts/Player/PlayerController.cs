@@ -97,6 +97,10 @@ namespace KernelKnight.Player
 
         private void Awake()
         {
+            // A room can be opened directly in the editor without passing
+            // through MainMenu, so initialize audio before the first player SFX.
+            AudioManager.EnsureInstanceAndLoadClips();
+
             rb = GetComponent<Rigidbody2D>();
             spriteRenderer = GetComponent<SpriteRenderer>();
             animator = GetComponent<Animator>();

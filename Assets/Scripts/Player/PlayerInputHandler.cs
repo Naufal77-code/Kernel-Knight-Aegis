@@ -14,6 +14,7 @@ namespace KernelKnight.Player
         [Header("Gamepad Settings")]
         [Range(0.01f, 0.5f)]
         [SerializeField] private float analogDeadzone = 0.15f;
+        [SerializeField] private bool movementOnlyControls;
 
         // Input Values
         public Vector2 MoveInput { get; private set; }
@@ -32,6 +33,14 @@ namespace KernelKnight.Player
 
         public bool IsLookingUp => RawVertical > 0.5f;
         public bool IsHoldingDown => RawVertical < -0.5f;
+
+        // Optional runtime gates used by tutorials/cutscenes (all enabled by default)
+        public bool AllowJump { get; set; } = true;
+        public bool AllowSuperJump { get; set; } = true;
+        public bool AllowDash { get; set; } = true;
+        public bool AllowAttack { get; set; } = true;
+        public bool AllowParry { get; set; } = true;
+        public bool AllowHeal { get; set; } = true;
 
         public enum ActiveDeviceType { KeyboardAndMouse, Gamepad }
         public ActiveDeviceType CurrentDevice { get; private set; } = ActiveDeviceType.KeyboardAndMouse;
@@ -299,6 +308,13 @@ namespace KernelKnight.Player
             RawHorizontal = 0f;
             RawVertical = 0f;
 
+            // Block gameplay inputs while the Pause/Settings overlay is open (and on the release frame of unpausing)
+            if (KernelKnight.UI.PauseMenuController.IsPaused || KernelKnight.UI.PauseMenuController.WasUnpausedThisFrame)
+            {
+                MoveInput = Vector2.zero;
+                return;
+            }
+
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -373,8 +389,10 @@ namespace KernelKnight.Player
 
             if (mouse != null)
             {
-                // Attack: Left Mouse Button
-                if (mouse.leftButton.wasPressedThisFrame)
+                // Attack: Left Mouse Button (ignore clicks on UI overlays such as Pause button or Dialogue panels)
+                bool pointerOverUi = UnityEngine.EventSystems.EventSystem.current != null &&
+                                     UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+                if (!pointerOverUi && mouse.leftButton.wasPressedThisFrame)
                 {
                     AttackPressed = true;
                     kbmActive = true;
@@ -548,6 +566,25 @@ namespace KernelKnight.Player
             {
                 ChargeJumpHeld = true;
             }
+
+            if (movementOnlyControls)
+            {
+                AttackPressed = false;
+                ParryPressed = false;
+                HealHeld = false;
+                ChargeJumpHeld = false;
+            }
+
+            if (!AllowJump)
+            {
+                JumpPressed = false;
+                JumpHeld = false;
+            }
+            if (!AllowSuperJump) ChargeJumpHeld = false;
+            if (!AllowDash) DashPressed = false;
+            if (!AllowAttack) AttackPressed = false;
+            if (!AllowParry) ParryPressed = false;
+            if (!AllowHeal) HealHeld = false;
 
             MoveInput = new Vector2(RawHorizontal, RawVertical);
         }

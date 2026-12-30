@@ -28,9 +28,16 @@ namespace KernelKnight.Player
 
         [Header("Save System")]
         [SerializeField, Min(1f)] private float autoSaveInterval = 10f;
+        [SerializeField] private bool restoreSavedPositionFromProfile = true;
+        [SerializeField] private bool allowAutoSave = true;
+
+        [Header("Death Respawn")]
+        [SerializeField] private bool autoRespawnAtCheckpoint = true;
+        [SerializeField, Min(0.3f)] private float autoRespawnDelay = 1.5f;
 
         [Header("Debug")]
         [SerializeField] private bool showDebugHUD = true;
+        [SerializeField] private bool showIntegrityHud = true;
 
         // Public Properties
         public int MaxIntegrity => maxIntegrity;
@@ -42,6 +49,7 @@ namespace KernelKnight.Player
         public bool IsHealing => isHealing;
         public bool IsDead { get; private set; }
         public float HealProgress => (healChannelDuration > 0f) ? Mathf.Clamp01(healTimer / healChannelDuration) : 0f;
+        public float PlayTimeSeconds => savedPlayTimeSeconds + playSessionSeconds;
 
         // Events for HUD / Audio / VFX
         public event Action<int, int> OnHealthChanged;
@@ -60,11 +68,14 @@ namespace KernelKnight.Player
         private bool isRespawning;
         private float healTimer;
         private float autoSaveTimer;
+        private float savedPlayTimeSeconds;
         private float playSessionSeconds;
         private Vector3 initialSceneSpawnPosition;
         private Coroutine iFrameRoutine;
         private Coroutine tempInvulnRoutine;
         private Coroutine hurtAnimRoutine;
+        private Coroutine deathRespawnRoutine;
+        private IntegrityHud integrityHud;
 
         private static readonly int IsHealingHash = Animator.StringToHash("IsHealing");
         private static readonly int HealStateHash = Animator.StringToHash("Heal");
@@ -102,6 +113,9 @@ namespace KernelKnight.Player
             if (activeSlot > 0 && ProfileSaveSystem.Exists(activeSlot))
             {
                 ProfileData profile = ProfileSaveSystem.Load(activeSlot);
+                if (profile != null)
+                    savedPlayTimeSeconds = Mathf.Max(0f, profile.playTimeSeconds);
+
                 if (profile != null && profile.hasGameplayState)
                 {
                     string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
@@ -111,7 +125,9 @@ namespace KernelKnight.Player
                         ? string.Equals(profile.lastSceneName, activeScene, StringComparison.OrdinalIgnoreCase)
                         : (string.IsNullOrEmpty(savedSceneName) || string.Equals(savedSceneName, activeScene, StringComparison.OrdinalIgnoreCase));
 
-                    if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning && sameScene)
+                    if (restoreSavedPositionFromProfile &&
+                        !KernelKnight.Environment.SceneTransitionManager.IsTransitioning &&
+                        sameScene)
                     {
                         transform.position = profile.playerPosition;
                         if (playerRigidbody != null)
@@ -134,6 +150,12 @@ namespace KernelKnight.Player
             if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
             {
                 SaveProgress();
+            }
+
+            if (showIntegrityHud)
+            {
+                integrityHud = gameObject.AddComponent<IntegrityHud>();
+                integrityHud.Initialize(this);
             }
         }
 
@@ -166,14 +188,15 @@ namespace KernelKnight.Player
 
         private void Update()
         {
+            if (KernelKnight.UI.PauseMenuController.IsPaused)
+                return;
+
             if (!KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
             {
                 bool respawnPressed = false;
-                bool mainMenuPressed = false;
                 if (inputHandler != null)
                 {
                     respawnPressed = IsDead && inputHandler.RespawnPressed;
-                    mainMenuPressed = inputHandler.MenuPressed;
                 }
                 else
                 {
@@ -181,42 +204,16 @@ namespace KernelKnight.Player
                     if (UnityEngine.InputSystem.Keyboard.current != null)
                     {
                         respawnPressed = IsDead && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame;
-                        mainMenuPressed = UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
                     }
 #elif ENABLE_LEGACY_INPUT_MANAGER
                     respawnPressed = IsDead && Input.GetKeyDown(KeyCode.R);
-                    mainMenuPressed = Input.GetKeyDown(KeyCode.Escape);
 #endif
                 }
 
                 if (respawnPressed && !isRespawning)
                 {
-                    isRespawning = true;
-                    Time.timeScale = 1f;
-                    transform.position = initialSceneSpawnPosition;
-                    if (playerRigidbody != null)
-                    {
-                        playerRigidbody.position = initialSceneSpawnPosition;
-                        playerRigidbody.linearVelocity = Vector2.zero;
-                    }
-                    RestoreFullHealth();
-                    SaveProgress();
-                    UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                    TriggerCheckpointRespawn();
                     return;
-                }
-
-                if (mainMenuPressed)
-                {
-                    if (!IsDead)
-                    {
-                        SaveProgress();
-                    }
-                    Time.timeScale = 1f;
-                    if (IsSceneInBuildSettings("MainMenu"))
-                    {
-                        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
-                        return;
-                    }
                 }
             }
 
@@ -269,6 +266,9 @@ namespace KernelKnight.Player
 
         public void SaveProgress()
         {
+            if (!allowAutoSave)
+                return;
+
             int activeSlot = ProfileSaveSystem.ActiveSlot;
             if (IsDead || activeSlot == 0 || !ProfileSaveSystem.Exists(activeSlot))
                 return;
@@ -282,6 +282,7 @@ namespace KernelKnight.Player
             );
             PlayerPrefs.SetString(LastScenePrefPrefix + activeSlot, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             PlayerPrefs.Save();
+            savedPlayTimeSeconds += playSessionSeconds;
             playSessionSeconds = 0f;
         }
 
@@ -482,6 +483,47 @@ namespace KernelKnight.Player
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitDeathSfx, 1.0f);
             OnPlayerDied?.Invoke();
             Debug.Log("<color=red><b>[BIT DEFEATED]</b> Integrity reached 0!</color>");
+
+            if (autoRespawnAtCheckpoint)
+            {
+                if (deathRespawnRoutine != null) StopCoroutine(deathRespawnRoutine);
+                deathRespawnRoutine = StartCoroutine(AutoRespawnAfterDeathRoutine());
+            }
+        }
+
+        private IEnumerator AutoRespawnAfterDeathRoutine()
+        {
+            yield return new WaitForSecondsRealtime(autoRespawnDelay);
+            deathRespawnRoutine = null;
+            if (IsDead && !KernelKnight.Environment.SceneTransitionManager.IsTransitioning)
+            {
+                TriggerCheckpointRespawn();
+            }
+        }
+
+        public void TriggerCheckpointRespawn()
+        {
+            if (isRespawning || KernelKnight.Environment.SceneTransitionManager.IsTransitioning) return;
+            isRespawning = true;
+
+            if (deathRespawnRoutine != null)
+            {
+                StopCoroutine(deathRespawnRoutine);
+                deathRespawnRoutine = null;
+            }
+
+            Time.timeScale = 1f;
+            string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            string targetScene = activeScene;
+            Vector3 targetPos = initialSceneSpawnPosition;
+
+            if (ProfileSaveSystem.TryGetCheckpoint(out string cpScene, out Vector3 cpPos) && IsSceneInBuildSettings(cpScene))
+            {
+                targetScene = cpScene;
+                targetPos = cpPos;
+            }
+
+            KernelKnight.Environment.SceneTransitionManager.RespawnAtCheckpoint(targetScene, targetPos);
         }
 
         private void TriggerHurtAnimation()
@@ -678,7 +720,7 @@ namespace KernelKnight.Player
 
         private void OnGUI()
         {
-            if (!showDebugHUD) return;
+            if (!showDebugHUD || integrityHud != null) return;
 
             GUIStyle boxStyle = new GUIStyle(GUI.skin.box)
             {
@@ -710,7 +752,7 @@ namespace KernelKnight.Player
             }
             else if (IsDead)
             {
-                GUILayout.Label("<color=red><b>[DEFEATED]</b></color> <color=#FFEE88>[R / A / Start] Respawn | [Esc / Select] Main Menu</color>");
+                GUILayout.Label("<color=red><b>[DEFEATED]</b></color> <color=#55EEFF>Returning to Checkpoint... [R / A / Start] Now | [Esc / Select] Main Menu</color>");
             }
             else
             {
