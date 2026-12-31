@@ -382,6 +382,7 @@ namespace KernelKnight.Player
             OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
             OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.healCompleteSfx, 0.75f);
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyPatchApplied(currentIntegrity, maxIntegrity);
 
             if (currentIntegrity >= maxIntegrity || currentBuffer < healCost || !inputHandler.HealHeld)
             {
@@ -423,6 +424,7 @@ namespace KernelKnight.Player
             }
 
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitHurtSfx, 1.05f);
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyPlayerDamaged(currentIntegrity, maxIntegrity);
             TriggerHurtAnimation();
 
             if (combatController != null)
@@ -509,6 +511,7 @@ namespace KernelKnight.Player
                 ? playerController.LastSafeGroundPosition
                 : transform.position;
             ProfileSaveSystem.DropDataLeakOnDeath(activeScene, leakPos, out int droppedBytes, out int overwrittenPrev);
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyDataLeakDropped(droppedBytes, overwrittenPrev);
             currentBuffer = 0f;
             maxBuffer = ProfileSaveSystem.GetEffectiveMaxBuffer();
             OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
@@ -713,6 +716,7 @@ namespace KernelKnight.Player
             }
 
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitHurtSfx, 1.05f);
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyPlayerDamaged(currentIntegrity, maxIntegrity);
             TriggerHurtAnimation();
             if (combatController != null) combatController.TriggerHitStop(hitStopDuration);
 

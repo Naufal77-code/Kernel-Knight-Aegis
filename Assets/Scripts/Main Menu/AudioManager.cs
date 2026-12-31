@@ -236,6 +236,8 @@ public class AudioManager : MonoBehaviour
             case "MainMenu":
             case "SelectProfile":
                 return backgroundMusic;
+            case "OpeningCutscene":
+                return citadelMusic != null ? citadelMusic : backgroundMusic;
             case "TutorialIntro":
                 return null;
             case "Room1_AethelCitadel":

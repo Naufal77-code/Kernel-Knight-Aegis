@@ -22,6 +22,7 @@ namespace KernelKnight.UI
     {
         private const string MainMenuSceneName = "MainMenu";
         private const string SelectProfileSceneName = "SelectProfile";
+        private const string OpeningCutsceneSceneName = "OpeningCutscene";
         private const string TutorialIntroSceneName = "TutorialIntro";
 
         // MainMenu-matched UI artwork in Assets/Resources/UI/
@@ -205,7 +206,8 @@ namespace KernelKnight.UI
 
             isGameplayScene = !string.IsNullOrWhiteSpace(sceneName) &&
                               !string.Equals(sceneName, MainMenuSceneName, System.StringComparison.OrdinalIgnoreCase) &&
-                              !string.Equals(sceneName, SelectProfileSceneName, System.StringComparison.OrdinalIgnoreCase);
+                              !string.Equals(sceneName, SelectProfileSceneName, System.StringComparison.OrdinalIgnoreCase) &&
+                              !string.Equals(sceneName, OpeningCutsceneSceneName, System.StringComparison.OrdinalIgnoreCase);
 
             bool isTutorialIntro = string.Equals(sceneName, TutorialIntroSceneName, System.StringComparison.OrdinalIgnoreCase);
             if (quickPauseButtonObject != null)

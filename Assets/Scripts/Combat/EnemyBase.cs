@@ -256,6 +256,8 @@ namespace KernelKnight.Combat
                 KernelKnight.Gameplay.DataPacketPickup.SpawnBurst(transform.position, dataPacketDropCount, dataValuePerPacket);
             }
 
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyEnemyPurged(gameObject.name, dataPacketDropCount * dataValuePerPacket);
+
             if (countTowardProfileProgress)
             {
                 try

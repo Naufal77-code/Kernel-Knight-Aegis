@@ -21,6 +21,7 @@ namespace KernelKnight.UI
     {
         private const string MainMenuSceneName = "MainMenu";
         private const string SelectProfileSceneName = "SelectProfile";
+        private const string OpeningCutsceneSceneName = "OpeningCutscene";
         private const string TutorialIntroSceneName = "TutorialIntro";
         private const string DefaultTmpFontResourcePath = "Fonts & Materials/LiberationSans SDF";
         private const string VisitedRoomsPrefPrefix = "KernelKnight_VisitedRooms_Slot";
@@ -329,6 +330,7 @@ namespace KernelKnight.UI
             isGameplayScene = !string.IsNullOrWhiteSpace(currentSceneName) &&
                               !string.Equals(currentSceneName, MainMenuSceneName, StringComparison.OrdinalIgnoreCase) &&
                               !string.Equals(currentSceneName, SelectProfileSceneName, StringComparison.OrdinalIgnoreCase) &&
+                              !string.Equals(currentSceneName, OpeningCutsceneSceneName, StringComparison.OrdinalIgnoreCase) &&
                               !string.Equals(currentSceneName, TutorialIntroSceneName, StringComparison.OrdinalIgnoreCase);
 
             SetOpenImmediate(false);
