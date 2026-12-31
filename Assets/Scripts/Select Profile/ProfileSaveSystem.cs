@@ -7,8 +7,28 @@ using UnityEngine.SceneManagement;
 public static class ProfileSaveSystem
 {
     public static event Action<int> DefeatedEnemyCountChanged;
+    public static event Action<int> DataBytesChanged;
+    public static event Action ProgressionChanged;
 
     public const int SlotCount = 3;
+    public const int MaxEquippedChips = 2;
+    public const int MaxIntegrityUpgradeLevel = 2;
+    public const int MaxDamageUpgradeLevel = 3;
+    public const float NormalBufferMax = 100f;
+    public const float CrackedBufferMax = 66f;
+
+    public const string ChipOverclockCore = "overclock_core";
+    public const string ChipFirewallPlating = "firewall_plating";
+    public const string ChipPacketLeech = "packet_leech";
+    public const string ChipSwiftHop = "swift_hop";
+
+    public const string KeyFirewall = "firewall_key";
+    public const string KeyCatacomb = "catacomb_key";
+    public const string KeyKernel = "kernel_key";
+
+    private static readonly int[] IntegrityUpgradeCosts = { 80, 160 };
+    private static readonly int[] DamageUpgradeCosts = { 60, 120, 200 };
+
     private const string ActiveSlotKey = "ActiveProfileSlot";
     private const string LegacySaveKey = "KernelKnightAegis.Save.v1";
     private const string UnprofiledEnemyKeyPrefix = "KernelKnightAegis.DefeatedEnemy.Unprofiled.";
@@ -19,6 +39,19 @@ public static class ProfileSaveSystem
     private static bool runtimeIntroDialogueCompleted;
     private static bool runtimeTutorialCompleted;
 
+    // Runtime fallback storage when playing a scene directly in Editor without selecting a profile slot
+    private static int runtimeDataBytes;
+    private static readonly HashSet<string> runtimeCollectedWorldItems = new HashSet<string>();
+    private static readonly HashSet<string> runtimeBackupKeys = new HashSet<string>();
+    private static readonly HashSet<string> runtimeUnlockedChips = new HashSet<string>();
+    private static readonly List<string> runtimeEquippedChips = new List<string>();
+    private static int runtimeIntegrityUpgradeLevel;
+    private static int runtimeDamageUpgradeLevel;
+    private static bool runtimeHasDataLeak;
+    private static int runtimeDataLeakAmount;
+    private static string runtimeDataLeakScene = string.Empty;
+    private static Vector3 runtimeDataLeakPos;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetRuntimeCheckpoint()
     {
@@ -27,6 +60,19 @@ public static class ProfileSaveSystem
         runtimeCheckpointPosition = Vector3.zero;
         runtimeIntroDialogueCompleted = false;
         runtimeTutorialCompleted = false;
+        runtimeDataBytes = 0;
+        runtimeCollectedWorldItems.Clear();
+        runtimeBackupKeys.Clear();
+        runtimeUnlockedChips.Clear();
+        runtimeEquippedChips.Clear();
+        runtimeIntegrityUpgradeLevel = 0;
+        runtimeDamageUpgradeLevel = 0;
+        runtimeHasDataLeak = false;
+        runtimeDataLeakAmount = 0;
+        runtimeDataLeakScene = string.Empty;
+        runtimeDataLeakPos = Vector3.zero;
+        DataBytesChanged = null;
+        ProgressionChanged = null;
     }
 
     [Serializable]
@@ -105,6 +151,14 @@ public static class ProfileSaveSystem
 
         if (data.defeatedEnemyIds == null)
             data.defeatedEnemyIds = new List<string>();
+        if (data.collectedWorldItemIds == null)
+            data.collectedWorldItemIds = new List<string>();
+        if (data.collectedBackupKeys == null)
+            data.collectedBackupKeys = new List<string>();
+        if (data.unlockedChipIds == null)
+            data.unlockedChipIds = new List<string>();
+        if (data.equippedChipIds == null)
+            data.equippedChipIds = new List<string>();
 
         if (string.Equals(data.lastSceneName, "SampleScene", StringComparison.OrdinalIgnoreCase))
         {
@@ -388,25 +442,466 @@ public static class ProfileSaveSystem
 
     public static void AddCrystals(int amount)
     {
-        if (amount < 0)
-            throw new ArgumentOutOfRangeException(nameof(amount), amount, "Crystal amount cannot be negative.");
-
-        ProfileData profile = LoadActiveProfile();
-        profile.crystals = checked(profile.crystals + amount);
-        Save(profile);
+        AddDataBytes(amount);
     }
 
     public static bool TrySpendCrystals(int amount)
     {
-        if (amount < 0)
-            throw new ArgumentOutOfRangeException(nameof(amount), amount, "Crystal cost cannot be negative.");
+        return TrySpendDataBytes(amount);
+    }
 
-        ProfileData profile = LoadActiveProfile();
-        if (profile.crystals < amount)
-            return false;
+    public static int GetDataBytes()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null ? Mathf.Max(0, profile.crystals) : 0;
+        }
+        return Mathf.Max(0, runtimeDataBytes);
+    }
 
-        profile.crystals -= amount;
-        Save(profile);
+    public static void AddDataBytes(int amount)
+    {
+        if (amount <= 0) return;
+
+        int slotId = ActiveSlot;
+        int newTotal;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null) return;
+            profile.crystals = Mathf.Max(0, profile.crystals) + amount;
+            newTotal = profile.crystals;
+            Save(profile);
+        }
+        else
+        {
+            runtimeDataBytes = Mathf.Max(0, runtimeDataBytes) + amount;
+            newTotal = runtimeDataBytes;
+        }
+
+        DataBytesChanged?.Invoke(newTotal);
+    }
+
+    public static bool TrySpendDataBytes(int amount)
+    {
+        if (amount < 0) return false;
+        if (amount == 0) return true;
+
+        int slotId = ActiveSlot;
+        int newTotal;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null || profile.crystals < amount) return false;
+            profile.crystals -= amount;
+            newTotal = profile.crystals;
+            Save(profile);
+        }
+        else
+        {
+            if (runtimeDataBytes < amount) return false;
+            runtimeDataBytes -= amount;
+            newTotal = runtimeDataBytes;
+        }
+
+        DataBytesChanged?.Invoke(newTotal);
+        return true;
+    }
+
+    public static bool IsWorldItemCollected(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null && profile.collectedWorldItemIds.Contains(itemId);
+        }
+        return runtimeCollectedWorldItems.Contains(itemId);
+    }
+
+    public static bool MarkWorldItemCollected(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null || profile.collectedWorldItemIds.Contains(itemId)) return false;
+            profile.collectedWorldItemIds.Add(itemId);
+            Save(profile);
+            return true;
+        }
+        return runtimeCollectedWorldItems.Add(itemId);
+    }
+
+    public static bool HasBackupKey(string keyId)
+    {
+        if (string.IsNullOrWhiteSpace(keyId)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null && profile.collectedBackupKeys.Contains(keyId);
+        }
+        return runtimeBackupKeys.Contains(keyId);
+    }
+
+    public static int GetCollectedBackupKeyCount()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null ? profile.collectedBackupKeys.Count : 0;
+        }
+        return runtimeBackupKeys.Count;
+    }
+
+    public static bool CollectBackupKey(string keyId)
+    {
+        if (string.IsNullOrWhiteSpace(keyId)) return false;
+
+        bool added;
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null || profile.collectedBackupKeys.Contains(keyId)) return false;
+            profile.collectedBackupKeys.Add(keyId);
+            Save(profile);
+            added = true;
+        }
+        else
+        {
+            added = runtimeBackupKeys.Add(keyId);
+        }
+
+        if (added) ProgressionChanged?.Invoke();
+        return added;
+    }
+
+    public static bool IsChipUnlocked(string chipId)
+    {
+        if (string.IsNullOrWhiteSpace(chipId)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null && profile.unlockedChipIds.Contains(chipId);
+        }
+        return runtimeUnlockedChips.Contains(chipId);
+    }
+
+    public static bool UnlockChip(string chipId)
+    {
+        if (string.IsNullOrWhiteSpace(chipId)) return false;
+
+        bool added;
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null || profile.unlockedChipIds.Contains(chipId)) return false;
+            profile.unlockedChipIds.Add(chipId);
+            Save(profile);
+            added = true;
+        }
+        else
+        {
+            added = runtimeUnlockedChips.Add(chipId);
+        }
+
+        if (added) ProgressionChanged?.Invoke();
+        return added;
+    }
+
+    public static bool IsChipEquipped(string chipId)
+    {
+        if (string.IsNullOrWhiteSpace(chipId)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null && profile.equippedChipIds.Contains(chipId);
+        }
+        return runtimeEquippedChips.Contains(chipId);
+    }
+
+    public static int GetEquippedChipCount()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null ? profile.equippedChipIds.Count : 0;
+        }
+        return runtimeEquippedChips.Count;
+    }
+
+    public static bool ToggleEquipChip(string chipId)
+    {
+        if (string.IsNullOrWhiteSpace(chipId) || !IsChipUnlocked(chipId)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null) return false;
+            if (profile.equippedChipIds.Contains(chipId))
+            {
+                profile.equippedChipIds.Remove(chipId);
+            }
+            else
+            {
+                if (profile.equippedChipIds.Count >= MaxEquippedChips) return false;
+                profile.equippedChipIds.Add(chipId);
+            }
+            Save(profile);
+        }
+        else
+        {
+            if (runtimeEquippedChips.Contains(chipId))
+            {
+                runtimeEquippedChips.Remove(chipId);
+            }
+            else
+            {
+                if (runtimeEquippedChips.Count >= MaxEquippedChips) return false;
+                runtimeEquippedChips.Add(chipId);
+            }
+        }
+
+        ProgressionChanged?.Invoke();
+        return true;
+    }
+
+    public static int GetIntegrityUpgradeLevel()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null ? Mathf.Clamp(profile.integrityUpgradeLevel, 0, MaxIntegrityUpgradeLevel) : 0;
+        }
+        return Mathf.Clamp(runtimeIntegrityUpgradeLevel, 0, MaxIntegrityUpgradeLevel);
+    }
+
+    public static int GetNextIntegrityUpgradeCost()
+    {
+        int lv = GetIntegrityUpgradeLevel();
+        return lv < IntegrityUpgradeCosts.Length ? IntegrityUpgradeCosts[lv] : -1;
+    }
+
+    public static bool TryPurchaseIntegrityUpgrade()
+    {
+        int cost = GetNextIntegrityUpgradeCost();
+        if (cost < 0 || !TrySpendDataBytes(cost)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null) return false;
+            profile.integrityUpgradeLevel = Mathf.Min(MaxIntegrityUpgradeLevel, profile.integrityUpgradeLevel + 1);
+            Save(profile);
+        }
+        else
+        {
+            runtimeIntegrityUpgradeLevel = Mathf.Min(MaxIntegrityUpgradeLevel, runtimeIntegrityUpgradeLevel + 1);
+        }
+
+        ProgressionChanged?.Invoke();
+        return true;
+    }
+
+    public static int GetDamageUpgradeLevel()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null ? Mathf.Clamp(profile.damageUpgradeLevel, 0, MaxDamageUpgradeLevel) : 0;
+        }
+        return Mathf.Clamp(runtimeDamageUpgradeLevel, 0, MaxDamageUpgradeLevel);
+    }
+
+    public static int GetNextDamageUpgradeCost()
+    {
+        int lv = GetDamageUpgradeLevel();
+        return lv < DamageUpgradeCosts.Length ? DamageUpgradeCosts[lv] : -1;
+    }
+
+    public static bool TryPurchaseDamageUpgrade()
+    {
+        int cost = GetNextDamageUpgradeCost();
+        if (cost < 0 || !TrySpendDataBytes(cost)) return false;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null) return false;
+            profile.damageUpgradeLevel = Mathf.Min(MaxDamageUpgradeLevel, profile.damageUpgradeLevel + 1);
+            Save(profile);
+        }
+        else
+        {
+            runtimeDamageUpgradeLevel = Mathf.Min(MaxDamageUpgradeLevel, runtimeDamageUpgradeLevel + 1);
+        }
+
+        ProgressionChanged?.Invoke();
+        return true;
+    }
+
+    public static int GetBonusMaxIntegrity()
+    {
+        return GetIntegrityUpgradeLevel() + (IsChipEquipped(ChipFirewallPlating) ? 1 : 0);
+    }
+
+    public static float GetDamageMultiplier()
+    {
+        float upgradeMult = 1f + (GetDamageUpgradeLevel() * 0.25f);
+        float chipMult = IsChipEquipped(ChipOverclockCore) ? 1.30f : 1f;
+        return upgradeMult * chipMult;
+    }
+
+    public static float GetBufferGainMultiplier()
+    {
+        return IsChipEquipped(ChipPacketLeech) ? 1.50f : 1f;
+    }
+
+    public static float GetDashCooldownMultiplier()
+    {
+        return IsChipEquipped(ChipSwiftHop) ? 0.60f : 1f;
+    }
+
+    public static bool HasActiveDataLeak()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            return profile != null && profile.hasDataLeak && !string.IsNullOrWhiteSpace(profile.dataLeakSceneName);
+        }
+        return runtimeHasDataLeak && !string.IsNullOrWhiteSpace(runtimeDataLeakScene);
+    }
+
+    public static float GetEffectiveMaxBuffer()
+    {
+        return HasActiveDataLeak() ? CrackedBufferMax : NormalBufferMax;
+    }
+
+    public static bool TryGetDataLeak(out string sceneName, out Vector3 position, out int amount)
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile != null && profile.hasDataLeak && !string.IsNullOrWhiteSpace(profile.dataLeakSceneName))
+            {
+                sceneName = profile.dataLeakSceneName;
+                position = profile.dataLeakPosition;
+                amount = Mathf.Max(0, profile.dataLeakAmount);
+                return true;
+            }
+        }
+        else if (runtimeHasDataLeak && !string.IsNullOrWhiteSpace(runtimeDataLeakScene))
+        {
+            sceneName = runtimeDataLeakScene;
+            position = runtimeDataLeakPos;
+            amount = Mathf.Max(0, runtimeDataLeakAmount);
+            return true;
+        }
+
+        sceneName = string.Empty;
+        position = Vector3.zero;
+        amount = 0;
+        return false;
+    }
+
+    public static void DropDataLeakOnDeath(string sceneName, Vector3 safePos, out int droppedAmount, out int overwrittenPreviousAmount)
+    {
+        droppedAmount = 0;
+        overwrittenPreviousAmount = 0;
+        if (string.IsNullOrWhiteSpace(sceneName)) return;
+
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null) return;
+            if (profile.hasDataLeak)
+            {
+                overwrittenPreviousAmount = Mathf.Max(0, profile.dataLeakAmount);
+            }
+            droppedAmount = Mathf.Max(0, profile.crystals);
+            profile.crystals = 0;
+            profile.hasDataLeak = true;
+            profile.dataLeakAmount = droppedAmount;
+            profile.dataLeakSceneName = sceneName;
+            profile.dataLeakPosition = safePos;
+            profile.currentBuffer = 0f;
+            Save(profile);
+        }
+        else
+        {
+            if (runtimeHasDataLeak)
+            {
+                overwrittenPreviousAmount = Mathf.Max(0, runtimeDataLeakAmount);
+            }
+            droppedAmount = Mathf.Max(0, runtimeDataBytes);
+            runtimeDataBytes = 0;
+            runtimeHasDataLeak = true;
+            runtimeDataLeakAmount = droppedAmount;
+            runtimeDataLeakScene = sceneName;
+            runtimeDataLeakPos = safePos;
+        }
+
+        DataBytesChanged?.Invoke(0);
+        ProgressionChanged?.Invoke();
+    }
+
+    public static bool RecoverDataLeak(out int recoveredAmount)
+    {
+        recoveredAmount = 0;
+        int slotId = ActiveSlot;
+        int newTotal;
+
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData profile = Load(slotId);
+            if (profile == null || !profile.hasDataLeak) return false;
+            recoveredAmount = Mathf.Max(0, profile.dataLeakAmount);
+            profile.crystals = Mathf.Max(0, profile.crystals) + recoveredAmount;
+            profile.hasDataLeak = false;
+            profile.dataLeakAmount = 0;
+            profile.dataLeakSceneName = string.Empty;
+            profile.dataLeakPosition = Vector3.zero;
+            newTotal = profile.crystals;
+            Save(profile);
+        }
+        else
+        {
+            if (!runtimeHasDataLeak) return false;
+            recoveredAmount = Mathf.Max(0, runtimeDataLeakAmount);
+            runtimeDataBytes = Mathf.Max(0, runtimeDataBytes) + recoveredAmount;
+            runtimeHasDataLeak = false;
+            runtimeDataLeakAmount = 0;
+            runtimeDataLeakScene = string.Empty;
+            runtimeDataLeakPos = Vector3.zero;
+            newTotal = runtimeDataBytes;
+        }
+
+        DataBytesChanged?.Invoke(newTotal);
+        ProgressionChanged?.Invoke();
         return true;
     }
 

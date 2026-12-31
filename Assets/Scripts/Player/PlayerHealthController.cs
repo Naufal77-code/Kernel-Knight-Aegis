@@ -71,6 +71,7 @@ namespace KernelKnight.Player
         private float autoSaveTimer;
         private float savedPlayTimeSeconds;
         private float playSessionSeconds;
+        private int baseMaxIntegrity = 5;
         private Vector3 initialSceneSpawnPosition;
         private Coroutine iFrameRoutine;
         private Coroutine tempInvulnRoutine;
@@ -96,9 +97,31 @@ namespace KernelKnight.Player
             animator = GetComponent<Animator>();
             playerRigidbody = GetComponent<Rigidbody2D>();
             initialSceneSpawnPosition = transform.position;
+            baseMaxIntegrity = Mathf.Max(1, maxIntegrity);
 
             currentIntegrity = Mathf.Clamp(currentIntegrity, 1, maxIntegrity);
             currentBuffer = Mathf.Clamp(currentBuffer, 0f, maxBuffer);
+        }
+
+        public void RefreshStatsFromProgression(bool healBonusDelta = false)
+        {
+            int previousMax = maxIntegrity;
+            maxIntegrity = Mathf.Clamp(baseMaxIntegrity + ProfileSaveSystem.GetBonusMaxIntegrity(), 1, 8);
+
+            if (healBonusDelta && maxIntegrity > previousMax && !IsDead)
+            {
+                currentIntegrity = Mathf.Min(maxIntegrity, currentIntegrity + (maxIntegrity - previousMax));
+            }
+            else if (!IsDead)
+            {
+                currentIntegrity = Mathf.Clamp(currentIntegrity, 1, maxIntegrity);
+            }
+
+            maxBuffer = ProfileSaveSystem.GetEffectiveMaxBuffer();
+            currentBuffer = Mathf.Clamp(currentBuffer, 0f, maxBuffer);
+
+            OnHealthChanged?.Invoke(currentIntegrity, maxIntegrity);
+            OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
         }
 
         private const string LastScenePrefPrefix = "KernelKnight_LastScene_Slot";
@@ -110,6 +133,7 @@ namespace KernelKnight.Player
 
         private void Start()
         {
+            RefreshStatsFromProgression();
             int activeSlot = ProfileSaveSystem.ActiveSlot;
             if (activeSlot > 0 && ProfileSaveSystem.Exists(activeSlot))
             {
@@ -478,6 +502,39 @@ namespace KernelKnight.Player
 
             AudioManager.Instance?.StopLoopSfx();
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.bitDeathSfx, 1.0f);
+
+            // Drop all carried Data Bytes as a Corrupted Data Leak at a reachable ground spot & crack Buffer cap to 66%
+            string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            Vector3 leakPos = (playerController != null && playerController.HasSafeGroundPosition && !playerController.IsGrounded)
+                ? playerController.LastSafeGroundPosition
+                : transform.position;
+            ProfileSaveSystem.DropDataLeakOnDeath(activeScene, leakPos, out int droppedBytes, out int overwrittenPrev);
+            currentBuffer = 0f;
+            maxBuffer = ProfileSaveSystem.GetEffectiveMaxBuffer();
+            OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
+
+            if (overwrittenPrev > 0)
+            {
+                KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
+                    "PREVIOUS DATA OVERWRITTEN!",
+                    $"{overwrittenPrev} Bytes lost  •  New Leak: {droppedBytes} Bytes  •  Buffer 66%",
+                    new Color(1f, 0.34f, 0.50f, 1f));
+            }
+            else if (droppedBytes > 0)
+            {
+                KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
+                    "CORRUPTED DATA LEAK",
+                    $"{droppedBytes} Bytes dropped at defeat site  •  Buffer capped at 66%",
+                    new Color(1f, 0.36f, 0.54f, 1f));
+            }
+            else
+            {
+                KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
+                    "BUFFER FRACTURED (66%)",
+                    "Recover your Data Leak at defeat site to restore 100% Buffer",
+                    new Color(1f, 0.36f, 0.54f, 1f));
+            }
+
             OnPlayerDied?.Invoke();
 
             if (autoRespawnAtCheckpoint)

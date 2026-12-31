@@ -280,7 +280,7 @@ namespace KernelKnight.Player
                 animator.Play(stateHash, 0, 0f);
             }
 
-            activeAttackRoutine = StartCoroutine(PerformAttackHitboxRoutine(attackDamage, false));
+            activeAttackRoutine = StartCoroutine(PerformAttackHitboxRoutine(attackDamage * ProfileSaveSystem.GetDamageMultiplier(), false));
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.slashSfx, 0.50f, 0.08f);
         }
 
@@ -351,7 +351,7 @@ namespace KernelKnight.Player
             if (counterVisualRoutine != null) StopCoroutine(counterVisualRoutine);
             counterVisualRoutine = StartCoroutine(CounterattackVisualPunchRoutine());
 
-            activeAttackRoutine = StartCoroutine(PerformAttackHitboxRoutine(counterattackDamage, true));
+            activeAttackRoutine = StartCoroutine(PerformAttackHitboxRoutine(counterattackDamage * ProfileSaveSystem.GetDamageMultiplier(), true));
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.counterattackSfx, 0.80f);
         }
 
@@ -474,7 +474,7 @@ namespace KernelKnight.Player
                             if (damageable != null && !alreadyHitDamageables.Contains(damageable))
                             {
                                 alreadyHitDamageables.Add(damageable);
-                                damageable.TakeDamage(pogoDamage, Vector2.down, 0f);
+                                damageable.TakeDamage(pogoDamage * ProfileSaveSystem.GetDamageMultiplier(), Vector2.down, 0f);
                                 OnAttackHitEnemy?.Invoke();
                                 pogoSuccess = true;
                             }

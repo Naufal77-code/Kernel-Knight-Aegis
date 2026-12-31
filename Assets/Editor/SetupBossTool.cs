@@ -541,6 +541,25 @@ namespace KernelKnight.Editor
             }
         }
 
+        public static bool EnsureBossInOpenRoom4Scene()
+        {
+            GameObject bossPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsFolder + "/TrojanGoliath.prefab");
+            Sprite gateBarrierSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GateBarrierPngPath);
+            if (bossPrefab == null || gateBarrierSprite == null)
+            {
+                return false;
+            }
+
+            Scene room4 = EditorSceneManager.GetActiveScene();
+            if (!room4.IsValid() || room4.path != Room4ScenePath)
+            {
+                return false;
+            }
+
+            PopulateBossInOpenScene(room4, bossPrefab, gateBarrierSprite);
+            return true;
+        }
+
         private static bool PlaceBossInRoom4Scene(GameObject bossPrefab, Sprite gateBarrierSprite)
         {
             if (bossPrefab == null || !File.Exists(Room4ScenePath))
@@ -555,6 +574,21 @@ namespace KernelKnight.Editor
             string previousScenePath = SceneManager.GetActiveScene().path;
             Scene room4 = EditorSceneManager.OpenScene(Room4ScenePath, OpenSceneMode.Single);
 
+            PopulateBossInOpenScene(room4, bossPrefab, gateBarrierSprite);
+
+            EditorSceneManager.MarkSceneDirty(room4);
+            EditorSceneManager.SaveScene(room4);
+
+            if (!string.IsNullOrEmpty(previousScenePath) && previousScenePath != Room4ScenePath)
+            {
+                EditorSceneManager.OpenScene(previousScenePath, OpenSceneMode.Single);
+            }
+
+            return true;
+        }
+
+        private static void PopulateBossInOpenScene(Scene room4, GameObject bossPrefab, Sprite gateBarrierSprite)
+        {
             // Remove old Boss_TrojanGoliath root cleanly without touching any SetupBackgroundTool objects
             GameObject[] rootObjects = room4.GetRootGameObjects();
             for (int i = 0; i < rootObjects.Length; i++)
@@ -613,16 +647,6 @@ namespace KernelKnight.Editor
             arenaSo.FindProperty("encounterTrigger").objectReferenceValue = triggerCol;
             arenaSo.FindProperty("postBossGate").objectReferenceValue = gateObj;
             arenaSo.ApplyModifiedPropertiesWithoutUndo();
-
-            EditorSceneManager.MarkSceneDirty(room4);
-            EditorSceneManager.SaveScene(room4);
-
-            if (!string.IsNullOrEmpty(previousScenePath) && previousScenePath != Room4ScenePath)
-            {
-                EditorSceneManager.OpenScene(previousScenePath, OpenSceneMode.Single);
-            }
-
-            return true;
         }
 
         private static void EnsureFolder(string assetPath)

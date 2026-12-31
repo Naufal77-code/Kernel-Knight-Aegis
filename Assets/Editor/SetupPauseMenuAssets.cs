@@ -8,30 +8,37 @@ namespace KernelKnight.Editor
     [InitializeOnLoad]
     public static class SetupPauseMenuAssets
     {
-        private static readonly string[] PauseUiSpritePaths =
+        private static readonly string[] UiAndItemSpritePaths =
         {
             "Assets/Resources/UI/PauseButtonFrame.png",
             "Assets/Resources/UI/PausePanelFrame.png",
             "Assets/Resources/UI/OptionsPanelFrame.png",
             "Assets/Resources/UI/ControlsPanelFrame.png",
+            "Assets/Resources/UI/InventoryPanelFrame.png",
+            "Assets/Resources/UI/UpgradePanelFrame.png",
             "Assets/Resources/UI/PauseResumeButton.png",
             "Assets/Resources/UI/PauseOptionsButton.png",
             "Assets/Resources/UI/PauseControlsButton.png",
             "Assets/Resources/UI/PauseMainMenuButton.png",
-            "Assets/Resources/UI/PauseBackButton.png"
+            "Assets/Resources/UI/PauseBackButton.png",
+            "Assets/Resources/Items/DataPacket.png",
+            "Assets/Resources/Items/DataCoreCube.png",
+            "Assets/Resources/Items/BackupKey.png",
+            "Assets/Resources/Items/KernelChip.png",
+            "Assets/Resources/Items/CorruptedDataLeak.png"
         };
 
         static SetupPauseMenuAssets()
         {
-            EditorApplication.delayCall += EnsurePauseSpriteImports;
+            EditorApplication.delayCall += EnsureSpriteImports;
         }
 
-        private static void EnsurePauseSpriteImports()
+        private static void EnsureSpriteImports()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
                 return;
 
-            foreach (string assetPath in PauseUiSpritePaths)
+            foreach (string assetPath in UiAndItemSpritePaths)
             {
                 if (!File.Exists(assetPath))
                     continue;

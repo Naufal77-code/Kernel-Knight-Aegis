@@ -19,6 +19,8 @@ namespace KernelKnight.Combat
         [Range(0f, 1f)]
         [SerializeField] protected float knockbackResistance = 0.25f;
         [SerializeField] protected float bufferRewardOnKill = 8f;
+        [SerializeField] protected int dataPacketDropCount = 3;
+        [SerializeField] protected int dataValuePerPacket = 5;
 
         [Header("Feedback & Timing")]
         [SerializeField] protected float hitFlashDuration = 0.08f;
@@ -246,7 +248,12 @@ namespace KernelKnight.Combat
             }
             if (rewardHealth != null && bufferRewardOnKill > 0f)
             {
-                rewardHealth.AddBuffer(bufferRewardOnKill);
+                rewardHealth.AddBuffer(bufferRewardOnKill * ProfileSaveSystem.GetBufferGainMultiplier());
+            }
+
+            if (dataPacketDropCount > 0 && dataValuePerPacket > 0)
+            {
+                KernelKnight.Gameplay.DataPacketPickup.SpawnBurst(transform.position, dataPacketDropCount, dataValuePerPacket);
             }
 
             if (countTowardProfileProgress)

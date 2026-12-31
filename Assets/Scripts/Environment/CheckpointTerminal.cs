@@ -98,12 +98,34 @@ namespace KernelKnight.Environment
             }
 
             if (!isPlayerInRange || nearbyHealth == null || nearbyHealth.IsDead) return;
-            if (SceneTransitionManager.IsTransitioning) return;
+            if (SceneTransitionManager.IsTransitioning || KernelKnight.UI.PauseMenuController.IsPaused) return;
+
+            if (WasUpgradePressedThisFrame())
+            {
+                KernelKnight.UI.InventoryMenuController.OpenCheckpointUpgrade(terminalLabel);
+                return;
+            }
 
             if (Time.time - lastInteractTime >= 0.4f && WasInteractPressedThisFrame())
             {
                 ActivateCheckpoint();
             }
+        }
+
+        private bool WasUpgradePressedThisFrame()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null && kb.uKey.wasPressedThisFrame)
+                return true;
+            var pad = Gamepad.current;
+            if (pad != null && pad.buttonNorth.wasPressedThisFrame)
+                return true;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.U))
+                return true;
+#endif
+            return false;
         }
 
         private bool WasInteractPressedThisFrame()
@@ -120,7 +142,7 @@ namespace KernelKnight.Environment
             var pad = Gamepad.current;
             if (pad != null)
             {
-                if (pad.dpad.up.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame)
+                if (pad.dpad.up.wasPressedThisFrame)
                 {
                     return true;
                 }
@@ -182,6 +204,7 @@ namespace KernelKnight.Environment
 
         private void OnGUI()
         {
+            if (KernelKnight.UI.PauseMenuController.IsPaused) return;
             bool showSaved = Time.time < savedBannerUntil;
             if (!isPlayerInRange && !showSaved) return;
 
@@ -194,8 +217,8 @@ namespace KernelKnight.Environment
             EnsureStyles();
 
             string text = showSaved
-                ? $"✓ {terminalLabel}: RESTORED & SAVED"
-                : $"[W / E] Rest & Save ({terminalLabel})";
+                ? $"✓ {terminalLabel}: RESTORED & SAVED   |   [U] Upgrade"
+                : $"[W / E] Rest & Save   |   [U] Upgrade ({terminalLabel})";
 
             GUIStyle style = showSaved ? savedStyle : promptStyle;
             Vector2 textSize = style.CalcSize(new GUIContent(text));

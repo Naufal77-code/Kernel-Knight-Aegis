@@ -595,7 +595,7 @@ namespace KernelKnight.Player
 
         private IEnumerator DashCooldownRoutine()
         {
-            yield return new WaitForSeconds(dashCooldown);
+            yield return new WaitForSeconds(dashCooldown * ProfileSaveSystem.GetDashCooldownMultiplier());
             canDash = true;
             dashCooldownRoutine = null;
         }

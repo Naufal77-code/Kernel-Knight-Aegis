@@ -352,7 +352,7 @@ namespace KernelKnight.UI
             if (!isGameplayScene)
                 return;
 
-            if (PauseMenuController.IsPaused)
+            if (PauseMenuController.IsPaused || InventoryMenuController.IsOpen)
             {
                 if (IsOpen) SetOpenImmediate(false);
                 if (miniHintBadge != null && miniHintBadge.activeSelf) miniHintBadge.SetActive(false);
@@ -386,9 +386,17 @@ namespace KernelKnight.UI
             }
         }
 
+        public static void CloseIfOpen()
+        {
+            if (Instance != null && IsOpen)
+            {
+                Instance.SetOpenImmediate(false);
+            }
+        }
+
         public void ToggleMinimap()
         {
-            if (!isGameplayScene || PauseMenuController.IsPaused || SceneTransitionManager.IsTransitioning)
+            if (!isGameplayScene || PauseMenuController.IsPaused || InventoryMenuController.IsOpen || SceneTransitionManager.IsTransitioning)
                 return;
 
             bool nextOpen = !IsOpen;

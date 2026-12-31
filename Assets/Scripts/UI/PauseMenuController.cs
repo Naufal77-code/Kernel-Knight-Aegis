@@ -64,8 +64,9 @@ namespace KernelKnight.UI
         }
 
         public static PauseMenuController Instance { get; private set; }
-        public static bool IsPaused { get; private set; }
-        public static bool WasUnpausedThisFrame => Time.frameCount == unpausedFrameCount;
+        public static bool IsPauseMenuOpen { get; private set; }
+        public static bool IsPaused => IsPauseMenuOpen || InventoryMenuController.IsOpen;
+        public static bool WasUnpausedThisFrame => Time.frameCount == unpausedFrameCount || InventoryMenuController.WasClosedThisFrame;
 
         private static int unpausedFrameCount = -1;
 
@@ -129,7 +130,7 @@ namespace KernelKnight.UI
         private static void ResetStaticState()
         {
             Instance = null;
-            IsPaused = false;
+            IsPauseMenuOpen = false;
             unpausedFrameCount = -1;
         }
 
@@ -177,10 +178,11 @@ namespace KernelKnight.UI
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
 
-            if (IsPaused)
+            if (IsPauseMenuOpen)
             {
-                IsPaused = false;
-                Time.timeScale = 1f;
+                IsPauseMenuOpen = false;
+                if (!InventoryMenuController.IsOpen)
+                    Time.timeScale = 1f;
             }
 
             if (whiteSquareSprite != null)
@@ -230,6 +232,18 @@ namespace KernelKnight.UI
             if (!isGameplayScene)
                 return;
 
+            // When Inventory or Checkpoint Upgrade modal is open, let it own Esc and hide corner Pause button
+            if (InventoryMenuController.IsOpen)
+            {
+                if (quickPauseButtonObject != null && quickPauseButtonObject.activeSelf)
+                    quickPauseButtonObject.SetActive(false);
+                return;
+            }
+            else if (!IsPauseMenuOpen && quickPauseButtonObject != null && !quickPauseButtonObject.activeSelf)
+            {
+                quickPauseButtonObject.SetActive(true);
+            }
+
             if (overlayGroup != null && overlayRoot != null && overlayRoot.activeSelf)
             {
                 float step = (FadeDuration > 0f) ? (Time.unscaledDeltaTime / FadeDuration) : 1f;
@@ -258,7 +272,7 @@ namespace KernelKnight.UI
                 return;
             }
 
-            if (!IsPaused)
+            if (!IsPauseMenuOpen)
                 return;
 
             if (cancelPressed)
@@ -275,10 +289,10 @@ namespace KernelKnight.UI
 
         private void HandlePauseToggleInput()
         {
-            if (!isGameplayScene || SceneTransitionManager.IsTransitioning)
+            if (!isGameplayScene || SceneTransitionManager.IsTransitioning || InventoryMenuController.IsOpen)
                 return;
 
-            if (!IsPaused)
+            if (!IsPauseMenuOpen)
             {
                 PlayerHealthController health = FindPlayerHealth();
                 if (health != null && health.IsDead)
@@ -296,7 +310,7 @@ namespace KernelKnight.UI
 
         public void PauseGame()
         {
-            if (IsPaused || !isGameplayScene)
+            if (IsPauseMenuOpen || InventoryMenuController.IsOpen || !isGameplayScene)
                 return;
 
             EnsureSceneEventSystem();
@@ -312,7 +326,7 @@ namespace KernelKnight.UI
             AudioManager.Instance?.StopLoopSfx();
             AudioManager.Instance?.PlayButtonClick();
 
-            IsPaused = true;
+            IsPauseMenuOpen = true;
             Time.timeScale = 0f;
 
             UpdateLocationLabel(SceneManager.GetActiveScene().name);
@@ -336,7 +350,7 @@ namespace KernelKnight.UI
 
         public void ResumeGame()
         {
-            if (!IsPaused)
+            if (!IsPauseMenuOpen)
                 return;
 
             PlayerPrefs.Save();
@@ -350,14 +364,15 @@ namespace KernelKnight.UI
 
         private void ForceResumeImmediate(bool recordUnpauseFrame)
         {
-            bool wasPaused = IsPaused;
-            IsPaused = false;
+            bool wasPaused = IsPauseMenuOpen;
+            IsPauseMenuOpen = false;
             currentView = MenuView.None;
             targetOverlayAlpha = 0f;
 
             if (wasPaused)
             {
-                Time.timeScale = 1f;
+                if (!InventoryMenuController.IsOpen)
+                    Time.timeScale = 1f;
                 if (recordUnpauseFrame)
                     unpausedFrameCount = Time.frameCount;
             }
@@ -1010,7 +1025,7 @@ namespace KernelKnight.UI
                 ("PARRY", "F"),
                 ("HEAL (HOLD)", "E / Q"),
                 ("SUPER JUMP", "C  or  Down + Space"),
-                ("PAUSE", "Esc")
+                ("PAUSE / INV", "Esc  /  Tab (Inv)")
             };
             BuildControlRows(keyboardRowsContainer.transform, kbBindings, startY: 162f, rowStep: 46f);
 

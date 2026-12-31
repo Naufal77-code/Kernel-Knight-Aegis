@@ -6,19 +6,22 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using KernelKnight.Environment;
+using KernelKnight.Gameplay;
 
 namespace KernelKnight.Editor
 {
     [InitializeOnLoad]
     public static class SetupBackgroundTool
     {
-        private const string PrefKey = "KernelKnight_VerticalHolePopSpawns_V47";
+        private const string PrefKey = "KernelKnight_CyberLootInventory_V48";
+        private const string Room4LootAndBossSyncPrefKey = "KernelKnight_Room4LootAndBossSync_V49";
         private const string ShowPlatformColorsPrefKey = "KernelKnight_ShowPlatformColors";
         private const string PlatformOverlayAssetPath = "Assets/Art/VFX/PlatformOverlayBox.png";
         private static Sprite cachedPlatformOverlaySprite;
         private static bool ShowPlatformColors => EditorPrefs.GetBool(ShowPlatformColorsPrefKey, true);
         private const string MainMenuScenePath = "Assets/Scenes/MainMenu.unity";
         private const string SelectProfileScenePath = "Assets/Scenes/SelectProfile.unity";
+        private const string TutorialIntroScenePath = "Assets/Scenes/TutorialIntro.unity";
         private const string IntroDialogueScenePath = "Assets/Scenes/IntroDialogue.unity";
         private const string Room1ScenePath = "Assets/Scenes/Room1_AethelCitadel.unity";
         private const string Cavern1ScenePath = "Assets/Scenes/Cavern1_Ethereal.unity";
@@ -229,11 +232,6 @@ namespace KernelKnight.Editor
 
         private static void TryAutoSetup()
         {
-            if (EditorPrefs.GetBool(PrefKey, false))
-            {
-                return;
-            }
-
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 return;
@@ -244,10 +242,88 @@ namespace KernelKnight.Editor
                 return;
             }
 
-            if (BuildTwoScenesWithSixConnectedZonesInRoom2())
+            if (!EditorPrefs.GetBool(PrefKey, false))
             {
-                EditorPrefs.SetBool(PrefKey, true);
+                if (BuildTwoScenesWithSixConnectedZonesInRoom2())
+                {
+                    EditorPrefs.SetBool(PrefKey, true);
+                    EditorPrefs.SetBool(Room4LootAndBossSyncPrefKey, true);
+                }
+                return;
             }
+
+            if (!EditorPrefs.GetBool(Room4LootAndBossSyncPrefKey, false))
+            {
+                if (EnsureRoom4CollectiblesAndBossPresent())
+                {
+                    EditorPrefs.SetBool(Room4LootAndBossSyncPrefKey, true);
+                }
+            }
+        }
+
+        private static bool EnsureRoom4CollectiblesAndBossPresent()
+        {
+            if (!File.Exists(Room4ScenePath))
+            {
+                return false;
+            }
+
+            string previousScenePath = EditorSceneManager.GetActiveScene().path;
+            var room4 = EditorSceneManager.OpenScene(Room4ScenePath, OpenSceneMode.Single);
+            bool modified = false;
+
+            GameObject arena = GameObject.Find("TestArena");
+            if (arena != null)
+            {
+                Transform loot = GetOrCreateChild(arena.transform, "Collectibles");
+                if (loot.Find("Chip_L3_FirewallPlating") == null ||
+                    loot.Find("DataCore_L3_Maintenance") == null ||
+                    loot.Find("Key_L3_KernelKey") == null)
+                {
+                    float postBossW = 15.36f * LowerHDScale;
+                    float bossW = 18.81f * LowerHDScale;
+                    float bossH = 18.34f * LowerHDScale;
+                    float corrW = AegisPanelWidth;
+                    float p0MinX = 0f;
+                    float p6MinX = p0MinX + postBossW;
+                    float p5MinX = p6MinX + bossW;
+                    float p4MinX = p5MinX + corrW;
+                    float p3MinX = p4MinX + corrW;
+                    float p2MinX = p3MinX + corrW;
+                    float p1MinX = p2MinX + corrW;
+                    float bossFloorTopY = ZoneHalfHeight - (0.898f * bossH);
+
+                    if (loot.Find("Chip_L3_FirewallPlating") == null)
+                        AddWorldCollectible(loot, "Chip_L3_FirewallPlating", new Vector3(p1MinX + (0.510f * corrW), ZoneMapY(0.422f, 0f) + 0.90f, 0f), WorldCollectibleKind.KernelChip, ProfileSaveSystem.ChipFirewallPlating, "FIREWALL PLATING", "+1 Max Integrity Heart");
+                    if (loot.Find("DataCore_L3_Maintenance") == null)
+                        AddWorldCollectible(loot, "DataCore_L3_Maintenance", new Vector3(p4MinX + (0.780f * corrW), ZoneMapY(0.392f, 0f) + 0.90f, 0f), WorldCollectibleKind.DataCoreCube, string.Empty, "DATA CORE CUBE", "Maintenance Catwalk Cache", 50);
+                    if (loot.Find("Key_L3_KernelKey") == null)
+                        AddWorldCollectible(loot, "Key_L3_KernelKey", new Vector3(p0MinX + (0.360f * postBossW), bossFloorTopY + 1.05f, 0f), WorldCollectibleKind.BackupKey, ProfileSaveSystem.KeyKernel, "KERNEL BACKUP KEY", "Core Kernel Vault");
+
+                    EditorUtility.SetDirty(loot.gameObject);
+                    modified = true;
+                }
+            }
+
+            if (GameObject.Find("Boss_TrojanGoliath") == null && SetupBossTool.EnsureBossInOpenRoom4Scene())
+            {
+                modified = true;
+            }
+
+            if (modified)
+            {
+                EditorSceneManager.MarkSceneDirty(room4);
+                EditorSceneManager.SaveScene(room4);
+                AssetDatabase.SaveAssets();
+                Debug.Log("<color=cyan><b>[Kernel Knight]</b> Room4_DeepUnderground tersinkron: Boss Trojan Goliath + 3 Cyber Loot (Chip, Data Core, Kernel Backup Key) aktif bersama!</color>");
+            }
+
+            if (!string.IsNullOrEmpty(previousScenePath) && previousScenePath != Room4ScenePath && File.Exists(previousScenePath))
+            {
+                EditorSceneManager.OpenScene(previousScenePath, OpenSceneMode.Single);
+            }
+
+            return true;
         }
 
         [MenuItem("Tools/Kernel Knight/5. Gabungkan 6 Area Terhubung di Room 2 (Tanpa Scene Baru)", priority = 5)]
@@ -400,11 +476,12 @@ namespace KernelKnight.Editor
             EditorSceneManager.MarkSceneDirty(room4Scene);
             EditorSceneManager.SaveScene(room4Scene);
 
-            // 7. Register all 9 scenes in chronological progression order and return to Room1_AethelCitadel!
+            // 7. Register all 10 scenes in chronological progression order and return to Room1_AethelCitadel!
             RegisterScenesInBuildSettings(new[]
             {
                 MainMenuScenePath,
                 SelectProfileScenePath,
+                TutorialIntroScenePath,
                 Room1ScenePath,
                 Cavern1ScenePath,
                 Cavern2ScenePath,
@@ -416,7 +493,7 @@ namespace KernelKnight.Editor
             EditorSceneManager.OpenScene(Room1ScenePath, OpenSceneMode.Single);
             AssetDatabase.SaveAssets();
 
-            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES V46! Alur prolog aktif: New Game -> MapBolong -> Cavern1 -> Cavern2 -> NPC Old Admin (IntroDialogue) -> Room2..Room4!</color>");
+            Debug.Log("<color=cyan><b>[Kernel Knight]</b> SUKSES V48! Semua 6 room + IntroDialogue + TutorialIntro sudah dilengkapi Cyber Loot (3 Backup Keys, 4 Kernel Chips, 7 Data Core Cubes), Inventory [I], Minimap [Tab], Upgrade Checkpoint [U], & Corrupted Data Leak!</color>");
             return true;
         }
 
@@ -521,6 +598,18 @@ namespace KernelKnight.Editor
                 SpawnEnemyInstance(enemiesRoot.transform, mothPrefab, "SpyMoth_R1_SkyArch", new Vector3(42.5f, 0.80f, 0f));
                 EditorUtility.SetDirty(enemiesRoot);
             }
+
+            // Starter optional reward on MapBolong's elevated T-pillar platform
+            Transform r1Loot = GetOrCreateChild(arena.transform, "Collectibles");
+            AddWorldCollectible(
+                r1Loot,
+                "DataCore_R1_TPillar",
+                new Vector3(MapBolongTotalWidth * 0.615f, ZoneMapY(0.365f, 0f) + 0.90f, 0f),
+                WorldCollectibleKind.DataCoreCube,
+                string.Empty,
+                "DATA CORE CUBE",
+                "Colonnade Pillar Cache",
+                dataAmount: 35);
 
             EditorUtility.SetDirty(arena);
         }
@@ -637,6 +726,17 @@ namespace KernelKnight.Editor
                 EditorUtility.SetDirty(enemiesRoot);
             }
 
+            // Hidden Kernel Chip reward on Cavern 1's high right crystal platform!
+            Transform c1Loot = GetOrCreateChild(arena.transform, "Collectibles");
+            AddWorldCollectible(
+                c1Loot,
+                "Chip_C1_SwiftHop",
+                new Vector3(CavernTotalWidth * 0.810f, ZoneMapY(0.340f, 0f) + 0.90f, 0f),
+                WorldCollectibleKind.KernelChip,
+                ProfileSaveSystem.ChipSwiftHop,
+                "SWIFT-HOP CHIP",
+                "-40% Dash Cooldown");
+
             EditorUtility.SetDirty(arena);
         }
 
@@ -751,6 +851,18 @@ namespace KernelKnight.Editor
                 SpawnEnemyInstance(enemiesRoot.transform, mothPrefab, "SpyMoth_Gothic_ArenaHigh", new Vector3(35.5f, 0.80f, 0f));
                 EditorUtility.SetDirty(enemiesRoot);
             }
+
+            // Hidden Data Core Cube on Cavern 2's upper left gothic arch
+            Transform c2Loot = GetOrCreateChild(arena.transform, "Collectibles");
+            AddWorldCollectible(
+                c2Loot,
+                "DataCore_C2_LeftArch",
+                new Vector3(CavernTotalWidth * 0.060f, ZoneMapY(0.355f, 0f) + 0.90f, 0f),
+                WorldCollectibleKind.DataCoreCube,
+                string.Empty,
+                "DATA CORE CUBE",
+                "Gothic Arch Cache",
+                dataAmount: 40);
 
             EditorUtility.SetDirty(arena);
         }
@@ -917,6 +1029,13 @@ namespace KernelKnight.Editor
             AddCheckpointTerminal(obstaclesRoot.transform, "Checkpoint_Moonlit", new Vector3(p0aMinX + (0.415f * AegisSidePanelWidth), ZoneMapY(0.540f), 0f), "MOONLIT OUTPOST", obs.TerminalBeacon, null);
             AddCheckpointTerminal(obstaclesRoot.transform, "Checkpoint_ChasmEdge", new Vector3(p2MinX + (0.105f * AegisPanelWidth), ZoneMapY(0.659f), 0f), "CITADEL BRIDGE", obs.TerminalBeacon, null);
             AddCheckpointTerminal(obstaclesRoot.transform, "Checkpoint_CoreSanctum", new Vector3(p5MinX + (0.405f * AegisSidePanelWidth), ZoneMapY(0.762f), 0f), "CORE SANCTUM", obs.TerminalBeacon, null);
+
+            // 5. Lantai 1 Collectibles: Backup Key #1 (Core Sanctum), Overclock Core Chip (Ramparts top deck), & 2 Balcony Data Core Cubes
+            Transform l1Loot = GetOrCreateChild(arena.transform, "Collectibles");
+            AddWorldCollectible(l1Loot, "DataCore_L1_MoonlitBalcony", new Vector3(p0aMinX + (0.135f * AegisSidePanelWidth), ZoneMapY(0.362f) + 0.90f, 0f), WorldCollectibleKind.DataCoreCube, string.Empty, "DATA CORE CUBE", "Moonlit Balcony Cache", 40);
+            AddWorldCollectible(l1Loot, "Chip_L1_OverclockCore",      new Vector3(p0bMinX + (0.700f * AegisSidePanelWidth), ZoneMapY(0.348f) + 0.90f, 0f), WorldCollectibleKind.KernelChip,   ProfileSaveSystem.ChipOverclockCore, "OVERCLOCK CORE", "+30% Slash, Pogo & Counter DMG");
+            AddWorldCollectible(l1Loot, "DataCore_L1_KananHigh",      new Vector3(p4MinX  + (0.885f * AegisPanelWidth),     ZoneMapY(0.304f) + 0.90f, 0f), WorldCollectibleKind.DataCoreCube, string.Empty, "DATA CORE CUBE", "Crescent High Balcony", 50);
+            AddWorldCollectible(l1Loot, "Key_L1_FirewallKey",         new Vector3(p5MinX  + (0.720f * AegisSidePanelWidth), ZoneMapY(0.762f) + 1.00f, 0f), WorldCollectibleKind.BackupKey,    ProfileSaveSystem.KeyFirewall, "FIREWALL BACKUP KEY", "Upper Citadel Core Sanctum");
 
             EditorUtility.SetDirty(obstaclesRoot);
 
@@ -1238,6 +1357,13 @@ namespace KernelKnight.Editor
                 tint: new Color(0.88f, 0.90f, 1f, 0.68f)
             );
 
+            // 5. Lantai 2 Collectibles: Backup Key #2 (Panel 8 Vault), Packet Leech Chip (Panel 4 High Deck), & 2 Data Core Cubes
+            Transform l2Loot = GetOrCreateChild(arena.transform, "Collectibles");
+            AddWorldCollectible(l2Loot, "DataCore_L2_LeftHigh",    new Vector3(lowerP1MinX + (0.350f * AegisPanelWidth), ZoneMapY(0.390f, 0f) + 0.90f, 0f), WorldCollectibleKind.DataCoreCube, string.Empty, "DATA CORE CUBE", "West Catacomb Ledge", 45);
+            AddWorldCollectible(l2Loot, "Chip_L2_PacketLeech",     new Vector3(lowerP4MinX + (0.620f * AegisPanelWidth), ZoneMapY(0.345f, 0f) + 0.90f, 0f), WorldCollectibleKind.KernelChip,   ProfileSaveSystem.ChipPacketLeech, "PACKET LEECH", "+50% Energy Gain on Kill");
+            AddWorldCollectible(l2Loot, "DataCore_L2_PillarDeck",  new Vector3(lowerP5MinX + (0.655f * AegisPanelWidth), ZoneMapY(0.405f, 0f) + 0.90f, 0f), WorldCollectibleKind.DataCoreCube, string.Empty, "DATA CORE CUBE", "Pillar Sanctuary Cache", 50);
+            AddWorldCollectible(l2Loot, "Key_L2_CatacombKey",      new Vector3(lowerP8MinX + (0.600f * AegisPanelWidth), floorTopY + 1.00f, 0f),            WorldCollectibleKind.BackupKey,    ProfileSaveSystem.KeyCatacomb, "CATACOMB BACKUP KEY", "Deep Cache Vault");
+
             EditorUtility.SetDirty(uObstacles);
 
             EnsureChasmRespawnTrigger(
@@ -1491,6 +1617,14 @@ namespace KernelKnight.Editor
 
             // 4. Minimal Holo-Crest Pre-Boss Checkpoint aligned directly in front of the built-in 3-screen console in 05_Ruang_Kontrol.png (normX: 0.5698)
             AddCheckpointTerminal(dObstacles.transform, "Checkpoint_D5_PreBoss", new Vector3(p5MinX + (0.5698f * corrW), corrFloorTopY, 0f), "CONTROL ROOM", obs.TerminalBeacon, null);
+
+            // 5. Lantai 3 Collectibles: Firewall Plating Chip (Poros Masuk), Maintenance Data Core Cube, & Final Backup Key #3 (Ruang Pasca Bos!)
+            Transform l3Loot = GetOrCreateChild(arena.transform, "Collectibles");
+            AddWorldCollectible(l3Loot, "Chip_L3_FirewallPlating",  new Vector3(p1MinX + (0.510f * corrW),    ZoneMapY(0.422f, 0f) + 0.90f, 0f), WorldCollectibleKind.KernelChip,   ProfileSaveSystem.ChipFirewallPlating, "FIREWALL PLATING", "+1 Max Integrity Heart");
+            AddWorldCollectible(l3Loot, "DataCore_L3_Maintenance",  new Vector3(p4MinX + (0.780f * corrW),    ZoneMapY(0.392f, 0f) + 0.90f, 0f), WorldCollectibleKind.DataCoreCube, string.Empty, "DATA CORE CUBE", "Maintenance Catwalk Cache", 50);
+            AddWorldCollectible(l3Loot, "Key_L3_KernelKey",         new Vector3(p0MinX + (0.360f * postBossW), bossFloorTopY + 1.05f, 0f),       WorldCollectibleKind.BackupKey,    ProfileSaveSystem.KeyKernel, "KERNEL BACKUP KEY", "Core Kernel Vault");
+
+            SetupBossTool.EnsureBossInOpenRoom4Scene();
 
             EditorUtility.SetDirty(dObstacles);
 
@@ -2835,6 +2969,30 @@ namespace KernelKnight.Editor
             var trigger = GetOrAddComponent<RoomTransitionTrigger>(go);
             trigger.Configure(targetSceneName, targetSpawnId);
 
+            EditorUtility.SetDirty(go);
+        }
+
+        private static void AddWorldCollectible(
+            Transform parent,
+            string uniqueId,
+            Vector3 worldPos,
+            WorldCollectibleKind kind,
+            string itemKey,
+            string displayName,
+            string subtitle,
+            int dataAmount = 0)
+        {
+            GameObject go = new GameObject(uniqueId);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = worldPos;
+            go.transform.localRotation = Quaternion.identity;
+
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(1.15f, 1.15f);
+
+            var collectible = go.AddComponent<WorldCollectible>();
+            collectible.Configure(uniqueId, kind, itemKey, displayName, subtitle, dataAmount);
             EditorUtility.SetDirty(go);
         }
 
