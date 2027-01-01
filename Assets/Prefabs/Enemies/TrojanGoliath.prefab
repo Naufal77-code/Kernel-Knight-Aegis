@@ -85,12 +85,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 63d4c0c1f3c8ea544b08e366a33b28e8, type: 3}
+  m_Sprite: {fileID: -2018792245231816916, guid: e5983d0019d14054bb6af5409e0eefdf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 3.2, y: 4}
+  m_Size: {x: 4, y: 4}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -183,8 +183,8 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
-    oldSize: {x: 3.2, y: 4}
-    newSize: {x: 3.2, y: 4}
+    oldSize: {x: 4, y: 4}
+    newSize: {x: 4, y: 4}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -203,12 +203,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da933013fe189a44b9e8e57abbdeb513, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KernelKnight.Combat.TrojanGoliathBoss
-  maxHealth: 24
-  currentHealth: 24
+  maxHealth: 75
+  currentHealth: 75
   contactDamage: 1
   knockbackForceToPlayer: 8.5
   knockbackResistance: 1
   bufferRewardOnKill: 35
+  dataPacketDropCount: 12
+  dataValuePerPacket: 10
   hitFlashDuration: 0.08
   hitKnockbackLockDuration: 0.16
   deathAnimDuration: 1.4
@@ -225,19 +227,30 @@ MonoBehaviour:
   walkSpeedPhase2: 4.2
   guardDuration: 1.15
   guardDurationPhase2: 0.95
-  shieldBashTelegraph: 0.55
-  shieldBashTelegraphPhase2: 0.45
-  shieldBashSpeed: 13.5
-  shieldBashSpeedPhase2: 15.5
+  shieldBashTelegraph: 0.85
+  shieldBashTelegraphPhase2: 0.72
+  shieldBashSpeed: 11.5
+  shieldBashSpeedPhase2: 13
   shieldBashDuration: 0.55
-  areaSlamTelegraph: 0.65
-  areaSlamTelegraphPhase2: 0.55
-  energyWaveTelegraph: 0.6
-  energyWaveTelegraphPhase2: 0.48
-  energyWaveSpeed: 11.5
-  energyWaveSpeedPhase2: 13.5
-  summonPillarsTelegraph: 0.5
-  stunDuration: 2
+  areaSlamTelegraph: 0.9
+  areaSlamTelegraphPhase2: 0.75
+  energyWaveTelegraph: 0.85
+  energyWaveTelegraphPhase2: 0.72
+  energyWaveSpeed: 9.5
+  energyWaveSpeedPhase2: 11.2
+  summonPillarsTelegraph: 0.65
+  slashTelegraph: 0.8
+  slashTelegraphPhase2: 0.65
+  slashActiveDuration: 0.26
+  slashPhase2LungeSpeed: 6.5
+  slashPhase2LungeDuration: 0.1
+  energyBlastTelegraph: 0.82
+  energyBlastTelegraphPhase2: 0.66
+  energyBlastSpeed: 10.5
+  energyBlastSpeedPhase2: 12.5
+  energyBlastBurstDelay: 0.38
+  energyBlastReflectedDamage: 4
+  stunDuration: 2.2
   phaseTransitionDuration: 0.85
   parryBufferReward: 12
   phase2BufferReward: 15

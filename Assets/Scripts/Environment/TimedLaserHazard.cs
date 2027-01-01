@@ -193,6 +193,7 @@ namespace KernelKnight.Environment
 
         private void TryHitPlayer(Collider2D other)
         {
+            if (SceneTransitionManager.IsTransitioning || KernelKnight.UI.PauseMenuController.IsPaused) return;
             if (!isActiveNow || other == null || !other.CompareTag("Player")) return;
 
             var health = other.GetComponentInParent<PlayerHealthController>();

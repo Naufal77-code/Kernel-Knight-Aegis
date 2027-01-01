@@ -2,6 +2,9 @@ using KernelKnight.Environment;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 public class IntroDialogueController : MonoBehaviour
 {
@@ -179,13 +182,48 @@ public class IntroDialogueController : MonoBehaviour
     private void Update()
     {
         if (dialogueStarted)
+        {
+            if (!KernelKnight.UI.PauseMenuController.IsPaused)
+            {
+                bool panelActive = (bitDialoguePanel != null && bitDialoguePanel.gameObject.activeSelf) ||
+                                   (oldAdminDialoguePanel != null && oldAdminDialoguePanel.gameObject.activeSelf);
+                if (panelActive && ReadInteractOrAdvancePressed())
+                {
+                    Advance();
+                }
+            }
             return;
+        }
 
         PositionQuestionBubble();
         bool isNearby = Mathf.Abs(
             bitTransform.position.x - oldAdminIdleRenderer.transform.position.x) <= QuestionBubbleRevealDistance;
         if (questionBubble.activeSelf != isNearby)
             questionBubble.SetActive(isNearby);
+
+        if (isNearby && !KernelKnight.UI.PauseMenuController.IsPaused && ReadInteractOrAdvancePressed())
+        {
+            BeginDialogue();
+        }
+    }
+
+    private static bool ReadInteractOrAdvancePressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        Keyboard kb = Keyboard.current;
+        if (kb != null && (kb.eKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
+            return true;
+        for (int i = 0; i < Gamepad.all.Count; i++)
+        {
+            Gamepad pad = Gamepad.all[i];
+            if (pad != null && pad.added && pad.buttonSouth.wasPressedThisFrame)
+                return true;
+        }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))
+            return true;
+#endif
+        return false;
     }
 
     public void Advance()
@@ -223,6 +261,7 @@ public class IntroDialogueController : MonoBehaviour
             return;
 
         dialogueStarted = true;
+        lastAdvanceFrame = Time.frameCount;
         questionBubble.SetActive(false);
         RenderLine();
     }

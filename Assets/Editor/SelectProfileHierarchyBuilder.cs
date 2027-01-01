@@ -10,7 +10,6 @@ public static class SelectProfileHierarchyBuilder
         "Assets/Audio/Background Music/alex-morgan-fantasy-adventure.mp3";
     private const string ButtonClickPath = "Assets/Audio/Button Sound Effect/click-button.mp3";
 
-    [MenuItem("Tools/Select Profile/Build UI Hierarchy")]
     private static void Build()
     {
         Scene activeScene = SceneManager.GetActiveScene();

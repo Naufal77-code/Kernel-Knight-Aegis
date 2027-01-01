@@ -120,6 +120,7 @@ namespace KernelKnight.Environment
 
         private void TryDamagePlayer(Collider2D other)
         {
+            if (SceneTransitionManager.IsTransitioning || KernelKnight.UI.PauseMenuController.IsPaused) return;
             if (Time.time < pogoGraceUntil) return;
             if (other == null || !other.CompareTag("Player")) return;
 
@@ -156,6 +157,7 @@ namespace KernelKnight.Environment
                         rb.position = targetPos;
                         rb.linearVelocity = Vector2.zero;
                     }
+                    FindAnyObjectByType<CameraFollow2D>()?.SnapToTarget();
                 }
             }
             else

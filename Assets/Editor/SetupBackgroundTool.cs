@@ -326,7 +326,6 @@ namespace KernelKnight.Editor
             return true;
         }
 
-        [MenuItem("Tools/Kernel Knight/5. Gabungkan 6 Area Terhubung di Room 2 (Tanpa Scene Baru)", priority = 5)]
         public static void MenuBuildCombinedRoom2()
         {
             if (BuildTwoScenesWithSixConnectedZonesInRoom2())
@@ -335,7 +334,7 @@ namespace KernelKnight.Editor
             }
         }
 
-        [MenuItem("Tools/Kernel Knight/6. Toggle Warna Platform (Tampilkan / Sembunyikan)", priority = 6)]
+        [MenuItem("Tools/Kernel Knight/Toggle Warna Platform (Tampilkan / Sembunyikan)", priority = 20)]
         public static void MenuTogglePlatformColors()
         {
             bool next = !ShowPlatformColors;

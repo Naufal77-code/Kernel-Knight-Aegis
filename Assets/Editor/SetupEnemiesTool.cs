@@ -85,7 +85,6 @@ namespace KernelKnight.Editor
             Pivot = new Vector2(0.5f, 0.5f)
         };
 
-        [MenuItem("Tools/Kernel Knight/Setup Enemies (AdCrawler & SpyMoth)")]
         public static void SetupEnemies()
         {
             EnsureFolder(AdCrawlerFolder + "/Animations");
@@ -152,7 +151,6 @@ namespace KernelKnight.Editor
             Debug.Log("<color=green><b>[SetupEnemiesTool]</b> AdCrawler & SpyMoth sprites, animations, controllers, and prefabs built successfully!</color>");
         }
 
-        [MenuItem("Tools/Kernel Knight/Spawn Test Enemies in Current Scene")]
         public static void SpawnTestEnemiesInScene()
         {
             string adPrefabPath = PrefabsFolder + "/AdCrawler.prefab";

@@ -127,6 +127,33 @@ public static class ProfileSaveSystem
         return false;
     }
 
+    public static bool IsPlayableGameplayScene(string sceneName)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return false;
+
+        return !string.Equals(sceneName, "MainMenu", StringComparison.OrdinalIgnoreCase) &&
+               !string.Equals(sceneName, "SelectProfile", StringComparison.OrdinalIgnoreCase) &&
+               !string.Equals(sceneName, "TutorialIntro", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string ResolveSceneFromLocation(string location)
+    {
+        if (string.IsNullOrWhiteSpace(location))
+            return "Room1_AethelCitadel";
+
+        return location.Trim().ToUpperInvariant() switch
+        {
+            "CORE KERNEL" => "Room4_DeepUnderground",
+            "DEEP CACHE CATACOMBS" => "Room3_Underground",
+            "FIREWALL SPIRE" => "Room2",
+            "CATHEDRAL GATE" => "IntroDialogue",
+            "GOTHIC CRYSTAL ARENA" => "Cavern2_GothicArena",
+            "ETHEREAL CAVERN" => "Cavern1_Ethereal",
+            _ => "Room1_AethelCitadel"
+        };
+    }
+
     public static ProfileData Load(int slotId)
     {
         ValidateSlot(slotId);
@@ -163,6 +190,30 @@ public static class ProfileSaveSystem
         if (string.Equals(data.lastSceneName, "SampleScene", StringComparison.OrdinalIgnoreCase))
         {
             data.lastSceneName = "Room1_AethelCitadel";
+        }
+
+        if (!IsPlayableGameplayScene(data.lastSceneName))
+        {
+            if (data.hasCheckpoint && IsPlayableGameplayScene(data.checkpointSceneName))
+            {
+                data.lastSceneName = data.checkpointSceneName;
+                data.playerPosition = data.checkpointPosition;
+                data.hasGameplayState = true;
+            }
+            else
+            {
+                data.lastSceneName = ResolveSceneFromLocation(data.lastLocation);
+                data.playerPosition = Vector3.zero;
+                data.hasGameplayState = false;
+            }
+        }
+
+        if (data.hasDataLeak && !IsPlayableGameplayScene(data.dataLeakSceneName))
+        {
+            data.hasDataLeak = false;
+            data.dataLeakAmount = 0;
+            data.dataLeakSceneName = string.Empty;
+            data.dataLeakPosition = Vector3.zero;
         }
 
         string resolvedLocation = !string.IsNullOrWhiteSpace(data.lastSceneName)
@@ -227,11 +278,14 @@ public static class ProfileSaveSystem
         float elapsedSeconds
     )
     {
+        string activeSceneName = SceneManager.GetActiveScene().name;
+        if (!IsPlayableGameplayScene(activeSceneName))
+            return;
+
         ProfileData data = Load(slotId);
         if (data == null)
             throw new InvalidOperationException($"Cannot save gameplay state: profile slot {slotId} is empty.");
 
-        string activeSceneName = SceneManager.GetActiveScene().name;
         data.hasGameplayState = true;
         if (!string.IsNullOrWhiteSpace(activeSceneName))
         {
@@ -831,7 +885,7 @@ public static class ProfileSaveSystem
     {
         droppedAmount = 0;
         overwrittenPreviousAmount = 0;
-        if (string.IsNullOrWhiteSpace(sceneName)) return;
+        if (!IsPlayableGameplayScene(sceneName)) return;
 
         int slotId = ActiveSlot;
         if (slotId > 0 && Exists(slotId))
@@ -937,8 +991,11 @@ public static class ProfileSaveSystem
         if (ActiveSlot == slotId)
         {
             PlayerPrefs.DeleteKey(ActiveSlotKey);
-            PlayerPrefs.Save();
         }
+
+        PlayerPrefs.DeleteKey("KernelKnight_VisitedRooms_Slot" + slotId);
+        PlayerPrefs.DeleteKey("KernelKnight_LastScene_Slot" + slotId);
+        PlayerPrefs.Save();
     }
 
     public static bool MigrateLegacySave()

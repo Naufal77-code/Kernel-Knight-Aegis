@@ -149,6 +149,7 @@ namespace KernelKnight.UI
         private TMP_Text[] chipCardNames;
         private TMP_Text[] chipCardSubtitles;
         private UnityEngine.UI.Button[] chipCardButtons;
+        private UnityEngine.UI.Button invBackBtn;
 
         // Upgrade card elements
         private TMP_Text upgTerminalSubtitle;
@@ -159,10 +160,12 @@ namespace KernelKnight.UI
         private TMP_Text upgDamageLevelText;
         private TMP_Text upgDamageBtnLabel;
         private UnityEngine.UI.Button upgDamageBtn;
+        private UnityEngine.UI.Button upgBackBtn;
         private TMP_Text upgFeedbackText;
 
         private ActivePanel activePanel = ActivePanel.None;
         private bool isGameplayScene;
+        private bool wasRightTriggerPressed;
         private string activeUpgradeTerminalName = "AEGIS TERMINAL";
         private string selectedDetailMessage = string.Empty;
 
@@ -312,12 +315,34 @@ namespace KernelKnight.UI
                     escOrBackPressed = true;
             }
 
+            bool anyGamepadActivity = false;
+            float maxRightTrigger = 0f;
             for (int i = 0; i < Gamepad.all.Count; i++)
             {
                 Gamepad pad = Gamepad.all[i];
                 if (pad == null || !pad.added) continue;
+                float rt = pad.rightTrigger.ReadValue();
+                if (rt > maxRightTrigger) maxRightTrigger = rt;
+
                 if (IsOpen && pad.buttonEast.wasPressedThisFrame)
                     escOrBackPressed = true;
+
+                if (pad.leftStick.ReadValue().sqrMagnitude > 0.12f ||
+                    pad.dpad.ReadValue().sqrMagnitude > 0.01f ||
+                    pad.buttonSouth.wasPressedThisFrame)
+                {
+                    anyGamepadActivity = true;
+                }
+            }
+
+            if (!wasRightTriggerPressed && maxRightTrigger > 0.5f)
+            {
+                wasRightTriggerPressed = true;
+                inventoryKeyPressed = true;
+            }
+            else if (wasRightTriggerPressed && maxRightTrigger <= 0.35f)
+            {
+                wasRightTriggerPressed = false;
             }
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.I))
@@ -331,7 +356,18 @@ namespace KernelKnight.UI
                 if (escOrBackPressed || (inventoryKeyPressed && activePanel == ActivePanel.Inventory))
                 {
                     ClosePanel();
+                    return;
                 }
+
+#if ENABLE_INPUT_SYSTEM
+                if (anyGamepadActivity &&
+                    EventSystem.current != null &&
+                    (EventSystem.current.currentSelectedGameObject == null ||
+                     !EventSystem.current.currentSelectedGameObject.activeInHierarchy))
+                {
+                    SelectDefaultControlForActivePanel();
+                }
+#endif
                 return;
             }
 
@@ -367,6 +403,7 @@ namespace KernelKnight.UI
 
             RefreshInventoryView();
             UpdateCornerButtonVisibility();
+            SelectDefaultControlForActivePanel();
         }
 
         public void OpenUpgradePanel(string terminalName)
@@ -393,6 +430,39 @@ namespace KernelKnight.UI
 
             RefreshUpgradeView();
             UpdateCornerButtonVisibility();
+            SelectDefaultControlForActivePanel();
+        }
+
+        private void SelectDefaultControlForActivePanel()
+        {
+            if (EventSystem.current == null) return;
+
+            if (activePanel == ActivePanel.Inventory)
+            {
+                if (chipCardButtons != null && chipCardButtons.Length > 0 && chipCardButtons[0] != null)
+                {
+                    EventSystem.current.SetSelectedGameObject(chipCardButtons[0].gameObject);
+                }
+                else if (invBackBtn != null)
+                {
+                    EventSystem.current.SetSelectedGameObject(invBackBtn.gameObject);
+                }
+            }
+            else if (activePanel == ActivePanel.Upgrade)
+            {
+                if (upgIntegrityBtn != null && upgIntegrityBtn.interactable)
+                {
+                    EventSystem.current.SetSelectedGameObject(upgIntegrityBtn.gameObject);
+                }
+                else if (upgDamageBtn != null && upgDamageBtn.interactable)
+                {
+                    EventSystem.current.SetSelectedGameObject(upgDamageBtn.gameObject);
+                }
+                else if (upgBackBtn != null)
+                {
+                    EventSystem.current.SetSelectedGameObject(upgBackBtn.gameObject);
+                }
+            }
         }
 
         public void ClosePanel()
@@ -590,6 +660,16 @@ namespace KernelKnight.UI
             if (upgDamageLevelText != null) upgDamageLevelText.text = $"LEVEL {dmgLv} / {ProfileSaveSystem.MaxDamageUpgradeLevel}   (+{dmgLv * 25}% DMG)";
             if (upgDamageBtnLabel != null) upgDamageBtnLabel.text = dmgCost >= 0 ? $"UPGRADE  •  {dmgCost} DATA" : "MAX LEVEL";
             if (upgDamageBtn != null) upgDamageBtn.interactable = dmgCost >= 0 && dataBytes >= dmgCost;
+
+            if (activePanel == ActivePanel.Upgrade && EventSystem.current != null)
+            {
+                GameObject current = EventSystem.current.currentSelectedGameObject;
+                UnityEngine.UI.Button currentBtn = current != null ? current.GetComponent<UnityEngine.UI.Button>() : null;
+                if (currentBtn == null || !currentBtn.interactable)
+                {
+                    SelectDefaultControlForActivePanel();
+                }
+            }
         }
 
         private void OnPurchaseIntegrityUpgrade()
@@ -955,8 +1035,51 @@ namespace KernelKnight.UI
                 TextAlignmentOptions.Center, new Vector2(0f, -30f), new Vector2(400f, 22f));
 
             // Ornate MainMenu Back Button
-            UnityEngine.UI.Button invBackBtn = CreateBackButton("InvBackButton", inventoryCard.transform, new Vector2(0f, -280f), new Vector2(264f, 88f));
+            invBackBtn = CreateBackButton("InvBackButton", inventoryCard.transform, new Vector2(0f, -280f), new Vector2(264f, 88f));
             invBackBtn.onClick.AddListener(ClosePanel);
+
+            // Explicit 2D navigation for Gamepad D-Pad / Left Stick across the 2x2 Chip grid and Back button
+            if (chipCardButtons != null && chipCardButtons.Length >= 4)
+            {
+                chipCardButtons[0].navigation = new UnityEngine.UI.Navigation
+                {
+                    mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                    selectOnRight = chipCardButtons[1],
+                    selectOnLeft = chipCardButtons[1],
+                    selectOnDown = chipCardButtons[2],
+                    selectOnUp = invBackBtn
+                };
+                chipCardButtons[1].navigation = new UnityEngine.UI.Navigation
+                {
+                    mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                    selectOnLeft = chipCardButtons[0],
+                    selectOnRight = chipCardButtons[0],
+                    selectOnDown = chipCardButtons[3],
+                    selectOnUp = invBackBtn
+                };
+                chipCardButtons[2].navigation = new UnityEngine.UI.Navigation
+                {
+                    mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                    selectOnRight = chipCardButtons[3],
+                    selectOnLeft = chipCardButtons[3],
+                    selectOnUp = chipCardButtons[0],
+                    selectOnDown = invBackBtn
+                };
+                chipCardButtons[3].navigation = new UnityEngine.UI.Navigation
+                {
+                    mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                    selectOnLeft = chipCardButtons[2],
+                    selectOnRight = chipCardButtons[2],
+                    selectOnUp = chipCardButtons[1],
+                    selectOnDown = invBackBtn
+                };
+                invBackBtn.navigation = new UnityEngine.UI.Navigation
+                {
+                    mode = UnityEngine.UI.Navigation.Mode.Explicit,
+                    selectOnUp = chipCardButtons[2],
+                    selectOnDown = chipCardButtons[0]
+                };
+            }
 
             inventoryCard.SetActive(false);
         }
@@ -1009,7 +1132,7 @@ namespace KernelKnight.UI
             upgFeedbackText = CreateText("UpgFeedback", upgradeCard.transform, "", 15f, FontStyles.Bold, AccentGreen,
                 TextAlignmentOptions.Center, new Vector2(0f, -182f), new Vector2(430f, 26f), characterSpacing: 1.5f);
 
-            UnityEngine.UI.Button upgBackBtn = CreateBackButton("UpgBackButton", upgradeCard.transform, new Vector2(0f, -270f), new Vector2(276f, 92f));
+            upgBackBtn = CreateBackButton("UpgBackButton", upgradeCard.transform, new Vector2(0f, -270f), new Vector2(276f, 92f));
             upgBackBtn.onClick.AddListener(ClosePanel);
 
             upgradeCard.SetActive(false);

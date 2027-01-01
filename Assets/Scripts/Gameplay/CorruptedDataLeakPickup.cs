@@ -64,6 +64,11 @@ namespace KernelKnight.Gameplay
                 float scale = 1.32f / sprite.bounds.size.x;
                 baseScale = new Vector3(scale, scale, 1f);
                 transform.localScale = baseScale;
+                if (col != null)
+                {
+                    float inv = 1f / Mathf.Max(0.01f, scale);
+                    col.size = new Vector2(1.45f * inv, 1.45f * inv);
+                }
             }
 
             pillBgTex = new Texture2D(1, 1);
@@ -156,7 +161,7 @@ namespace KernelKnight.Gameplay
 
         private void OnGUI()
         {
-            if (recovered || PauseMenuController.IsPaused) return;
+            if (recovered || PauseMenuController.IsPaused || MinimapController.IsOpen) return;
             Camera cam = Camera.main;
             if (cam == null) return;
 

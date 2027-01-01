@@ -698,7 +698,7 @@ namespace KernelKnight.Player
                 StopCoroutine(activeHitStopRoutine);
                 activeHitStopRoutine = null;
             }
-            Time.timeScale = 1f;
+            Time.timeScale = KernelKnight.UI.PauseMenuController.IsPaused ? 0f : 1f;
         }
 
         public void OnPlayerDeath()

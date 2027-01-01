@@ -432,7 +432,15 @@ namespace KernelKnight.UI
         {
 #if ENABLE_INPUT_SYSTEM
             Keyboard kb = Keyboard.current;
-            return kb != null && kb.tabKey.wasPressedThisFrame;
+            if (kb != null && kb.tabKey.wasPressedThisFrame)
+                return true;
+            for (int i = 0; i < Gamepad.all.Count; i++)
+            {
+                Gamepad pad = Gamepad.all[i];
+                if (pad != null && pad.added && pad.selectButton.wasPressedThisFrame)
+                    return true;
+            }
+            return false;
 #elif ENABLE_LEGACY_INPUT_MANAGER
             return Input.GetKeyDown(KeyCode.Tab);
 #else

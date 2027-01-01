@@ -79,7 +79,6 @@ public static class SetupAudioTool
         "Assets/Audio/SFX/Boss/SFX_Boss_Guard.ogg",
     };
 
-    [MenuItem("Tools/Kernel Knight/Setup Audio Clips")]
     public static void SetupAudioClips()
     {
         AssetDatabase.Refresh();

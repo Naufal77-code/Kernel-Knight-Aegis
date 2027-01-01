@@ -108,6 +108,12 @@ namespace KernelKnight.Gameplay
                 sr.sprite = sprite;
                 float scale = worldSize / sprite.bounds.size.x;
                 transform.localScale = new Vector3(scale, scale, 1f);
+                var col = GetComponent<BoxCollider2D>();
+                if (col != null)
+                {
+                    float inv = 1f / Mathf.Max(0.01f, scale);
+                    col.size = new Vector2(1.15f * inv, 1.15f * inv);
+                }
             }
             sr.color = Color.white;
         }
@@ -165,7 +171,7 @@ namespace KernelKnight.Gameplay
                     AudioManager.Instance?.PlaySfx(AudioManager.Instance.healCompleteSfx, 0.85f);
                     InventoryMenuController.ShowAcquisitionToast(
                         $"BACKUP KEY ACQUIRED ({keyCount}/3)",
-                        $"{displayName}  •  Press [TAB] to Inspect",
+                        $"{displayName}  •  Press [I] to Inspect",
                         new Color(1f, 0.84f, 0.30f, 1f));
                     break;
 
@@ -174,7 +180,7 @@ namespace KernelKnight.Gameplay
                     AudioManager.Instance?.PlaySfx(AudioManager.Instance.healCompleteSfx, 0.85f);
                     InventoryMenuController.ShowAcquisitionToast(
                         $"CHIP UNLOCKED: {displayName}",
-                        $"{subtitle}  •  Press [TAB] to Equip",
+                        $"{subtitle}  •  Press [I] to Equip",
                         new Color(0.32f, 1f, 0.78f, 1f));
                     break;
             }

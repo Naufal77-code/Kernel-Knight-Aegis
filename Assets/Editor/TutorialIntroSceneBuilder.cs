@@ -102,7 +102,6 @@ namespace KernelKnight.Editor
             return true;
         }
 
-        [MenuItem("Tools/Kernel Knight/Build Tutorial Intro Scene")]
         public static void MenuBuildAndOpenTutorialIntro()
         {
             if (!BuildTutorialIntroSceneAdditive())

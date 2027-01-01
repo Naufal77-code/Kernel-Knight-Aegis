@@ -520,6 +520,7 @@ namespace KernelKnight.Player
                 Collider2D hitCol = safeGroundHitBuffer[i].collider;
                 if (hitCol == null || hitCol.isTrigger) continue;
                 if (hitCol.gameObject == gameObject || hitCol.transform.IsChildOf(transform)) continue;
+                if (hitCol.GetComponentInParent<KernelKnight.Environment.CrumblingPlatform>() != null) continue;
 
                 LastSafeGroundPosition = transform.position;
                 HasSafeGroundPosition = true;

@@ -490,9 +490,10 @@ public class SelectProfileController : MonoBehaviour
         ProfileSaveSystem.MarkPlayed(slotId);
         ProfileSaveSystem.SetActiveSlot(selectedSlot);
 
-        string targetScene = (profile.hasGameplayState &&
-                              !string.IsNullOrWhiteSpace(profile.lastSceneName) &&
-                              IsSceneInBuildSettings(profile.lastSceneName))
+        bool canResumeLastScene = (profile.hasGameplayState || profile.playTimeSeconds > 0f) &&
+                                  ProfileSaveSystem.IsPlayableGameplayScene(profile.lastSceneName) &&
+                                  IsSceneInBuildSettings(profile.lastSceneName);
+        string targetScene = canResumeLastScene
             ? profile.lastSceneName
             : (!profile.hasCompletedTutorial && IsSceneInBuildSettings(tutorialIntroScene)
                 ? tutorialIntroScene
@@ -556,8 +557,11 @@ public class SelectProfileController : MonoBehaviour
             ui.clockIcon.gameObject.SetActive(true);
             ui.playTimeText.gameObject.SetActive(true);
             ui.completionText.gameObject.SetActive(data.isCompleted);
-            ui.progressText.text = $"{Mathf.Clamp(data.currentIntegrity, 0, 5)}/5";
-            ui.crystalText.text = Mathf.Max(0f, data.currentBuffer).ToString("N0");
+            int bonusHp = Mathf.Clamp(data.integrityUpgradeLevel, 0, ProfileSaveSystem.MaxIntegrityUpgradeLevel)
+                          + (data.equippedChipIds != null && data.equippedChipIds.Contains(ProfileSaveSystem.ChipFirewallPlating) ? 1 : 0);
+            int profileMaxHp = Mathf.Clamp(5 + bonusHp, 1, 8);
+            ui.progressText.text = $"{Mathf.Clamp(data.currentIntegrity, 0, profileMaxHp)}/{profileMaxHp}";
+            ui.crystalText.text = Mathf.Max(0, data.crystals).ToString("N0");
 
             TimeSpan playTime = TimeSpan.FromSeconds(data.playTimeSeconds);
             ui.playTimeText.text = $"{(int)playTime.TotalHours}h {playTime.Minutes:D2}m";

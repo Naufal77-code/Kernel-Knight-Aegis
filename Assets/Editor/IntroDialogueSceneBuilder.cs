@@ -34,7 +34,6 @@ public static class IntroDialogueSceneBuilder
         EditorSceneManager.sceneOpened += OnSceneOpened;
     }
 
-    [MenuItem("Tools/Kernel Knight/Build Intro Dialogue Scene")]
     public static void BuildAndWireIntroDialogue()
     {
         if (!BuildIntroDialogueSceneAsset())
@@ -71,7 +70,6 @@ public static class IntroDialogueSceneBuilder
         return true;
     }
 
-    [MenuItem("Tools/Kernel Knight/Align Scene View to Game Camera")]
     public static void AlignSceneViewToGameCamera()
     {
         GameObject cameraObject = GameObject.FindGameObjectWithTag("MainCamera");

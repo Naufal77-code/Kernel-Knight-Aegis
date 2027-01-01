@@ -121,6 +121,7 @@ namespace KernelKnight.UI
 
         private MenuView currentView = MenuView.None;
         private bool isGameplayScene;
+        private bool isTutorialIntroScene;
         private float targetOverlayAlpha;
         private float nextNavTime;
         private float lastSfxPreviewTime = -10f;
@@ -207,9 +208,9 @@ namespace KernelKnight.UI
                               !string.Equals(sceneName, MainMenuSceneName, System.StringComparison.OrdinalIgnoreCase) &&
                               !string.Equals(sceneName, SelectProfileSceneName, System.StringComparison.OrdinalIgnoreCase);
 
-            bool isTutorialIntro = string.Equals(sceneName, TutorialIntroSceneName, System.StringComparison.OrdinalIgnoreCase);
+            isTutorialIntroScene = string.Equals(sceneName, TutorialIntroSceneName, System.StringComparison.OrdinalIgnoreCase);
             if (quickPauseButtonObject != null)
-                quickPauseButtonObject.SetActive(isGameplayScene && !isTutorialIntro);
+                quickPauseButtonObject.SetActive(isGameplayScene && !isTutorialIntroScene);
 
             if (isGameplayScene)
             {
@@ -239,7 +240,7 @@ namespace KernelKnight.UI
                     quickPauseButtonObject.SetActive(false);
                 return;
             }
-            else if (!IsPauseMenuOpen && quickPauseButtonObject != null && !quickPauseButtonObject.activeSelf)
+            else if (!IsPauseMenuOpen && !isTutorialIntroScene && quickPauseButtonObject != null && !quickPauseButtonObject.activeSelf)
             {
                 quickPauseButtonObject.SetActive(true);
             }
@@ -313,6 +314,7 @@ namespace KernelKnight.UI
             if (IsPauseMenuOpen || InventoryMenuController.IsOpen || !isGameplayScene)
                 return;
 
+            MinimapController.CloseIfOpen();
             EnsureSceneEventSystem();
             AudioManager.EnsureInstanceAndLoadClips();
 
@@ -582,7 +584,7 @@ namespace KernelKnight.UI
                 Gamepad pad = Gamepad.all[i];
                 if (pad == null || !pad.added) continue;
 
-                if (pad.selectButton.wasPressedThisFrame || (!playerDead && pad.startButton.wasPressedThisFrame))
+                if (!playerDead && pad.startButton.wasPressedThisFrame)
                 {
                     pauseTogglePressed = true;
                     anyNavDeviceActive = true;
@@ -1025,7 +1027,7 @@ namespace KernelKnight.UI
                 ("PARRY", "F"),
                 ("HEAL (HOLD)", "E / Q"),
                 ("SUPER JUMP", "C  or  Down + Space"),
-                ("PAUSE / INV", "Esc  /  Tab (Inv)")
+                ("PAUSE / INV / MAP", "Esc  /  I  /  Tab")
             };
             BuildControlRows(keyboardRowsContainer.transform, kbBindings, startY: 162f, rowStep: 46f);
 
@@ -1043,7 +1045,7 @@ namespace KernelKnight.UI
                 ("PARRY", "LB  /  L1"),
                 ("HEAL (HOLD)", "RB  /  R1"),
                 ("SUPER JUMP", "LT  /  L2"),
-                ("PAUSE", "Start  /  Select")
+                ("PAUSE / INV / MAP", "Start  /  RT  /  Select")
             };
             BuildControlRows(gamepadRowsContainer.transform, padBindings, startY: 162f, rowStep: 46f);
 

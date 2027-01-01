@@ -13,6 +13,7 @@ namespace KernelKnight.Combat
         [SerializeField] private float maxX = 41f;
         [SerializeField] private float maxLifetime = 3.5f;
         [SerializeField] private float parryBufferReward = 10f;
+        [SerializeField] private float reflectedDamageToBoss = 4f;
 
         [Header("Hitbox")]
         [SerializeField] private Vector2 hitboxSize = new Vector2(1.5f, 1.25f);
@@ -21,6 +22,7 @@ namespace KernelKnight.Combat
         private SpriteRenderer spriteRenderer;
         private float elapsed;
         private bool hasResolved;
+        private bool isReflected;
         private bool isInitialized;
 
         private static Sprite cachedWaveSprite;
@@ -36,15 +38,17 @@ namespace KernelKnight.Combat
             EnsureVisual();
         }
 
-        public void Initialize(int dir, float moveSpeed, float arenaMinX, float arenaMaxX, float dmg = 1f)
+        public void Initialize(int dir, float moveSpeed, float arenaMinX, float arenaMaxX, float dmg = 1f, float reflectDmg = 4f)
         {
             direction = dir >= 0 ? 1 : -1;
             speed = Mathf.Max(0.5f, moveSpeed);
             minX = Mathf.Min(arenaMinX, arenaMaxX);
             maxX = Mathf.Max(arenaMinX, arenaMaxX);
             damage = dmg;
+            reflectedDamageToBoss = reflectDmg;
             elapsed = 0f;
             hasResolved = false;
+            isReflected = false;
             isInitialized = true;
 
             if (spriteRenderer == null)
@@ -122,6 +126,14 @@ namespace KernelKnight.Combat
             return cachedWaveSprite;
         }
 
+        private void Update()
+        {
+            if (isReflected && !hasResolved)
+            {
+                TryHitBossWhenReflected();
+            }
+        }
+
         private void FixedUpdate()
         {
             if (hasResolved)
@@ -132,11 +144,18 @@ namespace KernelKnight.Combat
 
             transform.position += new Vector3(direction * speed * dt, 0f, 0f);
 
-            // Subtle energy pulse
+            // Subtle energy pulse (keep bright cyan tint when reflected)
             if (spriteRenderer != null)
             {
-                float pulse = 0.88f + 0.12f * Mathf.Sin(elapsed * 26f);
-                spriteRenderer.color = new Color(1f, pulse, 1f, 1f);
+                if (isReflected)
+                {
+                    spriteRenderer.color = new Color(0.45f, 1f, 1f, 1f);
+                }
+                else
+                {
+                    float pulse = 0.88f + 0.12f * Mathf.Sin(elapsed * 26f);
+                    spriteRenderer.color = new Color(1f, pulse, 1f, 1f);
+                }
             }
 
             if (elapsed >= maxLifetime ||
@@ -144,6 +163,12 @@ namespace KernelKnight.Combat
             {
                 hasResolved = true;
                 Destroy(gameObject);
+                return;
+            }
+
+            if (isReflected)
+            {
+                TryHitBossWhenReflected();
                 return;
             }
 
@@ -194,12 +219,34 @@ namespace KernelKnight.Combat
             }
         }
 
-        public void OnParried(GameObject parrier)
+        private void TryHitBossWhenReflected()
         {
             if (hasResolved)
                 return;
 
-            hasResolved = true;
+            Collider2D[] hits = Physics2D.OverlapBoxAll(transform.position, hitboxSize, 0f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider2D hit = hits[i];
+                if (hit == null || hit.gameObject == gameObject) continue;
+                if (hit.CompareTag("Player") || hit.GetComponentInParent<PlayerCombatController>() != null) continue;
+
+                TrojanGoliathBoss boss = hit.GetComponentInParent<TrojanGoliathBoss>();
+                IDamageable target = boss != null ? (IDamageable)boss : hit.GetComponentInParent<IDamageable>();
+                if (target != null)
+                {
+                    hasResolved = true;
+                    target.TakeDamage(reflectedDamageToBoss, new Vector2(direction, 0f), 0f);
+                    Destroy(gameObject);
+                    return;
+                }
+            }
+        }
+
+        public void OnParried(GameObject parrier)
+        {
+            if (isReflected || hasResolved)
+                return;
 
             if (parrier != null)
             {
@@ -210,7 +257,16 @@ namespace KernelKnight.Combat
                 }
             }
 
-            Destroy(gameObject);
+            isReflected = true;
+            direction = -direction;
+            speed *= 1.35f;
+            elapsed = 0f;
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.flipX = direction < 0;
+                spriteRenderer.color = new Color(0.45f, 1f, 1f, 1f);
+            }
         }
 
         private void OnDrawGizmosSelected()

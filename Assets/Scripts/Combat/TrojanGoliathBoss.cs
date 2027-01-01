@@ -23,7 +23,11 @@ namespace KernelKnight.Combat
             SummonPillars,
             PhaseTransition,
             Stun,
-            Death
+            Death,
+            SlashTelegraph,
+            Slash,
+            EnergyBlastTelegraph,
+            EnergyBlast
         }
 
         private enum BossAction
@@ -33,7 +37,9 @@ namespace KernelKnight.Combat
             ShieldBash,
             AreaSlam,
             EnergyWave,
-            SummonPillars
+            SummonPillars,
+            Slash,
+            EnergyBlast
         }
 
         [Header("Arena Bounds")]
@@ -46,19 +52,31 @@ namespace KernelKnight.Combat
         [SerializeField] private float walkSpeedPhase2 = 4.2f;
         [SerializeField] private float guardDuration = 1.15f;
         [SerializeField] private float guardDurationPhase2 = 0.95f;
-        [SerializeField] private float shieldBashTelegraph = 0.55f;
-        [SerializeField] private float shieldBashTelegraphPhase2 = 0.45f;
-        [SerializeField] private float shieldBashSpeed = 13.5f;
-        [SerializeField] private float shieldBashSpeedPhase2 = 15.5f;
+        [SerializeField] private float shieldBashTelegraph = 0.85f;
+        [SerializeField] private float shieldBashTelegraphPhase2 = 0.72f;
+        [SerializeField] private float shieldBashSpeed = 11.5f;
+        [SerializeField] private float shieldBashSpeedPhase2 = 13.0f;
         [SerializeField] private float shieldBashDuration = 0.55f;
-        [SerializeField] private float areaSlamTelegraph = 0.65f;
-        [SerializeField] private float areaSlamTelegraphPhase2 = 0.55f;
-        [SerializeField] private float energyWaveTelegraph = 0.60f;
-        [SerializeField] private float energyWaveTelegraphPhase2 = 0.48f;
-        [SerializeField] private float energyWaveSpeed = 11.5f;
-        [SerializeField] private float energyWaveSpeedPhase2 = 13.5f;
-        [SerializeField] private float summonPillarsTelegraph = 0.50f;
-        [SerializeField] private float stunDuration = 2.0f;
+        [SerializeField] private float areaSlamTelegraph = 0.90f;
+        [SerializeField] private float areaSlamTelegraphPhase2 = 0.75f;
+        [SerializeField] private float energyWaveTelegraph = 0.85f;
+        [SerializeField] private float energyWaveTelegraphPhase2 = 0.72f;
+        [SerializeField] private float energyWaveSpeed = 9.5f;
+        [SerializeField] private float energyWaveSpeedPhase2 = 11.2f;
+        [SerializeField] private float summonPillarsTelegraph = 0.65f;
+        [Header("Slash & Energy Blast Moveset")]
+        [SerializeField] private float slashTelegraph = 0.80f;
+        [SerializeField] private float slashTelegraphPhase2 = 0.65f;
+        [SerializeField] private float slashActiveDuration = 0.26f;
+        [SerializeField] private float slashPhase2LungeSpeed = 6.5f;
+        [SerializeField] private float slashPhase2LungeDuration = 0.10f;
+        [SerializeField] private float energyBlastTelegraph = 0.82f;
+        [SerializeField] private float energyBlastTelegraphPhase2 = 0.66f;
+        [SerializeField] private float energyBlastSpeed = 10.5f;
+        [SerializeField] private float energyBlastSpeedPhase2 = 12.5f;
+        [SerializeField] private float energyBlastBurstDelay = 0.38f;
+        [SerializeField] private float energyBlastReflectedDamage = 4f;
+        [SerializeField] private float stunDuration = 2.2f;
         [SerializeField] private float phaseTransitionDuration = 0.85f;
         [SerializeField] private float parryBufferReward = 12f;
         [SerializeField] private float phase2BufferReward = 15f;
@@ -86,12 +104,18 @@ namespace KernelKnight.Combat
         private Coroutine activeActionRoutine;
         private Coroutine shieldFlashRoutine;
         private BossAction lastAction = BossAction.None;
+        private int consecutiveActionCount;
         private bool phaseTransitionPending;
+        private BossState lastVfxState = BossState.Dormant;
+        private float telegraphStateElapsed;
 
         // Procedural child VFX (never overwrite final sprite base color)
         private SpriteRenderer shieldVfx;
         private SpriteRenderer phase2AuraVfx;
         private SpriteRenderer stunHaloVfx;
+        private SpriteRenderer parryGlintVfx;
+        private SpriteRenderer telegraphFloorVfx;
+        private SpriteRenderer energyChargeOrbVfx;
 
         private static Sprite cachedShieldSprite;
         private static Sprite cachedGlowSprite;
@@ -99,12 +123,14 @@ namespace KernelKnight.Combat
 
         private void Reset()
         {
-            maxHealth = 24f;
-            currentHealth = 24f;
+            maxHealth = 75f;
+            currentHealth = 75f;
             contactDamage = 1f;
             knockbackForceToPlayer = 8.5f;
             knockbackResistance = 1f;
             bufferRewardOnKill = 35f;
+            dataPacketDropCount = 12;
+            dataValuePerPacket = 10;
             autoDestroyOnDeath = false;
             stayDefeatedPermanently = true;
             deathAnimDuration = 1.4f;
@@ -117,6 +143,8 @@ namespace KernelKnight.Combat
             knockbackResistance = 1f;
             autoDestroyOnDeath = false;
             stayDefeatedPermanently = true;
+            dataPacketDropCount = 12;
+            dataValuePerPacket = 10;
             base.Awake();
             if (IsDead)
                 return;
@@ -176,17 +204,19 @@ namespace KernelKnight.Combat
                 CurrentState == BossState.EnergyWaveTelegraph ||
                 CurrentState == BossState.EnergyWave ||
                 CurrentState == BossState.SummonPillars ||
+                CurrentState == BossState.SlashTelegraph ||
+                CurrentState == BossState.EnergyBlastTelegraph ||
+                CurrentState == BossState.EnergyBlast ||
                 CurrentState == BossState.PhaseTransition ||
                 CurrentState == BossState.Stun)
             {
                 rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             }
 
-            // Body contact damage during active encounter (disabled when Dormant, Transitioning, ShieldBashing, Stunned, Dead)
+            // Body contact damage during active encounter (disabled when Dormant, Transitioning, Stunned, Dead)
             if (IsEncounterActive &&
                 CurrentState != BossState.Dormant &&
                 CurrentState != BossState.PhaseTransition &&
-                CurrentState != BossState.ShieldBash &&
                 CurrentState != BossState.Stun &&
                 CurrentState != BossState.Death)
             {
@@ -228,31 +258,6 @@ namespace KernelKnight.Combat
             if (CurrentState == BossState.Dormant)
             {
                 StartEncounter();
-            }
-
-            // Shield Guard counterplay: blocked from front, bypassed by Pogo (above) or flanking from behind!
-            if (CurrentState == BossState.Guard)
-            {
-                bool isPogoFromAbove = knockbackDirection.y < -0.5f;
-                bool isHitFromBehind = playerTransform != null &&
-                                       Mathf.Abs(playerTransform.position.x - transform.position.x) > 0.1f &&
-                                       Mathf.Sign(playerTransform.position.x - transform.position.x) != FacingDirection;
-
-                if (!isPogoFromAbove && !isHitFromBehind)
-                {
-                    AudioManager.Instance?.PlaySfx(AudioManager.Instance.bossGuardSfx, 0.95f);
-                    TriggerShieldBlockFlash();
-
-                    if (playerTransform != null)
-                    {
-                        PlayerController pCtrl = playerTransform.GetComponentInParent<PlayerController>();
-                        if (pCtrl != null)
-                        {
-                            pCtrl.ApplyKnockback(new Vector2(-pCtrl.FacingDirection * 4.5f, 0f), 0.08f);
-                        }
-                    }
-                    return;
-                }
             }
 
             currentHealth = Mathf.Max(0f, currentHealth - damage);
@@ -337,7 +342,7 @@ namespace KernelKnight.Combat
                 }
 
                 // Brief breathing room / approach walk between attacks
-                float approachTime = CurrentPhase == 2 ? 0.55f : 0.85f;
+                float approachTime = CurrentPhase == 2 ? 0.68f : 0.92f;
                 float elapsed = 0f;
                 var waitFixed = new WaitForFixedUpdate();
 
@@ -345,7 +350,7 @@ namespace KernelKnight.Combat
                 {
                     FacePlayer();
                     float dist = GetHorizontalDistanceToPlayer();
-                    if (dist > 3.8f)
+                    if (dist > 4.2f)
                     {
                         CurrentState = BossState.Walk;
                         PlayAnimState("Walk");
@@ -369,18 +374,20 @@ namespace KernelKnight.Combat
                     continue;
 
                 BossAction nextAction = ChooseNextAction();
-                lastAction = nextAction;
+                if (nextAction == lastAction)
+                {
+                    consecutiveActionCount++;
+                }
+                else
+                {
+                    lastAction = nextAction;
+                    consecutiveActionCount = 1;
+                }
                 FacePlayer();
 
-                IEnumerator routine = nextAction switch
-                {
-                    BossAction.Guard => GuardRoutine(),
-                    BossAction.ShieldBash => ShieldBashRoutine(),
-                    BossAction.AreaSlam => AreaSlamRoutine(),
-                    BossAction.EnergyWave => EnergyWaveRoutine(),
-                    BossAction.SummonPillars => SummonPillarsRoutine(),
-                    _ => ShieldBashRoutine()
-                };
+                IEnumerator routine = nextAction == BossAction.EnergyBlast
+                    ? EnergyBlastRoutine()
+                    : SlashRoutine();
 
                 activeActionRoutine = StartCoroutine(routine);
                 yield return activeActionRoutine;
@@ -390,60 +397,199 @@ namespace KernelKnight.Combat
 
         private BossAction ChooseNextAction()
         {
+            if (consecutiveActionCount >= 2)
+            {
+                return lastAction == BossAction.Slash ? BossAction.EnergyBlast : BossAction.Slash;
+            }
+
             float dist = GetHorizontalDistanceToPlayer();
-            var candidates = new List<(BossAction action, int weight)>(5);
+            int slashChance = dist < 5.2f ? 70 : 35;
+            return UnityEngine.Random.Range(0, 100) < slashChance
+                ? BossAction.Slash
+                : BossAction.EnergyBlast;
+        }
 
-            void AddCandidate(BossAction action, int weight)
+        private IEnumerator SlashRoutine()
+        {
+            // 1. Telegraph (PARRYABLE melee sweep)
+            CurrentState = BossState.SlashTelegraph;
+            PlayAnimState("SlashTelegraph", true);
+            FacePlayer();
+            AudioManager.Instance?.PlaySfxAtWorldPosition(AudioManager.Instance.enemyTelegraphSfx, transform.position, 24f, 0.72f, 0.06f);
+
+            if (rb != null)
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            float telegraph = CurrentPhase == 2 ? slashTelegraphPhase2 : slashTelegraph;
+            yield return new WaitForSeconds(telegraph);
+
+            if (IsDead || IsStaggered)
+                yield break;
+
+            // 2. Active Slash
+            CurrentState = BossState.Slash;
+            PlayAnimState("Slash", true);
+            AudioClip swingClip = (AudioManager.Instance != null && AudioManager.Instance.slashSfx != null)
+                ? AudioManager.Instance.slashSfx
+                : (AudioManager.Instance != null ? AudioManager.Instance.bossSlamSfx : null);
+            AudioManager.Instance?.PlaySfx(swingClip, 0.68f, 0.06f);
+
+            CleanupActiveShockwaves();
+            activeLeftShockwave = SpawnSlashArcVisual(FacingDirection);
+
+            float elapsed = 0f;
+            bool hitPlayerOnce = false;
+            var waitFixed = new WaitForFixedUpdate();
+
+            while (elapsed < slashActiveDuration && !IsDead && CurrentState == BossState.Slash)
             {
-                if (action == lastAction || weight <= 0)
-                    return;
-                candidates.Add((action, weight));
+                if (rb != null)
+                {
+                    if (CurrentPhase == 2 && elapsed < slashPhase2LungeDuration)
+                    {
+                        rb.linearVelocity = new Vector2(FacingDirection * slashPhase2LungeSpeed, rb.linearVelocity.y);
+                    }
+                    else
+                    {
+                        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                    }
+                }
+
+                if (activeLeftShockwave != null)
+                {
+                    float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, slashActiveDuration));
+                    activeLeftShockwave.transform.position = new Vector3(
+                        transform.position.x + FacingDirection * Mathf.Lerp(1.8f, 2.75f, t),
+                        transform.position.y + 1.55f,
+                        0f);
+                    activeLeftShockwave.transform.localScale = new Vector3(
+                        Mathf.Lerp(2.4f, 4.4f, t),
+                        Mathf.Lerp(2.3f, 1.35f, t),
+                        1f);
+                    SpriteRenderer arcSr = activeLeftShockwave.GetComponent<SpriteRenderer>();
+                    if (arcSr != null)
+                    {
+                        arcSr.color = new Color(0.80f, 0.36f, 1f, 1f - t * 0.85f);
+                    }
+                }
+
+                if (!hitPlayerOnce)
+                {
+                    Vector2 center = new Vector2(transform.position.x + FacingDirection * 2.3f, transform.position.y + 1.5f);
+                    bool dealt = TryDealBoxAttackDamage(center, new Vector2(4.6f, 2.6f), true, 1f, out bool wasParried);
+                    if (wasParried)
+                    {
+                        CleanupActiveShockwaves();
+                        yield break;
+                    }
+                    if (dealt)
+                    {
+                        hitPlayerOnce = true;
+                    }
+                }
+
+                elapsed += Time.fixedDeltaTime;
+                yield return waitFixed;
             }
 
-            if (dist < 4.5f)
+            CleanupActiveShockwaves();
+            if (rb != null)
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            // 3. Recovery
+            CurrentState = BossState.Idle;
+            PlayAnimState("Idle");
+            yield return new WaitForSeconds(CurrentPhase == 2 ? 0.38f : 0.48f);
+        }
+
+        private IEnumerator EnergyBlastRoutine()
+        {
+            // 1. Telegraph
+            CurrentState = BossState.EnergyBlastTelegraph;
+            PlayAnimState("EnergyBlastTelegraph", true);
+            FacePlayer();
+            AudioManager.Instance?.PlaySfxAtWorldPosition(AudioManager.Instance.enemyTelegraphSfx, transform.position, 24f, 0.75f, 0.08f);
+
+            if (rb != null)
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+            float telegraph = CurrentPhase == 2 ? energyBlastTelegraphPhase2 : energyBlastTelegraph;
+            yield return new WaitForSeconds(telegraph);
+
+            if (IsDead || IsStaggered)
+                yield break;
+
+            // 2. Shot #1
+            FireSingleEnergyBlast();
+            yield return new WaitForSeconds(0.22f);
+
+            // 3. Phase 2 Overclocked: 2-shot burst!
+            if (CurrentPhase == 2 && !IsDead && !IsStaggered)
             {
-                AddCandidate(BossAction.Guard, 32);
-                AddCandidate(BossAction.AreaSlam, 34);
-                AddCandidate(BossAction.ShieldBash, 24);
-                AddCandidate(BossAction.EnergyWave, 10);
-                if (CurrentPhase == 2)
-                    AddCandidate(BossAction.SummonPillars, 22);
+                float elapsed = 0f;
+                CurrentState = BossState.EnergyBlastTelegraph;
+                PlayAnimState("EnergyBlastTelegraph", true);
+                while (elapsed < energyBlastBurstDelay && !IsDead && !IsStaggered)
+                {
+                    FacePlayer();
+                    elapsed += Time.deltaTime;
+                    yield return null;
+                }
+
+                if (!IsDead && !IsStaggered)
+                {
+                    FireSingleEnergyBlast();
+                    yield return new WaitForSeconds(0.22f);
+                }
             }
-            else if (dist < 9.0f)
+
+            if (IsDead || IsStaggered)
+                yield break;
+
+            // 4. Recovery
+            CurrentState = BossState.Idle;
+            PlayAnimState("Idle");
+            yield return new WaitForSeconds(CurrentPhase == 2 ? 0.40f : 0.48f);
+        }
+
+        private void FireSingleEnergyBlast()
+        {
+            CurrentState = BossState.EnergyBlast;
+            PlayAnimState("EnergyBlast", true);
+            AudioManager.Instance?.PlaySfx(AudioManager.Instance.bossEnergySfx, 0.78f, 0.05f);
+
+            int dir = FacingDirection;
+            float spawnX = Mathf.Clamp(transform.position.x + dir * 1.6f, arenaMinX + 0.4f, arenaMaxX - 0.4f);
+            Vector3 spawnPos = new Vector3(spawnX, arenaFloorY + 1.15f, 0f);
+            float speed = CurrentPhase == 2 ? energyBlastSpeedPhase2 : energyBlastSpeed;
+
+            BossEnergyWave wave;
+            if (energyWavePrefab != null)
             {
-                AddCandidate(BossAction.ShieldBash, 34);
-                AddCandidate(BossAction.EnergyWave, 28);
-                AddCandidate(BossAction.AreaSlam, 20);
-                AddCandidate(BossAction.Guard, 14);
-                if (CurrentPhase == 2)
-                    AddCandidate(BossAction.SummonPillars, 28);
+                wave = Instantiate(energyWavePrefab, spawnPos, Quaternion.identity);
             }
             else
             {
-                AddCandidate(BossAction.EnergyWave, 40);
-                AddCandidate(BossAction.ShieldBash, 34);
-                if (CurrentPhase == 2)
-                    AddCandidate(BossAction.SummonPillars, 34);
-                AddCandidate(BossAction.AreaSlam, 8);
+                GameObject go = new GameObject("BossEnergyWave_Runtime");
+                go.transform.position = spawnPos;
+                wave = go.AddComponent<BossEnergyWave>();
             }
 
-            if (candidates.Count == 0)
-                return BossAction.ShieldBash;
+            wave.Initialize(dir, speed, arenaMinX, arenaMaxX, 1f, energyBlastReflectedDamage);
+            RegisterHazard(wave.gameObject);
+        }
 
-            int totalWeight = 0;
-            for (int i = 0; i < candidates.Count; i++)
-                totalWeight += candidates[i].weight;
-
-            int roll = UnityEngine.Random.Range(0, totalWeight);
-            int acc = 0;
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                acc += candidates[i].weight;
-                if (roll < acc)
-                    return candidates[i].action;
-            }
-
-            return candidates[0].action;
+        private GameObject SpawnSlashArcVisual(int dir)
+        {
+            GameObject go = new GameObject("BossSlashArc");
+            go.transform.position = new Vector3(transform.position.x + dir * 1.8f, transform.position.y + 1.55f, 0f);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = GetOrCreateRectSprite();
+            sr.sortingOrder = 15;
+            sr.color = new Color(0.84f, 0.42f, 1f, 0.96f);
+            go.transform.localScale = new Vector3(2.4f, 2.3f, 1f);
+            RegisterHazard(go);
+            return go;
         }
 
         private IEnumerator GuardRoutine()
@@ -521,7 +667,7 @@ namespace KernelKnight.Combat
 
             CurrentState = BossState.Idle;
             PlayAnimState("Idle");
-            yield return new WaitForSeconds(0.32f);
+            yield return new WaitForSeconds(0.45f);
         }
 
         private IEnumerator AreaSlamRoutine()
@@ -583,7 +729,7 @@ namespace KernelKnight.Combat
 
             CurrentState = BossState.Idle;
             PlayAnimState("Idle");
-            yield return new WaitForSeconds(0.28f);
+            yield return new WaitForSeconds(0.45f);
         }
 
         private IEnumerator EnergyWaveRoutine()
@@ -592,6 +738,7 @@ namespace KernelKnight.Combat
             CurrentState = BossState.EnergyWaveTelegraph;
             PlayAnimState("EnergyWaveTelegraph", true);
             FacePlayer();
+            AudioManager.Instance?.PlaySfxAtWorldPosition(AudioManager.Instance.enemyTelegraphSfx, transform.position, 24f, 0.75f, 0.08f);
 
             float telegraph = CurrentPhase == 2 ? energyWaveTelegraphPhase2 : energyWaveTelegraph;
             yield return new WaitForSeconds(telegraph);
@@ -624,7 +771,7 @@ namespace KernelKnight.Combat
             wave.Initialize(dir, waveSpeed, arenaMinX, arenaMaxX, 1f);
             RegisterHazard(wave.gameObject);
 
-            yield return new WaitForSeconds(0.32f);
+            yield return new WaitForSeconds(0.45f);
         }
 
         private IEnumerator SummonPillarsRoutine()
@@ -688,7 +835,7 @@ namespace KernelKnight.Combat
                     pillar = go.AddComponent<BossEnergyPillar>();
                 }
 
-                pillar.Initialize(0.75f, 0.45f, 1f);
+                pillar.Initialize(1.00f, 0.45f, 1f);
                 RegisterHazard(pillar.gameObject);
             }
 
@@ -785,6 +932,7 @@ namespace KernelKnight.Combat
 
         private IEnumerator DeathFadeRoutine()
         {
+            yield return new WaitForSeconds(0.55f);
             float elapsed = 0f;
             Color startColor = spriteRenderer != null ? spriteRenderer.color : Color.white;
             while (elapsed < deathAnimDuration)
@@ -861,6 +1009,9 @@ namespace KernelKnight.Combat
             shieldVfx = CreateVfxChild("ShieldVfx", GetOrCreateShieldSprite(), 12);
             phase2AuraVfx = CreateVfxChild("Phase2AuraVfx", GetOrCreateGlowSprite(), 4);
             stunHaloVfx = CreateVfxChild("StunHaloVfx", GetOrCreateGlowSprite(), 13);
+            parryGlintVfx = CreateVfxChild("ParryGlintVfx", GetOrCreateGlowSprite(), 14);
+            telegraphFloorVfx = CreateVfxChild("TelegraphFloorVfx", GetOrCreateRectSprite(), 11);
+            energyChargeOrbVfx = CreateVfxChild("EnergyChargeOrbVfx", GetOrCreateGlowSprite(), 14);
 
             phase2AuraVfx.transform.localPosition = new Vector3(0f, 1.9f, 0f);
             phase2AuraVfx.transform.localScale = new Vector3(3.8f, 4.8f, 1f);
@@ -894,39 +1045,27 @@ namespace KernelKnight.Combat
             if (shieldVfx != null) shieldVfx.enabled = false;
             if (phase2AuraVfx != null) phase2AuraVfx.enabled = false;
             if (stunHaloVfx != null) stunHaloVfx.enabled = false;
+            if (parryGlintVfx != null) parryGlintVfx.enabled = false;
+            if (telegraphFloorVfx != null) telegraphFloorVfx.enabled = false;
+            if (energyChargeOrbVfx != null) energyChargeOrbVfx.enabled = false;
         }
 
         private void UpdateProceduralVfx()
         {
             float t = Time.time;
+            if (CurrentState != lastVfxState)
+            {
+                lastVfxState = CurrentState;
+                telegraphStateElapsed = 0f;
+            }
+            else
+            {
+                telegraphStateElapsed += Time.deltaTime;
+            }
 
             if (shieldVfx != null)
             {
-                bool showShield = CurrentState == BossState.Guard ||
-                                  CurrentState == BossState.ShieldBashTelegraph ||
-                                  CurrentState == BossState.ShieldBash;
-                shieldVfx.enabled = showShield;
-                if (showShield)
-                {
-                    shieldVfx.transform.localPosition = new Vector3(FacingDirection * 1.15f, 1.85f, 0f);
-                    shieldVfx.flipX = FacingDirection < 0;
-                    if (CurrentState == BossState.ShieldBashTelegraph)
-                    {
-                        float blink = 0.5f + 0.5f * Mathf.Sin(t * 36f);
-                        shieldVfx.color = Color.Lerp(new Color(0.72f, 0.30f, 1f, 0.85f), new Color(1f, 0.86f, 0.35f, 1f), blink);
-                        shieldVfx.transform.localScale = new Vector3(1.1f, 1.2f, 1f);
-                    }
-                    else if (CurrentState == BossState.ShieldBash)
-                    {
-                        shieldVfx.color = new Color(0.92f, 0.55f, 1f, 0.98f);
-                        shieldVfx.transform.localScale = new Vector3(1.25f, 1.25f, 1f);
-                    }
-                    else if (shieldFlashRoutine == null)
-                    {
-                        shieldVfx.color = new Color(0.72f, 0.30f, 1f, 0.72f + 0.14f * Mathf.Sin(t * 8f));
-                        shieldVfx.transform.localScale = new Vector3(1.0f, 1.1f, 1f);
-                    }
-                }
+                shieldVfx.enabled = false;
             }
 
             if (phase2AuraVfx != null)
@@ -944,12 +1083,66 @@ namespace KernelKnight.Combat
 
             if (stunHaloVfx != null)
             {
-                bool showStun = CurrentState == BossState.Stun;
-                stunHaloVfx.enabled = showStun;
-                if (showStun)
+                stunHaloVfx.enabled = false;
+            }
+
+            if (parryGlintVfx != null)
+            {
+                bool showGlint = CurrentState == BossState.SlashTelegraph;
+                parryGlintVfx.enabled = showGlint;
+                if (showGlint)
                 {
-                    float blink = 0.5f + 0.5f * Mathf.Sin(t * 20f);
-                    stunHaloVfx.color = Color.Lerp(new Color(0.25f, 0.95f, 1f, 0.85f), new Color(1f, 0.92f, 0.35f, 0.95f), blink);
+                    float blink = 0.5f + 0.5f * Mathf.Sin(t * 32f);
+                    parryGlintVfx.transform.localPosition = new Vector3(FacingDirection * 1.35f, 2.05f, 0f);
+                    parryGlintVfx.color = Color.Lerp(new Color(1f, 0.92f, 0.30f, 0.92f), Color.white, blink);
+                    float glintScale = Mathf.Lerp(1.2f, 2.2f, blink);
+                    parryGlintVfx.transform.localScale = new Vector3(glintScale, glintScale, 1f);
+                }
+            }
+
+            if (telegraphFloorVfx != null)
+            {
+                if (CurrentState == BossState.SlashTelegraph)
+                {
+                    telegraphFloorVfx.enabled = true;
+                    float blink = 0.5f + 0.5f * Mathf.Sin(t * 34f);
+                    telegraphFloorVfx.transform.localPosition = new Vector3(FacingDirection * 2.3f, 0.22f, 0f);
+                    telegraphFloorVfx.transform.localScale = new Vector3(4.6f, 0.50f, 1f);
+                    telegraphFloorVfx.color = new Color(1f, 0.18f, 0.55f, Mathf.Lerp(0.38f, 0.84f, blink));
+                }
+                else if (CurrentState == BossState.EnergyBlastTelegraph)
+                {
+                    telegraphFloorVfx.enabled = true;
+                    float blink = 0.5f + 0.5f * Mathf.Sin(t * 28f);
+                    telegraphFloorVfx.transform.localPosition = new Vector3(FacingDirection * 5.2f, 1.15f, 0f);
+                    telegraphFloorVfx.transform.localScale = new Vector3(9.0f, 0.22f, 1f);
+                    telegraphFloorVfx.color = Color.Lerp(
+                        new Color(0.50f, 0.90f, 1f, 0.32f),
+                        new Color(0.80f, 0.36f, 1f, 0.68f),
+                        blink);
+                }
+                else
+                {
+                    telegraphFloorVfx.enabled = false;
+                }
+            }
+
+            if (energyChargeOrbVfx != null)
+            {
+                bool showOrb = CurrentState == BossState.EnergyBlastTelegraph;
+                energyChargeOrbVfx.enabled = showOrb;
+                if (showOrb)
+                {
+                    float blastDur = Mathf.Max(0.1f, CurrentPhase == 2 ? energyBlastTelegraphPhase2 : energyBlastTelegraph);
+                    float blastP = Mathf.Clamp01(telegraphStateElapsed / blastDur);
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(t * 30f);
+                    energyChargeOrbVfx.transform.localPosition = new Vector3(FacingDirection * 1.55f, 1.55f, 0f);
+                    energyChargeOrbVfx.color = Color.Lerp(
+                        new Color(0.55f, 0.85f, 1f, Mathf.Lerp(0.60f, 0.98f, blastP)),
+                        new Color(0.85f, 0.35f, 1f, Mathf.Lerp(0.65f, 1f, blastP)),
+                        pulse);
+                    float orbScale = Mathf.Lerp(0.4f, 1.9f, blastP) * (0.92f + 0.14f * pulse);
+                    energyChargeOrbVfx.transform.localScale = new Vector3(orbScale, orbScale, 1f);
                 }
             }
         }
@@ -1103,7 +1296,7 @@ namespace KernelKnight.Combat
                 {
                     float nx = Mathf.Abs((x / (float)(sq - 1)) * 2f - 1f);
                     float aX = Mathf.Clamp01(1f - nx * nx);
-                    Color c = Color.Lerp(new Color(0.72f, 0.30f, 1f, 1f), new Color(0.95f, 0.85f, 1f, 1f), (1f - ny) * (1f - nx));
+                    Color c = Color.white;
                     c.a = aX * aY;
                     tex.SetPixel(x, y, c);
                 }

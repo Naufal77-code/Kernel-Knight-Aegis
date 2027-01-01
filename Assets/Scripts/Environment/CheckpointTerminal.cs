@@ -169,7 +169,6 @@ namespace KernelKnight.Environment
             nearbyHealth.SetRespawnPosition(respawnPos);
             nearbyHealth.SaveProgress();
 
-            Debug.Log($"<color=cyan><b>[CHECKPOINT]</b> {terminalLabel} activated! Integrity full & checkpoint saved at {currentScene} {respawnPos}.</color>");
             StartCoroutine(PulseFeedbackRoutine());
         }
 
@@ -204,7 +203,7 @@ namespace KernelKnight.Environment
 
         private void OnGUI()
         {
-            if (KernelKnight.UI.PauseMenuController.IsPaused) return;
+            if (KernelKnight.UI.PauseMenuController.IsPaused || KernelKnight.UI.MinimapController.IsOpen) return;
             bool showSaved = Time.time < savedBannerUntil;
             if (!isPlayerInRange && !showSaved) return;
 

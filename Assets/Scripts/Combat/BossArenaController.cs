@@ -14,6 +14,9 @@ namespace KernelKnight.Combat
         [Header("Victory Banner")]
         [SerializeField] private float victoryBannerDuration = 3.0f;
 
+        [Header("UI")]
+        [SerializeField] private bool showBossHealthBar = false;
+
         private bool encounterLocked;
         private float victoryBannerTimer;
         private float displayedHpRatio = 1f;
@@ -203,7 +206,7 @@ namespace KernelKnight.Combat
 
             EnsureGuiResources();
 
-            if (boss.IsEncounterActive && !boss.IsDefeated)
+            if (showBossHealthBar && boss.IsEncounterActive && !boss.IsDefeated)
             {
                 DrawBossHealthBar();
             }

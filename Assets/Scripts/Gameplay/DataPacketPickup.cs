@@ -28,6 +28,7 @@ namespace KernelKnight.Gameplay
         private PlayerHealthController playerHealth;
         private SpriteRenderer sr;
         private Vector3 baseScale = Vector3.one;
+        private readonly RaycastHit2D[] groundHitBuffer = new RaycastHit2D[4];
 
         public static void SpawnBurst(Vector3 origin, int packetCount, int valuePerPacket = 5)
         {
@@ -74,9 +75,15 @@ namespace KernelKnight.Gameplay
                 transform.localScale = baseScale;
             }
 
-            // Pre-sample ground height below origin as fallback floor
-            RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 18f, groundMask);
-            groundY = hit.collider != null ? hit.point.y + 0.34f : transform.position.y - 0.8f;
+            // Pre-sample ground height below origin as fallback floor (ignoring trigger colliders)
+            ContactFilter2D filter = new ContactFilter2D
+            {
+                useLayerMask = true,
+                layerMask = groundMask,
+                useTriggers = false
+            };
+            int hitCount = Physics2D.Raycast(transform.position, Vector2.down, filter, groundHitBuffer, 18f);
+            groundY = hitCount > 0 ? groundHitBuffer[0].point.y + 0.34f : transform.position.y - 0.8f;
         }
 
         private void Update()
@@ -116,13 +123,19 @@ namespace KernelKnight.Gameplay
                 velocity.y -= gravity * dt;
                 Vector3 nextPos = transform.position + (Vector3)(velocity * dt);
 
-                // Refresh ground below X while arcing horizontally
+                // Refresh ground below X while arcing horizontally (ignoring trigger colliders)
                 if (velocity.y <= 0f)
                 {
-                    RaycastHit2D hit = Physics2D.Raycast(new Vector2(nextPos.x, transform.position.y + 0.25f), Vector2.down, 2.5f, groundMask);
-                    if (hit.collider != null && !hit.collider.isTrigger)
+                    ContactFilter2D filter = new ContactFilter2D
                     {
-                        groundY = hit.point.y + 0.34f;
+                        useLayerMask = true,
+                        layerMask = groundMask,
+                        useTriggers = false
+                    };
+                    int hitCount = Physics2D.Raycast(new Vector2(nextPos.x, transform.position.y + 0.25f), Vector2.down, filter, groundHitBuffer, 2.5f);
+                    if (hitCount > 0)
+                    {
+                        groundY = groundHitBuffer[0].point.y + 0.34f;
                     }
                 }
 

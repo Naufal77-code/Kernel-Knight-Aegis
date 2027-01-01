@@ -100,13 +100,16 @@ namespace KernelKnight.Combat
             {
                 float t = elapsed / warningDuration;
                 float flicker = 0.5f + 0.5f * Mathf.Sin(elapsed * 32f);
-                float alpha = Mathf.Lerp(0.25f, 0.68f, flicker);
-                float warnWidth = Mathf.Lerp(0.18f, 0.34f, t);
+                float alpha = Mathf.Lerp(0.45f, 0.92f, flicker);
+                float warnWidth = Mathf.Lerp(0.32f, 0.58f, t);
 
                 transform.localScale = new Vector3(warnWidth, pillarHeight, 1f);
                 if (pillarRenderer != null)
                 {
-                    pillarRenderer.color = new Color(0.72f, 0.30f, 1f, alpha);
+                    pillarRenderer.color = Color.Lerp(
+                        new Color(0.90f, 0.35f, 1f, alpha),
+                        new Color(1f, 0.88f, 1f, alpha),
+                        flicker * 0.55f);
                 }
                 if (floorGlowRenderer != null)
                 {

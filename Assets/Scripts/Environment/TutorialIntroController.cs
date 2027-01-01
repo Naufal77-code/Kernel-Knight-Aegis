@@ -345,8 +345,8 @@ namespace KernelKnight.Environment
         {
             if (inputHandler != null)
             {
-                if (inputHandler.RawHorizontal < -0.4f) pressedA = true;
-                if (inputHandler.RawHorizontal > 0.4f) pressedD = true;
+                if (inputHandler.RawHorizontal < -0.4f || inputHandler.MoveInput.x < -0.25f) pressedA = true;
+                if (inputHandler.RawHorizontal > 0.4f || inputHandler.MoveInput.x > 0.25f) pressedD = true;
             }
 
 #if ENABLE_INPUT_SYSTEM
@@ -697,6 +697,12 @@ namespace KernelKnight.Environment
             Mouse mouse = Mouse.current;
             if (mouse != null && mouse.leftButton.wasPressedThisFrame)
                 return true;
+            for (int i = 0; i < Gamepad.all.Count; i++)
+            {
+                Gamepad pad = Gamepad.all[i];
+                if (pad != null && pad.added && pad.buttonSouth.wasPressedThisFrame)
+                    return true;
+            }
 #endif
             return false;
         }

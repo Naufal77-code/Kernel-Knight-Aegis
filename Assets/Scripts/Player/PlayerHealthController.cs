@@ -291,6 +291,10 @@ namespace KernelKnight.Player
 
         public void SaveProgress()
         {
+            string activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (!ProfileSaveSystem.IsPlayableGameplayScene(activeSceneName))
+                return;
+
             if (!allowAutoSave)
                 return;
 
@@ -443,7 +447,7 @@ namespace KernelKnight.Player
             iFrameRoutine = StartCoroutine(InvulnerabilityRoutine());
         }
 
-        private void HandleDeath()
+        private void HandleDeath(bool diedFromHazard = false)
         {
             IsDead = true;
 
@@ -505,34 +509,37 @@ namespace KernelKnight.Player
 
             // Drop all carried Data Bytes as a Corrupted Data Leak at a reachable ground spot & crack Buffer cap to 66%
             string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            Vector3 leakPos = (playerController != null && playerController.HasSafeGroundPosition && !playerController.IsGrounded)
-                ? playerController.LastSafeGroundPosition
-                : transform.position;
-            ProfileSaveSystem.DropDataLeakOnDeath(activeScene, leakPos, out int droppedBytes, out int overwrittenPrev);
-            currentBuffer = 0f;
-            maxBuffer = ProfileSaveSystem.GetEffectiveMaxBuffer();
-            OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
+            if (ProfileSaveSystem.IsPlayableGameplayScene(activeScene))
+            {
+                Vector3 leakPos = (playerController != null && playerController.HasSafeGroundPosition && (diedFromHazard || !playerController.IsGrounded))
+                    ? playerController.LastSafeGroundPosition
+                    : transform.position;
+                ProfileSaveSystem.DropDataLeakOnDeath(activeScene, leakPos, out int droppedBytes, out int overwrittenPrev);
+                currentBuffer = 0f;
+                maxBuffer = ProfileSaveSystem.GetEffectiveMaxBuffer();
+                OnBufferChanged?.Invoke(currentBuffer, maxBuffer);
 
-            if (overwrittenPrev > 0)
-            {
-                KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
-                    "PREVIOUS DATA OVERWRITTEN!",
-                    $"{overwrittenPrev} Bytes lost  •  New Leak: {droppedBytes} Bytes  •  Buffer 66%",
-                    new Color(1f, 0.34f, 0.50f, 1f));
-            }
-            else if (droppedBytes > 0)
-            {
-                KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
-                    "CORRUPTED DATA LEAK",
-                    $"{droppedBytes} Bytes dropped at defeat site  •  Buffer capped at 66%",
-                    new Color(1f, 0.36f, 0.54f, 1f));
-            }
-            else
-            {
-                KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
-                    "BUFFER FRACTURED (66%)",
-                    "Recover your Data Leak at defeat site to restore 100% Buffer",
-                    new Color(1f, 0.36f, 0.54f, 1f));
+                if (overwrittenPrev > 0)
+                {
+                    KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
+                        "PREVIOUS DATA OVERWRITTEN!",
+                        $"{overwrittenPrev} Bytes lost  •  New Leak: {droppedBytes} Bytes  •  Buffer 66%",
+                        new Color(1f, 0.34f, 0.50f, 1f));
+                }
+                else if (droppedBytes > 0)
+                {
+                    KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
+                        "CORRUPTED DATA LEAK",
+                        $"{droppedBytes} Bytes dropped at defeat site  •  Buffer capped at 66%",
+                        new Color(1f, 0.36f, 0.54f, 1f));
+                }
+                else
+                {
+                    KernelKnight.UI.InventoryMenuController.ShowAcquisitionToast(
+                        "BUFFER FRACTURED (66%)",
+                        "Recover your Data Leak at defeat site to restore 100% Buffer",
+                        new Color(1f, 0.36f, 0.54f, 1f));
+                }
             }
 
             OnPlayerDied?.Invoke();
@@ -708,7 +715,7 @@ namespace KernelKnight.Player
 
             if (currentIntegrity <= 0)
             {
-                HandleDeath();
+                HandleDeath(diedFromHazard: true);
                 return true;
             }
 

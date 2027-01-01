@@ -168,13 +168,11 @@ namespace KernelKnight.Editor
             "PARRY.png", "POGO.png", "POGO_1.png", "POGO_2.png", "POGO_3.png", "POGO_4.png", "RUN.png", "SLASH.png", "SLASHSTART.png", "SLASH_2.png", "SLASH_1.png", "SLASH_4.png", "SLASHEND.png", "SLASH_6.png", "UPSLASH.png", "UPSLASH_1.png", "UPSLASH_2.png", "UPSLASH_3.png", "UPSLASH_4.png", "WALK.png"
         };
 
-        [MenuItem("Tools/Kernel Knight/1. Setup Bit & Test Arena (Lengkap)", priority = 1)]
         public static void MenuFullSetup()
         {
             ExecuteFullSetup();
         }
 
-        [MenuItem("Tools/Kernel Knight/2. Re-Slice 14 Animasi Bit", priority = 2)]
         public static void MenuSliceAll()
         {
             SliceAllBitTextures();
@@ -183,7 +181,6 @@ namespace KernelKnight.Editor
             Debug.Log("<color=green><b>[Kernel Knight]</b> Seluruh 14 Sprite Sheet Bit berhasil dipotong ulang!</color>");
         }
 
-        [MenuItem("Tools/Kernel Knight/3. Re-Build Animator Controller & Clips", priority = 3)]
         public static void MenuBuildClipsAndController()
         {
             var spriteDict = LoadAllBitSprites();
@@ -205,7 +202,6 @@ namespace KernelKnight.Editor
             Debug.Log("<color=green><b>[Kernel Knight]</b> Seluruh 14 Animasi & Controller berhasil di-generate ulang dan disimpan ke disk!</color>");
         }
 
-        [MenuItem("Tools/Kernel Knight/4. Spawn & Refresh Bit di Scene", priority = 4)]
         public static void MenuSpawnBitOnly()
         {
             var spriteDict = LoadAllBitSprites();
@@ -596,7 +592,9 @@ namespace KernelKnight.Editor
                 metaList.Add(meta);
             }
 
+#pragma warning disable CS0618 // Unity TextureImporter.spritesheet matches project convention
             importer.spritesheet = metaList.ToArray();
+#pragma warning restore CS0618
             EditorUtility.SetDirty(importer);
             importer.SaveAndReimport();
         }

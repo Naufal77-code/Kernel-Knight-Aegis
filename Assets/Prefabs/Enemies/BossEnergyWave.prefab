@@ -112,5 +112,6 @@ MonoBehaviour:
   maxX: 41
   maxLifetime: 3.5
   parryBufferReward: 10
+  reflectedDamageToBoss: 4
   hitboxSize: {x: 1.5, y: 1.25}
   parryPadding: {x: 0.45, y: 0.3}

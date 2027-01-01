@@ -36,7 +36,11 @@ namespace KernelKnight.Editor
             "SummonPillars",
             "PhaseTransition",
             "Stun",
-            "Death"
+            "Death",
+            "SlashTelegraph",
+            "Slash",
+            "EnergyBlastTelegraph",
+            "EnergyBlast"
         };
 
         [MenuItem("Tools/Kernel Knight/Setup Boss (Trojan Goliath)")]
@@ -60,6 +64,8 @@ namespace KernelKnight.Editor
             Sprite[] summonSprites = LoadSheetOrFallback("GOLIATH_SUMMON_PILLARS.png", placeholderSprite);
             Sprite[] stunSprites = LoadSheetOrFallback("GOLIATH_STUN.png", placeholderSprite);
             Sprite[] deathSprites = LoadSheetOrFallback("GOLIATH_DEATH.png", placeholderSprite);
+            Sprite[] slashSprites = LoadSheetOrFallback("GOLIATH_SLASH.png", placeholderSprite);
+            Sprite[] energyBlastSprites = LoadSheetOrFallback("GOLIATH_ENERGY_BLAST.png", placeholderSprite);
 
             Sprite[] bashTelegraphSprites = bashSprites.Length > 0 ? new[] { bashSprites[0] } : new[] { placeholderSprite };
             Sprite[] bashActiveSprites = bashSprites.Length > 1 ? bashSprites.Skip(1).ToArray() : bashSprites;
@@ -67,8 +73,12 @@ namespace KernelKnight.Editor
             Sprite[] slamActiveSprites = slamSprites.Length > 1 ? slamSprites.Skip(1).ToArray() : slamSprites;
             Sprite[] waveTelegraphSprites = waveSprites.Length > 0 ? new[] { waveSprites[0] } : new[] { placeholderSprite };
             Sprite[] waveActiveSprites = waveSprites.Length > 1 ? waveSprites.Skip(1).ToArray() : waveSprites;
+            Sprite[] slashTelegraphSprites = slashSprites.Length > 0 ? new[] { slashSprites[0] } : new[] { placeholderSprite };
+            Sprite[] slashActiveSprites = slashSprites.Length > 1 ? slashSprites.Skip(1).ToArray() : slashSprites;
+            Sprite[] blastTelegraphSprites = energyBlastSprites.Length > 0 ? new[] { energyBlastSprites[0] } : new[] { placeholderSprite };
+            Sprite[] blastActiveSprites = energyBlastSprites.Length > 1 ? energyBlastSprites.Skip(1).ToArray() : energyBlastSprites;
 
-            // 3. Create AnimationClips for all 13 Boss states
+            // 3. Create AnimationClips for all 17 Boss states
             var stateClips = new Dictionary<string, (AnimationClip clip, bool isDefault)>
             {
                 { "Idle", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_Idle.anim", idleSprites, 8f, true), true) },
@@ -84,9 +94,13 @@ namespace KernelKnight.Editor
                 { "PhaseTransition", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_PhaseTransition.anim", summonSprites, 10f, false), false) },
                 { "Stun", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_Stun.anim", stunSprites, 8f, true), false) },
                 { "Death", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_Death.anim", deathSprites, 8f, false), false) },
+                { "SlashTelegraph", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_SlashTelegraph.anim", slashTelegraphSprites, 10f, false), false) },
+                { "Slash", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_Slash.anim", slashActiveSprites, 12f, false), false) },
+                { "EnergyBlastTelegraph", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_EnergyBlastTelegraph.anim", blastTelegraphSprites, 10f, false), false) },
+                { "EnergyBlast", (CreateOrReplaceClip(AnimationsFolder + "/Goliath_EnergyBlast.anim", blastActiveSprites, 12f, false), false) },
             };
 
-            // 4. Build AnimatorController with all 13 states
+            // 4. Build AnimatorController with all 17 states
             AnimatorController controller = BuildBossController(ControllerPath, stateClips);
 
             // 5. Build 3 prefabs in Assets/Prefabs/Enemies/
@@ -517,18 +531,32 @@ namespace KernelKnight.Editor
 
                 var boss = root.AddComponent<TrojanGoliathBoss>();
                 SerializedObject so = new SerializedObject(boss);
-                so.FindProperty("maxHealth").floatValue = 24f;
-                so.FindProperty("currentHealth").floatValue = 24f;
+                so.FindProperty("maxHealth").floatValue = 75f;
+                so.FindProperty("currentHealth").floatValue = 75f;
                 so.FindProperty("contactDamage").floatValue = 1f;
                 so.FindProperty("knockbackForceToPlayer").floatValue = 8.5f;
                 so.FindProperty("knockbackResistance").floatValue = 1f;
                 so.FindProperty("bufferRewardOnKill").floatValue = 35f;
+                so.FindProperty("dataPacketDropCount").intValue = 12;
+                so.FindProperty("dataValuePerPacket").intValue = 10;
                 so.FindProperty("autoDestroyOnDeath").boolValue = false;
                 so.FindProperty("stayDefeatedPermanently").boolValue = true;
                 so.FindProperty("deathAnimDuration").floatValue = 1.4f;
                 so.FindProperty("arenaMinX").floatValue = 23.0f;
                 so.FindProperty("arenaMaxX").floatValue = 41.0f;
                 so.FindProperty("arenaFloorY").floatValue = -14.055f;
+                so.FindProperty("shieldBashTelegraph").floatValue = 0.85f;
+                so.FindProperty("shieldBashTelegraphPhase2").floatValue = 0.72f;
+                so.FindProperty("shieldBashSpeed").floatValue = 11.5f;
+                so.FindProperty("shieldBashSpeedPhase2").floatValue = 13.0f;
+                so.FindProperty("areaSlamTelegraph").floatValue = 0.90f;
+                so.FindProperty("areaSlamTelegraphPhase2").floatValue = 0.75f;
+                so.FindProperty("energyWaveTelegraph").floatValue = 0.85f;
+                so.FindProperty("energyWaveTelegraphPhase2").floatValue = 0.72f;
+                so.FindProperty("energyWaveSpeed").floatValue = 9.5f;
+                so.FindProperty("energyWaveSpeedPhase2").floatValue = 11.2f;
+                so.FindProperty("summonPillarsTelegraph").floatValue = 0.65f;
+                so.FindProperty("stunDuration").floatValue = 2.2f;
                 so.FindProperty("energyWavePrefab").objectReferenceValue = wavePrefab;
                 so.FindProperty("energyPillarPrefab").objectReferenceValue = pillarPrefab;
                 so.ApplyModifiedPropertiesWithoutUndo();

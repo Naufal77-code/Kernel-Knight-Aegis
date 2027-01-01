@@ -9,7 +9,7 @@ Dokumen ini merangkum seluruh item *cyber-digital* Aethel-OS, fungsinya di dalam
 | Item | Fungsinya di Gameplay | Cara Pakainya |
 | --- | --- | --- |
 | **Data Packet** *(drop musuh)* & **Data Core Cube** *(balkon/sudut map)* | Mata uang (**`Data Bytes`**) untuk memperkuat Bit secara permanen. | Dekati **Checkpoint Terminal** lalu tekan **`U`** → beli **+1 Max HP** (`Integrity Matrix`, max +2) atau **+25% Damage** (`Needle Overdrive`, max +75%). |
-| **Kernel Chips** *(4 chip tersembunyi)* | Buff pasif ala *Charm* Hollow Knight yang bisa diganti-ganti sesuai gaya main:<br>• **Swift-Hop Chip:** Cooldown Dash lebih cepat (`0.60s → 0.36s`)<br>• **Overclock Core:** Damage serangan `+30%`<br>• **Packet Leech:** Energy Heal dari musuh `+50%`<br>• **Firewall Plating:** `+1 Max HP` ekstra | Tekan **`Tab`** / **`I`** (atau klik ikon chip di pojok kanan atas) untuk membuka **Inventory**, lalu klik chip yang sudah ditemukan untuk **Equip / Unequip** (maksimal **2 chip aktif** bersamaan). |
+| **Kernel Chips** *(4 chip tersembunyi)* | Buff pasif ala *Charm* Hollow Knight yang bisa diganti-ganti sesuai gaya main:<br>• **Swift-Hop Chip:** Cooldown Dash lebih cepat (`0.60s → 0.36s`)<br>• **Overclock Core:** Damage serangan `+30%`<br>• **Packet Leech:** Energy Heal dari musuh `+50%`<br>• **Firewall Plating:** `+1 Max HP` ekstra | Tekan **`I`** (atau klik ikon chip di pojok kanan atas) untuk membuka **Inventory** *(dan **`Tab`** untuk membuka **Minimap**)*, lalu klik chip yang sudah ditemukan untuk **Equip / Unequip** (maksimal **2 chip aktif** bersamaan). |
 | **Backup Keys** *(3 kunci di ujung Room 2, 3, 4)* | **Item Quest Utama / Syarat Tamat** sesuai dialog Old Admin (mengaktifkan protokol *Cold Backup*). | Permanen tersimpan (`0/3 → 3/3` di Inventory, tidak pernah hilang saat mati). Siap disambungkan ke konsol *Cold Backup* / *Ending* atau syarat gerbang Boss. |
 | **Corrupted Data Leak** *(muncul di TKP saat Bit mati)* | **Taruhan / hukuman mati** agar pemain berhati-hati: menampung semua **Data Bytes** yang jatuh + membuat kapasitas bar Heal (**Buffer**) retak menjadi maksimal **`66%`**. | Kembali ke lokasi mati lalu **sentuh / tebas / pogo** objek Data Leak untuk mengambil balik semua Data & memperbaiki bar Heal ke **`100%`** (plus bonus `+33` Buffer). Jika mati lagi sebelum sempat diambil, Data sebelumnya **hangus permanen (*overwritten*)**. |
 
@@ -68,7 +68,7 @@ Lawan Musuh & Eksplorasi Map
    ├─► Dapat Data Bytes (Data Packet & Data Core Cube)
    ├─► Temukan 4 Kernel Chips & 3 Backup Keys
    ▼
-Belanja Upgrade [U] di Checkpoint & Equip 2 Chip di Inventory [Tab / I]
+Belanja Upgrade [U] di Checkpoint, Equip 2 Chip di Inventory [I], & cek Minimap [Tab]
    ├─► Jika mati: Data jatuh jadi Corrupted Data Leak + Buffer retak (66%)
    │   └─► Balik ke TKP (sentuh / tebas) untuk recover sebelum mati lagi!
    ▼

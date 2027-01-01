@@ -118,6 +118,7 @@ namespace KernelKnight.Environment
                     rb.position = checkpointPosition;
                     rb.linearVelocity = Vector2.zero;
                 }
+                player.GetComponent<KernelKnight.Player.PlayerController>()?.SetSafeGroundPosition(checkpointPosition);
 
                 var health = player.GetComponent<KernelKnight.Player.PlayerHealthController>();
                 if (health != null)
