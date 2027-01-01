@@ -20,6 +20,7 @@ namespace KernelKnight.UI
     {
         private const string MainMenuSceneName = "MainMenu";
         private const string SelectProfileSceneName = "SelectProfile";
+        private const string OpeningCutsceneSceneName = "OpeningCutscene";
         private const string TutorialIntroSceneName = "TutorialIntro";
         private const string InventoryFramePath = "UI/InventoryPanelFrame";
         private const string UpgradeFramePath = "UI/UpgradePanelFrame";
@@ -264,6 +265,7 @@ namespace KernelKnight.UI
             isGameplayScene = !string.IsNullOrWhiteSpace(sceneName) &&
                               !string.Equals(sceneName, MainMenuSceneName, System.StringComparison.OrdinalIgnoreCase) &&
                               !string.Equals(sceneName, SelectProfileSceneName, System.StringComparison.OrdinalIgnoreCase) &&
+                              !string.Equals(sceneName, OpeningCutsceneSceneName, System.StringComparison.OrdinalIgnoreCase) &&
                               !string.Equals(sceneName, TutorialIntroSceneName, System.StringComparison.OrdinalIgnoreCase);
 
             UpdateCornerButtonVisibility();

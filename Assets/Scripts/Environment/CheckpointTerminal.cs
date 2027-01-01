@@ -169,6 +169,7 @@ namespace KernelKnight.Environment
             nearbyHealth.SetRespawnPosition(respawnPos);
             nearbyHealth.SaveProgress();
 
+            KernelKnight.UI.AegisCyberOsOverlay.ShowCheckpointAdvisory(currentScene, terminalLabel);
             StartCoroutine(PulseFeedbackRoutine());
         }
 

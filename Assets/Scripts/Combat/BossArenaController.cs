@@ -131,6 +131,7 @@ namespace KernelKnight.Combat
             {
                 encounterTrigger.enabled = false;
             }
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyBossEncounterStarted(encounter.BossName);
         }
 
         private void HandleBossDefeated(IBossEncounter encounter)
@@ -141,6 +142,7 @@ namespace KernelKnight.Combat
             }
 
             victoryBannerTimer = victoryBannerDuration;
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyBossPurged(encounter.BossName);
         }
 
         private void EnsureGuiResources()

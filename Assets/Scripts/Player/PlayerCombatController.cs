@@ -660,6 +660,7 @@ namespace KernelKnight.Player
             // Hit stop & feedback
             TriggerHitStop(0.12f);
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.parryClangSfx, 0.95f);
+            KernelKnight.UI.AegisCyberOsOverlay.NotifyParrySuccess();
 
             if (autoCounterattackOnParry)
             {

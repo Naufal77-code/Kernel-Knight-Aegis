@@ -163,12 +163,17 @@ namespace KernelKnight.Gameplay
                         $"+{dataAmount} DATA EXTRACTED",
                         string.IsNullOrWhiteSpace(subtitle) ? displayName : subtitle,
                         new Color(0.24f, 0.90f, 1f, 1f));
+                    AegisCyberOsOverlay.PushSystemLog(
+                        $"> [DATA]  +{dataAmount} BYTES EXTRACTED",
+                        new Color(0.24f, 0.90f, 1f, 1f),
+                        2.6f);
                     break;
 
                 case WorldCollectibleKind.BackupKey:
                     ProfileSaveSystem.CollectBackupKey(itemKey);
                     int keyCount = ProfileSaveSystem.GetCollectedBackupKeyCount();
                     AudioManager.Instance?.PlaySfx(AudioManager.Instance.healCompleteSfx, 0.85f);
+                    AegisCyberOsOverlay.ShowBackupKeyDecrypted(itemKey, displayName, keyCount);
                     InventoryMenuController.ShowAcquisitionToast(
                         $"BACKUP KEY ACQUIRED ({keyCount}/3)",
                         $"{displayName}  •  Press [I] to Inspect",
@@ -182,6 +187,10 @@ namespace KernelKnight.Gameplay
                         $"CHIP UNLOCKED: {displayName}",
                         $"{subtitle}  •  Press [I] to Equip",
                         new Color(0.32f, 1f, 0.78f, 1f));
+                    AegisCyberOsOverlay.PushSystemLog(
+                        $"> [CHIP]  {displayName.ToUpperInvariant()} MODULE UNLOCKED",
+                        new Color(0.32f, 1f, 0.78f, 1f),
+                        3.2f);
                     break;
             }
 

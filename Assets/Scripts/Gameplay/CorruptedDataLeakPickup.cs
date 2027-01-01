@@ -148,6 +148,7 @@ namespace KernelKnight.Gameplay
             }
 
             AudioManager.Instance?.PlaySfx(AudioManager.Instance.healCompleteSfx, 0.85f);
+            AegisCyberOsOverlay.NotifyDataLeakRecovered(recoveredBytes);
             string detail = recoveredBytes > 0
                 ? $"+{recoveredBytes} DATA RESTORED  •  BUFFER CAP 100%"
                 : "BUFFER CAPACITY RESTORED TO 100%";

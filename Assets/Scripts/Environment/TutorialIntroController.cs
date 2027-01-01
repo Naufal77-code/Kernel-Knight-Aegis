@@ -28,9 +28,15 @@ namespace KernelKnight.Environment
         {
             "Di balik layar kaca yang tenang, kerajaan digital Aethel-OS pernah berdiri stabil—hingga satu klik ceroboh The User membuka lampiran mencurigakan.",
             "Dari celah itu, infeksi malware bernama The Breach menyebar dari dalam, menghancurkan pertahanan dan melilit inti sistem.",
-            "Kau adalah Bit, protokol pemindai heuristik mungil yang terbangun tak utuh di dasar Recycle Bin.",
+            "Kau adalah Bit, protokol pemindai heuristik mungil yang kesadarannya menyala kembali dari tidur panjang di pinggiran Aethel Citadel.",
             "Dengan senjata jarum Cleanse-Needle yang tersisa, hanya kau yang mampu menembus kekacauan ini.",
             "Bangkitlah, Bit—temukan sumber kerusakan, dan pulihkan Aethel-OS."
+        };
+
+        private static readonly string[] BootCompleteLines =
+        {
+            "Protokol pemindaian dasar aktif. Cleanse-Needle terkalibrasi penuh.",
+            "Melangkah keluar menuju Teras Atas Aethel Citadel..."
         };
 
         // Palette tokens matching AEGIS MainMenu / PauseMenu aesthetic
@@ -629,9 +635,13 @@ namespace KernelKnight.Environment
             narrativeGroup.alpha = 1f;
             skipHintText.text = "SPASI / ENTER / KLIK  •  LANJUT";
 
-            for (int i = 0; i < NarrativeLines.Length; i++)
+            string[] activeLines = ProfileSaveSystem.IsOpeningCutsceneCompleted()
+                ? BootCompleteLines
+                : NarrativeLines;
+
+            for (int i = 0; i < activeLines.Length; i++)
             {
-                string line = NarrativeLines[i];
+                string line = activeLines[i];
                 narrativeSkipRequested = false;
                 narrativeText.text = line;
                 narrativeText.maxVisibleCharacters = 0;

@@ -48,6 +48,7 @@ public class SelectProfileController : MonoBehaviour
 
     [Header("Scene")]
     public string mainMenuScene = "MainMenu";
+    public string openingCutsceneScene = "OpeningCutscene";
     public string tutorialIntroScene = "TutorialIntro";
     public string gameplayScene = "Room1_AethelCitadel";
     public string introDialogueScene = "IntroDialogue";
@@ -493,11 +494,25 @@ public class SelectProfileController : MonoBehaviour
         bool canResumeLastScene = (profile.hasGameplayState || profile.playTimeSeconds > 0f) &&
                                   ProfileSaveSystem.IsPlayableGameplayScene(profile.lastSceneName) &&
                                   IsSceneInBuildSettings(profile.lastSceneName);
-        string targetScene = canResumeLastScene
-            ? profile.lastSceneName
-            : (!profile.hasCompletedTutorial && IsSceneInBuildSettings(tutorialIntroScene)
-                ? tutorialIntroScene
-                : gameplayScene);
+        string targetScene;
+        if (canResumeLastScene)
+        {
+            targetScene = profile.lastSceneName;
+        }
+        else if (!profile.hasCompletedOpeningCutscene &&
+                 !profile.hasCompletedTutorial &&
+                 IsSceneInBuildSettings(openingCutsceneScene))
+        {
+            targetScene = openingCutsceneScene;
+        }
+        else if (!profile.hasCompletedTutorial && IsSceneInBuildSettings(tutorialIntroScene))
+        {
+            targetScene = tutorialIntroScene;
+        }
+        else
+        {
+            targetScene = gameplayScene;
+        }
         QueueSceneLoad(targetScene);
     }
 
@@ -627,7 +642,9 @@ public class SelectProfileController : MonoBehaviour
 
             ProfileSaveSystem.Create(slotId);
             ProfileSaveSystem.SetActiveSlot(slotId);
-            string startScene = IsSceneInBuildSettings(tutorialIntroScene) ? tutorialIntroScene : gameplayScene;
+            string startScene = IsSceneInBuildSettings(openingCutsceneScene)
+                ? openingCutsceneScene
+                : (IsSceneInBuildSettings(tutorialIntroScene) ? tutorialIntroScene : gameplayScene);
             QueueSceneLoad(startScene);
             return;
         }

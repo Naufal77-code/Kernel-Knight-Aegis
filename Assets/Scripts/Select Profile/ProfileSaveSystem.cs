@@ -37,6 +37,7 @@ public static class ProfileSaveSystem
     private static string runtimeCheckpointScene = string.Empty;
     private static Vector3 runtimeCheckpointPosition;
     private static bool runtimeIntroDialogueCompleted;
+    private static bool runtimeOpeningCutsceneCompleted;
     private static bool runtimeTutorialCompleted;
 
     // Runtime fallback storage when playing a scene directly in Editor without selecting a profile slot
@@ -59,6 +60,7 @@ public static class ProfileSaveSystem
         runtimeCheckpointScene = string.Empty;
         runtimeCheckpointPosition = Vector3.zero;
         runtimeIntroDialogueCompleted = false;
+        runtimeOpeningCutsceneCompleted = false;
         runtimeTutorialCompleted = false;
         runtimeDataBytes = 0;
         runtimeCollectedWorldItems.Clear();
@@ -134,6 +136,7 @@ public static class ProfileSaveSystem
 
         return !string.Equals(sceneName, "MainMenu", StringComparison.OrdinalIgnoreCase) &&
                !string.Equals(sceneName, "SelectProfile", StringComparison.OrdinalIgnoreCase) &&
+               !string.Equals(sceneName, "OpeningCutscene", StringComparison.OrdinalIgnoreCase) &&
                !string.Equals(sceneName, "TutorialIntro", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -262,6 +265,7 @@ public static class ProfileSaveSystem
             currentIntegrity = 5,
             currentBuffer = 0f,
             hasCompletedIntroDialogue = false,
+            hasCompletedOpeningCutscene = false,
             hasCompletedTutorial = false,
             defeatedEnemyIds = new List<string>()
         };
@@ -383,6 +387,35 @@ public static class ProfileSaveSystem
             return;
 
         data.hasCompletedIntroDialogue = true;
+        Save(data);
+    }
+
+    public static bool IsOpeningCutsceneCompleted()
+    {
+        int slotId = ActiveSlot;
+        if (slotId > 0 && Exists(slotId))
+        {
+            ProfileData data = Load(slotId);
+            if (data != null && (data.hasCompletedOpeningCutscene || data.hasCompletedTutorial))
+                return true;
+        }
+
+        return runtimeOpeningCutsceneCompleted;
+    }
+
+    public static void MarkOpeningCutsceneCompleted()
+    {
+        runtimeOpeningCutsceneCompleted = true;
+
+        int slotId = ActiveSlot;
+        if (slotId == 0 || !Exists(slotId))
+            return;
+
+        ProfileData data = Load(slotId);
+        if (data == null || data.hasCompletedOpeningCutscene)
+            return;
+
+        data.hasCompletedOpeningCutscene = true;
         Save(data);
     }
 
